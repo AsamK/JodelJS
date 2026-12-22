@@ -1,5 +1,3 @@
-import { combineReducers } from 'redux';
-
 import type { IApiPostReplyPost } from '../../interfaces/IApiPostDetailsPost';
 import type { IApiPostListPost } from '../../interfaces/IApiPostListPost';
 import type { IApiSticky } from '../../interfaces/IApiSticky';
@@ -21,6 +19,7 @@ import {
     VOTED_POLL,
     VOTED_POST,
 } from '../actions/action.consts';
+import { combineReducers } from '../combineReducers';
 import type { IJodelAppStore } from '../reducers';
 
 export interface IEntitiesStore {
@@ -30,7 +29,7 @@ export interface IEntitiesStore {
     readonly stickies: readonly IApiSticky[];
 }
 
-export const entities = combineReducers({
+export const entities = combineReducers<IEntitiesStore>({
     channels,
     notifications,
     posts,

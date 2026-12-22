@@ -58,7 +58,7 @@ interface IResponseError {
 function handleNetworkErrors(
     dispatch: JodelThunkDispatch,
     getState: () => IJodelAppStore,
-    error: IResponseError | unknown,
+    error: unknown,
 ): void {
     if (!error || typeof error !== 'object' || !('status' in error)) {
         dispatch(showToast('Kein Internet Zugriff oder Server down.', ToastType.WARNING));
@@ -921,7 +921,7 @@ export function verify(): JodelThunkAction {
             await api.apiVerifyPush(verification.server_time, verification.verification_code);
             dispatch(getConfig());
         } catch (err) {
-            handleNetworkErrors(dispatch, getState, err as IResponseError);
+            handleNetworkErrors(dispatch, getState, err);
         }
     };
 }

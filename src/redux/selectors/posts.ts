@@ -35,10 +35,10 @@ export const selectedPostChildrenSelector = createSelector(
         !selectedPost
             ? null
             : !selectedPost.children
-            ? []
-            : selectedPost.children
-                  .map(childId => getPost(posts, childId))
-                  .filter((child): child is IPost => !!child),
+              ? []
+              : selectedPost.children
+                    .map(childId => getPost(posts, childId))
+                    .filter((child): child is IPost => !!child),
 );
 
 export const selectedPicturePostSelector = createSelector(

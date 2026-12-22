@@ -1,6 +1,5 @@
 @use 'sass:math';
-
-@import '../../style/settings.scss';
+@use '../../style/settings' as *;
 
 .menu {
     cursor: pointer;

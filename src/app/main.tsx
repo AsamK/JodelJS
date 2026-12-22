@@ -1,9 +1,9 @@
 import React from 'react';
-import ReactDOM from 'react-dom';
+import { createRoot } from 'react-dom/client';
 import type { Middleware } from 'redux';
-import { applyMiddleware, compose, createStore } from 'redux';
+import { applyMiddleware, compose, legacy_createStore as createStore } from 'redux';
 import freeze from 'redux-freeze';
-import thunkMiddleware from 'redux-thunk';
+import { withExtraArgument } from 'redux-thunk';
 
 import type { IJodelAction } from '../interfaces/IJodelAction';
 import type { JodelThunkDispatch } from '../interfaces/JodelThunkAction';
@@ -53,7 +53,7 @@ const persistedState: Partial<IJodelAppStore> = {
 
 const extraThunkArgument: { api?: JodelApi } = {};
 const reduxMiddlewares: Middleware[] = [
-    thunkMiddleware.withExtraArgument(extraThunkArgument), // lets us use dispatch() functions
+    withExtraArgument(extraThunkArgument), // lets us use dispatch() functions
 ];
 
 // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
@@ -70,7 +70,7 @@ const composeEnhancers =
         // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-explicit-any
         (window as any).__REDUX_DEVTOOLS_EXTENSION_COMPOSE__) ||
     compose;
-const store = createStore<IJodelAppStore, IJodelAction, { dispatch: JodelThunkDispatch }, unknown>(
+const store = createStore<IJodelAppStore, IJodelAction, { dispatch: JodelThunkDispatch }, object>(
     JodelApp,
     persistedState as IJodelAppStore,
     // eslint-disable-next-line @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-call
@@ -202,8 +202,7 @@ switch (translationLanguage) {
 translationMessages
     .catch(() => ({}))
     .then(messages => {
-        ReactDOM.render(
+        createRoot(document.getElementById('content')!).render(
             <App locale={translationLocale} messages={messages} store={store} />,
-            document.getElementById('content'),
         );
     });

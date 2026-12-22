@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { Map as LeafletMap } from 'leaflet';
@@ -28,7 +27,7 @@ export const withLeafletMap =
     > => {
         const forwardRef: React.ForwardRefRenderFunction<
             typeof Component,
-            OuterComponentProps<P, typeof Component>
+            React.PropsWithoutRef<OuterComponentProps<P, typeof Component>>
         > = (innerProps, ref) => {
             const ComponentAny = Component as any;
             return (

@@ -1,5 +1,3 @@
-import { combineReducers } from 'redux';
-
 import { PostListSortType } from '../../enums/PostListSortType';
 import type { Section } from '../../enums/Section';
 import { SectionEnum } from '../../enums/Section';
@@ -18,6 +16,7 @@ import {
     SWITCH_POST_LIST_SORT_TYPE,
     SWITCH_POST_SECTION,
 } from '../actions/action.consts';
+import { combineReducers } from '../combineReducers';
 
 export interface IVisible {
     readonly visible: boolean;

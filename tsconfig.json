@@ -1,25 +1,19 @@
 {
     "compilerOptions": {
         "outDir": "./dist/",
+        "rootDir": ".",
         "sourceMap": true,
         "strict": true,
         "noImplicitReturns": true,
         "noUnusedLocals": true,
         "noFallthroughCasesInSwitch": true,
         "importHelpers": true,
-        "downlevelIteration": true,
-        "esModuleInterop": true,
-        "allowSyntheticDefaultImports": true,
-        "module": "esNext",
-        "moduleResolution": "node",
+        "module": "esnext",
+        "moduleResolution": "bundler",
         "target": "es6",
-        "lib": ["es2017", "dom"],
+        "lib": ["es2021", "dom"],
         "jsx": "react",
-        "types": ["webpack-env"],
-        "baseUrl": ".",
-        "paths": {
-            "*": ["typings/*"]
-        }
+        "types": ["webpack-env"]
     },
     "include": ["./src/**/*"],
     "exclude": ["./src/sw.ts"]

@@ -1,5 +1,3 @@
-import { combineReducers } from 'redux';
-
 import type { IJodelAction } from '../../interfaces/IJodelAction';
 import type { ILocation } from '../../interfaces/ILocation';
 import {
@@ -8,6 +6,7 @@ import {
     SET_USE_BROWSER_LOCATION,
     SET_USE_HOME_LOCATION,
 } from '../actions/action.consts';
+import { combineReducers } from '../combineReducers';
 
 export const SETTINGS_VERSION = 1;
 

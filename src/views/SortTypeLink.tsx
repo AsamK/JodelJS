@@ -26,8 +26,8 @@ const SortTypeLinkComponent = ({ sortType, active, onClick }: ISortTypeLinkCompo
             sortType === PostListSortType.RECENT
                 ? 'Neueste'
                 : sortType === PostListSortType.DISCUSSED
-                ? 'Meist kommentierte'
-                : 'Lauteste'
+                  ? 'Meist kommentierte'
+                  : 'Lauteste'
         }
     />
 );

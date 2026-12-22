@@ -1,5 +1,5 @@
 .add-button {
-    background-color: rgba(0, 0, 0, 0.3);
+    background-color: rgb(0 0 0 / 30%);
     border: solid 0.3em #fff;
     border-radius: 4em;
     color: #fff;
@@ -12,11 +12,11 @@
     width: 4em;
 
     &:hover {
-        background-color: rgba(66, 189, 255, 0.76);
+        background-color: rgb(66 189 255 / 76%);
     }
 
     &:active {
-        background-color: rgba(66, 189, 255, 0.76);
+        background-color: rgb(66 189 255 / 76%);
     }
 
     &::before {

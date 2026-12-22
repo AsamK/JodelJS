@@ -1,5 +1,3 @@
-import { combineReducers } from 'redux';
-
 import type { IApiConfig } from '../../interfaces/IApiConfig';
 import type { IJodelAction } from '../../interfaces/IJodelAction';
 import type { IToken } from '../../interfaces/IToken';
@@ -16,6 +14,7 @@ import {
     SET_TOKEN_PENDING,
     SET_USER_TYPE_RESPONSE,
 } from '../actions/action.consts';
+import { combineReducers } from '../combineReducers';
 
 export const ACCOUNT_VERSION = 3;
 

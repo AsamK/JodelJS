@@ -1,5 +1,2 @@
 export type ApiAction =
-    | 'SetHomeStarted'
-    | 'SetHomeCompleted'
-    | 'NewestFeedSelected'
-    | 'MostCommentedFeedSelected';
+    'SetHomeStarted' | 'SetHomeCompleted' | 'NewestFeedSelected' | 'MostCommentedFeedSelected';

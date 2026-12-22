@@ -1,5 +1,5 @@
 @use 'sass:math';
-@import 'settings';
+@use 'settings' as *;
 
 // General
 
@@ -27,7 +27,7 @@ input[type='number'] {
 
 // Layout
 
-/* stylelint-disable-next-line selector-max-specificity, selector-max-id */
+/* stylelint-disable selector-max-specificity, selector-max-id */
 html,
 body,
 #content,
@@ -37,6 +37,7 @@ body,
     height: 100%;
     width: 100%;
 }
+/* stylelint-enable selector-max-specificity, selector-max-id */
 
 .list {
     display: flex;
@@ -298,7 +299,7 @@ body,
 }
 
 @keyframes voting {
-    from {
+    0% {
         opacity: 1;
         transform: scale(1);
     }
@@ -308,7 +309,7 @@ body,
         transform: scale(1.5);
     }
 
-    to {
+    100% {
         opacity: 0.5;
         transform: scale(1);
     }

@@ -224,5 +224,4 @@ export type IJodelAction =
     | { type: typeof SWITCH_POST_SECTION; payload: IPayloadSection }
     | { type: typeof VOTED_POST; payload: IPayloadVoted }
     | { type: typeof VOTED_POLL; payload: IPayloadPollVoted }
-    | { type: typeof SET_USER_TYPE_RESPONSE; payload: IPayloadUserType }
-    | never;
+    | { type: typeof SET_USER_TYPE_RESPONSE; payload: IPayloadUserType };

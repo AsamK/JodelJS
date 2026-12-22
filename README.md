@@ -7,10 +7,10 @@ The account information is stored in the browser’s localStorage.
 
 Before building the app, create your own `settings.ts` file in `src/app/` by copying `settings.sample.ts`.
 
-Build app:
+Build app (needs [pnpm](https://pnpm.io/installation)):
 
-    npm install
-    npm run build
+    pnpm install
+    pnpm run build
 
 Copy the files in `dist/` to your webspace and open index.html in your browser.
 
@@ -18,11 +18,11 @@ Copy the files in `dist/` to your webspace and open index.html in your browser.
 
 After first clone and after updating:
 
-    npm install
+    pnpm install
 
 Start watcher to compile ts and run dev webserver:
 
-    npm start
+    pnpm start
 
 ## License
 

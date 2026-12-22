@@ -77,7 +77,7 @@ class JodelComponent extends React.Component<IJodelProps> {
             return null;
         }
 
-        let content = null;
+        let content;
 
         if (this.props.addPostVisible) {
             content = <LazyAddPost />;

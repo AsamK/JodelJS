@@ -17,10 +17,10 @@ export class PostListItem extends React.PureComponent<{
             parentPostId == null
                 ? post.badge
                 : post.user_handle === UserHandle.OJ
-                ? 'OJ'
-                : post.replier
-                ? `C${post.replier}`
-                : undefined;
+                  ? 'OJ'
+                  : post.replier
+                    ? `C${post.replier}`
+                    : undefined;
 
         return (
             <Post

@@ -1,4 +1,4 @@
-@import '../../style/settings.scss';
+@use '../../style/settings' as *;
 
 .big-picture {
     background-color: black;

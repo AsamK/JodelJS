@@ -1,15 +1,15 @@
-@import '../../style/settings.scss';
+@use '../../style/settings' as *;
 
 .shareLink {
+    background-color: gray;
     display: flex;
     flex-direction: column;
-    position: absolute;
-    top: 5em;
     left: 5em;
-    right: 5em;
-    z-index: $z-index-overlay;
-    background-color: gray;
     padding: 1em;
+    position: absolute;
+    right: 5em;
+    top: 5em;
+    z-index: $z-index-overlay;
 
     .link {
         display: flex;

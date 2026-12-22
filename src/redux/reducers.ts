@@ -1,8 +1,6 @@
-import { combineReducers } from 'redux';
-
-import type { IJodelAction } from '../interfaces/IJodelAction';
 import type { IToast } from '../interfaces/IToast';
 
+import { combineReducers } from './combineReducers';
 import type { IAccountStore } from './reducers/account';
 import { account } from './reducers/account';
 import type { IEntitiesStore } from './reducers/entities';
@@ -26,7 +24,7 @@ interface IJodelAppStoreMutable {
     toasts: readonly IToast[];
 }
 
-export const JodelApp = combineReducers<IJodelAppStore, IJodelAction>({
+export const JodelApp = combineReducers<IJodelAppStore>({
     account,
     entities,
     postsBySection,

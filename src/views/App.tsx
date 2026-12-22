@@ -1,5 +1,4 @@
 import React from 'react';
-import DocumentTitle from 'react-document-title';
 import { IntlProvider } from 'react-intl';
 import { Provider } from 'react-redux';
 import type { Store } from 'redux';
@@ -15,9 +14,7 @@ interface IAppProps {
 export const App = ({ locale, messages, store }: IAppProps) => (
     <IntlProvider locale={locale} messages={messages}>
         <Provider store={store}>
-            <DocumentTitle title="Jodel Unofficial WebApp">
-                <Jodel />
-            </DocumentTitle>
+            <Jodel />
         </Provider>
     </IntlProvider>
 );

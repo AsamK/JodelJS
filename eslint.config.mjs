@@ -1,64 +1,60 @@
-module.exports = {
-    ignorePatterns: ['/src/sw.ts'],
-    env: {
-        browser: true,
-        es6: true,
-        node: true,
-    },
+import js from '@eslint/js';
+import prettier from 'eslint-config-prettier/flat';
+import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescript';
+import { importX } from 'eslint-plugin-import-x';
+import jsdoc from 'eslint-plugin-jsdoc';
+import reactHooks from 'eslint-plugin-react-hooks';
+import { defineConfig } from 'eslint/config';
+import globals from 'globals';
+import tseslint from 'typescript-eslint';
+
+export default defineConfig({
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/sw.ts'],
     extends: [
-        'eslint:recommended',
-        'plugin:@typescript-eslint/recommended',
-        'plugin:@typescript-eslint/recommended-requiring-type-checking',
-        'plugin:import/recommended',
-        'plugin:import/typescript',
-        'prettier',
-        'plugin:react-hooks/recommended',
+        js.configs.recommended,
+        tseslint.configs.recommendedTypeChecked,
+        importX.flatConfigs.recommended,
+        importX.flatConfigs.typescript,
+        prettier,
+        reactHooks.configs.flat.recommended,
     ],
-    parser: '@typescript-eslint/parser',
-    parserOptions: {
-        project: 'tsconfig.json',
-        sourceType: 'module',
+    languageOptions: {
+        globals: { ...globals.browser, ...globals.node },
+        parserOptions: { projectService: true },
     },
-    plugins: ['eslint-plugin-import', 'eslint-plugin-jsdoc', '@typescript-eslint'],
+    plugins: { jsdoc },
+    settings: {
+        'import-x/resolver-next': [createTypeScriptImportResolver()],
+    },
     rules: {
         '@typescript-eslint/array-type': 'warn',
         '@typescript-eslint/consistent-type-assertions': 'warn',
         '@typescript-eslint/consistent-type-imports': 'warn',
         '@typescript-eslint/dot-notation': 'warn',
-        '@typescript-eslint/member-delimiter-style': [
-            'warn',
-            {
-                multiline: {
-                    delimiter: 'semi',
-                    requireLast: true,
-                },
-                singleline: {
-                    delimiter: 'semi',
-                    requireLast: false,
-                },
-            },
-        ],
-        '@typescript-eslint/no-empty-interface': 'off',
+        '@typescript-eslint/no-empty-function': 'warn',
+        '@typescript-eslint/no-empty-object-type': ['error', { allowInterfaces: 'always' }],
         '@typescript-eslint/no-floating-promises': 'off',
-        '@typescript-eslint/no-non-null-assertion': 'off',
-        '@typescript-eslint/no-shadow': [
-            'warn',
-            {
-                hoist: 'all',
-            },
-        ],
+        '@typescript-eslint/no-misused-promises': ['error', { checksVoidReturn: false }],
+        '@typescript-eslint/no-shadow': ['warn', { hoist: 'all' }],
         '@typescript-eslint/no-unused-expressions': 'warn',
-        '@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_' }],
+        '@typescript-eslint/no-unused-vars': [
+            'warn',
+            { argsIgnorePattern: '^_', caughtErrors: 'none' },
+        ],
+        '@typescript-eslint/no-unsafe-enum-comparison': 'off',
+        // API errors are thrown as plain objects with a status
+        '@typescript-eslint/only-throw-error': 'off',
+        '@typescript-eslint/prefer-promise-reject-errors': 'off',
         '@typescript-eslint/prefer-for-of': 'warn',
         '@typescript-eslint/prefer-function-type': 'warn',
         '@typescript-eslint/prefer-namespace-keyword': 'warn',
-        '@typescript-eslint/quotes': ['warn', 'single'],
-        '@typescript-eslint/semi': ['warn', 'always'],
         '@typescript-eslint/unified-signatures': 'warn',
-        'arrow-parens': ['warn', 'as-needed'],
         eqeqeq: ['warn', 'smart'],
         'guard-for-in': 'warn',
-        'import/order': [
+        // Checked by TypeScript, the rule doesn't know that esModuleInterop is on by default
+        'import-x/default': 'off',
+        'import-x/order': [
             'warn',
             {
                 'newlines-between': 'always',
@@ -68,14 +64,7 @@ module.exports = {
         ],
         'jsdoc/check-alignment': 'warn',
         'jsdoc/check-indentation': 'warn',
-        'jsdoc/newline-after-description': 'warn',
-        'max-len': [
-            'warn',
-            {
-                code: 140,
-            },
-        ],
-        'new-parens': 'warn',
+        'jsdoc/tag-lines': ['warn', 'any', { startLines: 1 }],
         'no-bitwise': 'warn',
         'no-caller': 'warn',
         'no-console': [
@@ -108,31 +97,16 @@ module.exports = {
                 ],
             },
         ],
-        '@typescript-eslint/no-empty-function': 'warn',
+        'no-constant-condition': ['error', { checkLoops: false }],
         'no-eval': 'warn',
         'no-new-wrappers': 'warn',
         'no-throw-literal': 'warn',
-        'no-trailing-spaces': 'warn',
         'no-undef-init': 'warn',
         'no-unused-labels': 'warn',
         'no-var': 'warn',
         'object-shorthand': 'warn',
         'one-var': ['warn', 'never'],
         'prefer-const': 'warn',
-        'no-constant-condition': ['error', { checkLoops: false }],
         radix: 'warn',
-        'spaced-comment': [
-            'warn',
-            'always',
-            {
-                markers: ['/'],
-            },
-        ],
-        '@typescript-eslint/no-misused-promises': [
-            'error',
-            {
-                checksVoidReturn: false,
-            },
-        ],
     },
-};
+});

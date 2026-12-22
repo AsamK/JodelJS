@@ -1,5 +1,3 @@
-import { combineReducers } from 'redux';
-
 import type { IJodelAction } from '../../interfaces/IJodelAction';
 import {
     INVALIDATE_POSTS,
@@ -7,6 +5,7 @@ import {
     RECEIVE_POSTS,
     SET_IS_FETCHING,
 } from '../actions/action.consts';
+import { combineReducers } from '../combineReducers';
 
 function uniq(a: string[]): string[] {
     const seen: { [key: string]: boolean } = {};

@@ -14,7 +14,7 @@ export function randomValueHex(byteCount: number): string {
             rawBytes[i] = getRandomInt(0, 256);
         }
     }
-    return toHex(rawBytes);
+    return toHex(rawBytes.buffer);
 }
 
 export function toHex(a: ArrayBuffer): string {

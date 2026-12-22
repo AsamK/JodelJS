@@ -7,7 +7,13 @@ $top-bar-height: 3em;
 $post-top-bar-height: 3em;
 $channel-top-bar-height: 3em;
 $bottom-bar-height: 3em;
-$bar-shadow: 0 0 6px 3px rgb(0 0 0 / 16%), 0 0 6px 3px rgb(0 0 0 / 23%);
-$menu-shadow: 0 0 6px rgb(0 0 0 / 16%), 0 0 6px rgb(0 0 0 / 23%);
-$toast-shadow: 0 0 6px rgb(0 0 0 / 16%), 0 0 6px rgb(0 0 0 / 23%);
+$bar-shadow:
+    0 0 6px 3px rgb(0 0 0 / 16%),
+    0 0 6px 3px rgb(0 0 0 / 23%);
+$menu-shadow:
+    0 0 6px rgb(0 0 0 / 16%),
+    0 0 6px rgb(0 0 0 / 23%);
+$toast-shadow:
+    0 0 6px rgb(0 0 0 / 16%),
+    0 0 6px rgb(0 0 0 / 23%);
 $button-shadow: 0 5px 5px rgb(0 0 0 / 16%);

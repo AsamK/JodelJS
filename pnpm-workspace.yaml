@@ -1,3 +1,5 @@
 allowBuilds:
     # Only builds from source, the prebuilt binary is enough
     '@parcel/watcher': false
+
+savePrefix: '~'

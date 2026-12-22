@@ -9,146 +9,146 @@ importers:
   .:
     dependencies:
       classnames:
-        specifier: 2.5.x
+        specifier: ~2.5.1
         version: 2.5.1
       leaflet:
-        specifier: 1.9.x
+        specifier: ~1.9.4
         version: 1.9.4
       nprogress:
-        specifier: 0.2.x
+        specifier: ~0.2.0
         version: 0.2.0
       react:
-        specifier: 19.3.x
+        specifier: ~19.3.1
         version: 19.3.1
       react-dom:
-        specifier: 19.3.x
+        specifier: ~19.3.1
         version: 19.3.1(react@19.3.1)
       react-intl:
-        specifier: 13.0.x
+        specifier: ~13.0.0
         version: 13.0.0(@types/react@19.3.4)(react@19.3.1)
       react-redux:
-        specifier: 9.3.x
+        specifier: ~9.3.2
         version: 9.3.2(@types/react@19.3.4)(react@19.3.1)(redux@5.0.1)
       redux:
-        specifier: 5.0.x
+        specifier: ~5.0.1
         version: 5.0.1
       redux-freeze:
-        specifier: 0.1.x
+        specifier: ~0.1.7
         version: 0.1.7
       redux-thunk:
-        specifier: 3.1.x
+        specifier: ~3.1.0
         version: 3.1.0(redux@5.0.1)
       reselect:
-        specifier: 5.4.x
+        specifier: ~5.4.0
         version: 5.4.0
       tslib:
-        specifier: 2.9.x
+        specifier: ~2.9.1
         version: 2.9.1
     devDependencies:
       '@types/leaflet':
-        specifier: 1.9.x
+        specifier: ~1.9.23
         version: 1.9.23
       '@types/nprogress':
-        specifier: 0.2.x
+        specifier: ~0.2.3
         version: 0.2.3
       '@types/react':
-        specifier: 19.3.x
+        specifier: ~19.3.4
         version: 19.3.4
       '@types/react-dom':
-        specifier: 19.3.x
+        specifier: ~19.3.0
         version: 19.3.0(@types/react@19.3.4)
       '@types/webpack-env':
-        specifier: 1.18.x
+        specifier: ~1.18.8
         version: 1.18.8
       autoprefixer:
-        specifier: 10.7.x
+        specifier: ~10.7.1
         version: 10.7.1(postcss@8.5.35)
       clean-webpack-plugin:
-        specifier: 4.0.x
+        specifier: ~4.0.0
         version: 4.0.0(webpack@5.114.2)
       copy-webpack-plugin:
-        specifier: 14.0.x
+        specifier: ~14.0.0
         version: 14.0.0(webpack@5.114.2)
       css-loader:
-        specifier: 7.1.x
+        specifier: ~7.1.5
         version: 7.1.5(webpack@5.114.2)
       css-minimizer-webpack-plugin:
-        specifier: 8.0.x
+        specifier: ~8.0.0
         version: 8.0.0(clean-css@5.3.3)(csso@5.0.5)(webpack@5.114.2)
       html-loader:
-        specifier: 5.1.x
+        specifier: ~5.1.0
         version: 5.1.0(webpack@5.114.2)
       html-webpack-plugin:
-        specifier: 5.6.x
+        specifier: ~5.6.8
         version: 5.6.8(webpack@5.114.2)
       mini-css-extract-plugin:
-        specifier: 2.10.x
+        specifier: ~2.10.2
         version: 2.10.2(webpack@5.114.2)
       normalize.css:
-        specifier: 8.0.x
+        specifier: ~8.0.1
         version: 8.0.1
       oxfmt:
-        specifier: 0.84.x
+        specifier: ~0.84.0
         version: 0.84.0
       oxlint:
-        specifier: 1.99.x
+        specifier: ~1.99.0
         version: 1.99.0
       postcss:
-        specifier: 8.5.x
+        specifier: ~8.5.35
         version: 8.5.35
       postcss-loader:
-        specifier: 8.2.x
+        specifier: ~8.2.2
         version: 8.2.2(postcss@8.5.35)(typescript@7.1.2)(webpack@5.114.2)
       sass:
-        specifier: 2.2.x
+        specifier: ~2.2.0
         version: 2.2.0
       sass-loader:
-        specifier: 17.2.x
+        specifier: ~17.2.0
         version: 17.2.0(sass@2.2.0)(webpack@5.114.2)
       source-map-loader:
-        specifier: 5.0.x
+        specifier: ~5.0.0
         version: 5.0.0(webpack@5.114.2)
       style-loader:
-        specifier: 4.0.x
+        specifier: ~4.0.0
         version: 4.0.0(webpack@5.114.2)
       stylelint:
-        specifier: 18.2.x
+        specifier: ~18.2.0
         version: 18.2.0
       stylelint-config-standard-scss:
-        specifier: 18.0.x
+        specifier: ~18.0.0
         version: 18.0.0(postcss@8.5.35)(stylelint@18.2.0)
       stylelint-order:
-        specifier: 9.0.x
+        specifier: ~9.0.0
         version: 9.0.0(stylelint@18.2.0)
       stylelint-scss:
-        specifier: 7.5.x
+        specifier: ~7.5.0
         version: 7.5.0(stylelint@18.2.0)
       terser-webpack-plugin:
-        specifier: 5.6.x
+        specifier: ~5.6.1
         version: 5.6.1(clean-css@5.3.3)(cssnano@7.1.9(postcss@8.5.35))(csso@5.0.5)(html-minifier-terser@7.2.0)(postcss@8.5.35)(webpack@5.114.2)
       ts-loader:
-        specifier: 10.0.x
+        specifier: ~10.0.0
         version: 10.0.0(typescript@7.1.2)(webpack@5.114.2)
       tsrs:
-        specifier: 7.1.x
+        specifier: ~7.1.0
         version: 7.1.0
       typescript:
-        specifier: 7.1.x
+        specifier: ~7.1.2
         version: 7.1.2
       webpack:
-        specifier: 5.114.x
+        specifier: ~5.114.2
         version: 5.114.2(clean-css@5.3.3)(cssnano@7.1.9(postcss@8.5.35))(csso@5.0.5)(html-minifier-terser@7.2.0)(postcss@8.5.35)(svgo@4.1.0)(webpack-cli@7.3.3)
       webpack-bundle-analyzer:
-        specifier: 5.4.x
+        specifier: ~5.4.3
         version: 5.4.3
       webpack-cli:
-        specifier: 7.3.x
+        specifier: ~7.3.3
         version: 7.3.3(js-yaml@5.6.1)(json5@2.2.3)(webpack-bundle-analyzer@5.4.3)(webpack-dev-server@6.4.1)(webpack@5.114.2)
       webpack-dev-server:
-        specifier: 6.4.x
+        specifier: ~6.4.1
         version: 6.4.1(supports-color@8.1.1)(webpack-cli@7.3.3)(webpack@5.114.2)
       workbox-webpack-plugin:
-        specifier: 7.4.x
+        specifier: ~7.4.1
         version: 7.4.1(supports-color@8.1.1)(webpack@5.114.2)
 
 packages:

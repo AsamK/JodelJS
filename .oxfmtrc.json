@@ -1,0 +1,12 @@
+{
+    "$schema": "./node_modules/oxfmt/configuration_schema.json",
+    "printWidth": 100,
+    "tabWidth": 4,
+    "singleQuote": true,
+    "trailingComma": "all",
+    "arrowParens": "avoid",
+    "sortImports": {
+        "groups": ["builtin", "external", "parent", "sibling", "index"]
+    },
+    "ignorePatterns": ["dist/", "node_modules/", "pnpm-lock.yaml", "upstream/"]
+}

@@ -1,6 +1,7 @@
 import React from 'react';
 
 import type { IPost } from '../interfaces/IPost';
+
 import './BigPicture.scss';
 
 export interface IBigPictureProps {

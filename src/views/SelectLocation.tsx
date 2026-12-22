@@ -2,6 +2,7 @@ import React from 'react';
 import { FormattedMessage, FormattedNumber } from 'react-intl';
 
 import type { IGeoCoordinates } from '../interfaces/ILocation';
+
 import './SelectLocation.scss';
 
 const USE_BROWSER_LOCATION = 'USE_BROWSER_LOCATION';

@@ -2,6 +2,7 @@ import classnames from 'classnames';
 import React from 'react';
 
 import type { VoteType } from '../enums/VoteType';
+
 import './Vote.scss';
 
 export interface IVoteProps {

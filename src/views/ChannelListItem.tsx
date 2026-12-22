@@ -2,6 +2,7 @@ import classnames from 'classnames';
 import React from 'react';
 
 import type { IChannel } from '../interfaces/IChannel';
+
 import './ChannelListItem.scss';
 
 export class ChannelListItem extends React.PureComponent<{

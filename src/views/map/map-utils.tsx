@@ -1,6 +1,6 @@
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-/* eslint-disable @typescript-eslint/no-explicit-any */
+/* oxlint-disable @typescript-eslint/no-unsafe-return */
+/* oxlint-disable @typescript-eslint/no-unsafe-assignment */
+/* oxlint-disable @typescript-eslint/no-explicit-any */
 import type { Map as LeafletMap } from 'leaflet';
 import React from 'react';
 
@@ -15,7 +15,7 @@ interface IWithMapProps {
 type ObjectExclude<O, E> = { [K in Exclude<keyof O, keyof E>]: O[K] };
 
 type BaseComponentWrappedProps = IWithMapProps & React.ClassAttributes<any>;
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// oxlint-disable-next-line @typescript-eslint/no-unused-vars
 type OuterComponentProps<P, C> = ObjectExclude<P, BaseComponentWrappedProps>;
 
 export const withLeafletMap =

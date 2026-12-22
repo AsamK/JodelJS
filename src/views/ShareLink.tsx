@@ -3,6 +3,7 @@ import { connect } from 'react-redux';
 
 import type { IJodelAppStore } from '../redux/reducers';
 import { shareLinkSelector } from '../redux/selectors/view';
+
 import './ShareLink.scss';
 
 interface IShareLinkProps {

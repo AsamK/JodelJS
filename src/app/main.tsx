@@ -56,24 +56,24 @@ const reduxMiddlewares: Middleware[] = [
     withExtraArgument(extraThunkArgument), // lets us use dispatch() functions
 ];
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+// oxlint-disable-next-line @typescript-eslint/no-unsafe-member-access
 if (process.env.NODE_ENV !== 'production') {
     // Freeze redux state in development to prevent accidental modifications
     // Disable in production to improve performance
     reduxMiddlewares.push(freeze);
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+// oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment
 const composeEnhancers =
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+    // oxlint-disable-next-line @typescript-eslint/no-unsafe-member-access
     (process.env.NODE_ENV !== 'production' &&
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-explicit-any
+        // oxlint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-explicit-any
         (window as any).__REDUX_DEVTOOLS_EXTENSION_COMPOSE__) ||
     compose;
 const store = createStore<IJodelAppStore, IJodelAction, { dispatch: JodelThunkDispatch }, object>(
     JodelApp,
     persistedState as IJodelAppStore,
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-call
+    // oxlint-disable-next-line @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-call
     composeEnhancers(applyMiddleware(...reduxMiddlewares)),
 );
 

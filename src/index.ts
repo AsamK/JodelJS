@@ -1,10 +1,9 @@
 // noinspection TsLint
 import 'normalize.css';
-
 import '../style/main.scss';
 import './app/main';
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+// oxlint-disable-next-line @typescript-eslint/no-unsafe-member-access
 if (process.env.NODE_ENV === 'production') {
     let serviceWorkerRegistered = false;
     if ('serviceWorker' in navigator) {

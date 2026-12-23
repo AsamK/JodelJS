@@ -1,5 +1,6 @@
 import { PostListSortType } from '../enums/PostListSortType';
 import type { Section } from '../enums/Section';
+import { ToastType } from '../enums/ToastType';
 import type { IToken } from '../interfaces/IToken';
 import type { JodelThunkAction } from '../interfaces/JodelThunkAction';
 import { randomValueHex } from '../utils/bytes.utils';
@@ -19,7 +20,9 @@ import {
 } from './actions/api';
 import { locationSelector } from './selectors/app';
 import { storeToken } from './slices/account';
+import { clearPosts } from './slices/entities';
 import { invalidatePosts } from './slices/postsBySection';
+import { showToast } from './slices/toasts';
 import {
     setChannelListVisible,
     setPostListSortType,
@@ -64,42 +67,66 @@ export function selectPostFromNotification(postId: string): JodelThunkAction {
     };
 }
 
+const LOCATION_TIMEOUT = 30000;
+
+function showLocationError(isDenied: boolean): JodelThunkAction {
+    return dispatch => {
+        dispatch(
+            showToast(
+                isDenied
+                    ? {
+                          defaultMessage:
+                              'No access to your location. Allow it in the browser or select the location manually.',
+                          id: 'error.location_denied',
+                      }
+                    : {
+                          defaultMessage:
+                              'Your location could not be determined. Try again later or select the location manually.',
+                          id: 'error.location_unavailable',
+                      },
+                ToastType.WARNING,
+            ),
+        );
+    };
+}
+
 export function updateLocation(): JodelThunkAction {
     return (dispatch, getState) => {
-        if (getState().settings.useBrowserLocation && 'geolocation' in navigator) {
-            /* geolocation is available */
-            navigator.geolocation.getCurrentPosition(
-                position => {
-                    const state = getState();
-                    const loc = locationSelector(state);
-                    const latitude = Math.round(position.coords.latitude * 100) / 100;
-                    const longitude = Math.round(position.coords.longitude * 100) / 100;
-                    if (!loc || loc.latitude !== latitude || loc.longitude !== longitude) {
-                        dispatch(setLocation(latitude, longitude));
-                        if (state.account.token && state.account.token.access !== undefined) {
-                            dispatch(updatePosts());
-                        }
-                    }
-                },
-                err => {
-                    // TODO do something useful
-                    switch (err.code) {
-                        case err.PERMISSION_DENIED:
-                            break;
-                        case err.POSITION_UNAVAILABLE:
-                            break;
-                        case err.TIMEOUT:
-                            break;
-                    }
-                },
-            );
+        if (!getState().settings.useBrowserLocation) {
+            return;
         }
+        if (!('geolocation' in navigator)) {
+            dispatch(showLocationError(false));
+            return;
+        }
+        navigator.geolocation.getCurrentPosition(
+            position => {
+                const state = getState();
+                const loc = locationSelector(state);
+                const latitude = Math.round(position.coords.latitude * 100) / 100;
+                const longitude = Math.round(position.coords.longitude * 100) / 100;
+                if (!loc || loc.latitude !== latitude || loc.longitude !== longitude) {
+                    dispatch(setLocation(latitude, longitude));
+                    if (state.account.token && state.account.token.access !== undefined) {
+                        dispatch(updatePosts());
+                    }
+                }
+            },
+            err => {
+                console.warn('Failed to get the location', err.message);
+                dispatch(showLocationError(err.code === err.PERMISSION_DENIED));
+            },
+            { timeout: LOCATION_TIMEOUT },
+        );
     };
 }
 
 export function setToken(token: IToken): JodelThunkAction {
-    return dispatch => {
-        // TODO clear cached posts
+    return (dispatch, getState) => {
+        // A refreshed token still belongs to the same account
+        if (getState().account.token?.distinctId !== token.distinctId) {
+            dispatch(clearPosts());
+        }
         dispatch(storeToken(token));
         dispatch(getConfig());
         dispatch(getFollowedChannels());

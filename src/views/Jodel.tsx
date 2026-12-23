@@ -1,6 +1,10 @@
 import { Suspense, lazy, useEffect } from 'react';
 
-import { fetchPostsIfNeeded, getNotificationsIfAvailable } from '../redux/actions';
+import {
+    fetchPostsIfNeeded,
+    getNotificationsIfAvailable,
+    retryTokenRefresh,
+} from '../redux/actions';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import {
     deviceUidSelector,
@@ -55,6 +59,8 @@ export function Jodel() {
             return undefined;
         }
         const timer = setInterval(() => {
+            // Must be first, so that the other requests use the new token
+            dispatch(retryTokenRefresh());
             dispatch(fetchPostsIfNeeded());
             dispatch(getNotificationsIfAvailable());
         }, REFRESH_INTERVAL);

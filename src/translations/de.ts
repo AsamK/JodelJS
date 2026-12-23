@@ -35,6 +35,10 @@ export default {
     'email.verified': 'E-Mail-Adresse für die Registrierung erfolgreich bestätigt.',
     'error.channel_not_followed': 'Zum Antworten musst du dem Kanal des Jodels folgen.',
     'error.channel_not_found': 'Kanal nicht gefunden: {channel}',
+    'error.location_denied':
+        'Kein Zugriff auf deinen Standort. Erlaube ihn im Browser oder setze den Standort manuell.',
+    'error.location_unavailable':
+        'Dein Standort konnte nicht ermittelt werden. Versuche es später erneut oder setze den Standort manuell.',
     'error.location_unknown': 'Standort nicht bekannt. Registrierung nicht möglich.',
     'error.not_verified': 'Zugriff verweigert, Konto nicht verifiziert: {description}',
     'error.offline': 'Kein Internet Zugriff oder Server down.',

@@ -4,7 +4,7 @@ import { createSlice } from '@reduxjs/toolkit';
 import type { PostListSortType } from '../../enums/PostListSortType';
 import type { Section } from '../../enums/Section';
 
-import { receivePosts } from './entities';
+import { clearPosts, receivePosts } from './entities';
 
 export interface IPostSection {
     readonly isFetching: boolean;
@@ -46,6 +46,15 @@ const postsBySectionSlice = createSlice({
         },
     },
     extraReducers: builder => {
+        builder.addCase(clearPosts, state => {
+            for (const section of Object.values(state)) {
+                // Requests that are already waiting for the new token still load the posts
+                section.cursorBySortType = {};
+                section.didInvalidate = true;
+                section.lastUpdated = null;
+                section.postsBySortType = {};
+            }
+        });
         builder.addCase(receivePosts, (state, action) => {
             const { append, cursors, posts, receivedAt } = action.payload;
             const section = getOrCreateSection(state, action.payload.section);

@@ -803,6 +803,18 @@ export class JodelApi {
         );
     }
 
+    /**
+     * @param button Number of the button, the first one is 1
+     */
+    public async apiStickyPostButton(stickyPostId: string, button: number): Promise<void> {
+        await this.jodelRequestWithAuth(
+            'PUT',
+            Settings.API_SERVER + API_PATH_V3 + '/stickyposts/' + stickyPostId + '/button',
+            {},
+            { button },
+        );
+    }
+
     private getAuth(): Promise<string> {
         if (this.nextAccessToken) {
             return this.nextAccessToken;

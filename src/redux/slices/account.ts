@@ -20,6 +20,8 @@ export interface IAccountStore {
     readonly firebaseUid: string | null;
     readonly token: IToken | null;
     readonly refreshingToken: boolean;
+    /** Whether the last refresh failed, but may work later, e.g. because the device was offline */
+    readonly retryTokenRefresh: boolean;
     readonly config: IApiConfig | null;
     readonly permissionDenied: boolean;
     readonly followedChannels: readonly IFollowedChannel[];
@@ -41,6 +43,7 @@ const initialState: IAccountStore = {
     permissionDenied: false,
     recommendedChannels: [],
     refreshingToken: false,
+    retryTokenRefresh: false,
     suggestedChannels: [],
     suggestedHashtags: [],
     token: null,
@@ -63,6 +66,7 @@ export function migrateAccount(
         newState.suggestedChannels = [];
     }
     newState.refreshingToken = false;
+    newState.retryTokenRefresh = false;
     return { ...initialState, ...storedState, ...newState };
 }
 
@@ -79,8 +83,9 @@ const accountSlice = createSlice({
             }
         },
         /** Without a new token the requests continue to use the old one */
-        endTokenRefresh(state) {
+        endTokenRefresh(state, action: PayloadAction<{ retry: boolean }>) {
             state.refreshingToken = false;
+            state.retryTokenRefresh = action.payload.retry;
         },
         setConfig(state, action: PayloadAction<IApiConfig>) {
             state.config = action.payload;
@@ -128,6 +133,7 @@ const accountSlice = createSlice({
         storeToken(state, action: PayloadAction<IToken>) {
             state.token = action.payload;
             state.refreshingToken = false;
+            state.retryTokenRefresh = false;
             state.permissionDenied = false;
         },
     },

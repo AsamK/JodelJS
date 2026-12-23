@@ -1,4 +1,4 @@
-import { closeSticky, selectPost, switchPostSection } from '../redux/actions';
+import { closeSticky, pressStickyButton, selectPost, switchPostSection } from '../redux/actions';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { stickiesSelector } from '../redux/selectors/posts';
 
@@ -13,9 +13,7 @@ export function StickyList() {
                 key={sticky.stickypost_id}
                 sticky={sticky}
                 onCloseClick={() => dispatch(closeSticky(sticky.stickypost_id))}
-                onButtonClick={() => {
-                    /* TODO implement */
-                }}
+                onButtonClick={index => dispatch(pressStickyButton(sticky.stickypost_id, index))}
                 onLinkClick={link => dispatch(selectPost(link))}
                 switchToHashtag={hashtag => dispatch(switchPostSection('hashtag:' + hashtag))}
                 switchToChannel={channel => dispatch(switchPostSection('channel:' + channel))}

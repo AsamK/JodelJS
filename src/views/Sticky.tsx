@@ -10,7 +10,7 @@ export interface IStickyProps {
     sticky: IApiSticky;
     onCloseClick: () => void;
     onLinkClick: (link: string) => void;
-    onButtonClick: (title: string) => void;
+    onButtonClick: (index: number) => void;
     switchToHashtag: (hashtag: string) => void;
     switchToChannel: (channel: string) => void;
 }
@@ -58,11 +58,7 @@ export function Sticky({
             {stickyButtons ? (
                 <div className="stickButtons">
                     {stickyButtons.map((button, index) => (
-                        <button
-                            key={index}
-                            type="button"
-                            onClick={() => onButtonClick(button.title)}
-                        >
+                        <button key={index} type="button" onClick={() => onButtonClick(index)}>
                             {button.title}
                         </button>
                     ))}

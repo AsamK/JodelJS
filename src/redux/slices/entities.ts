@@ -78,6 +78,12 @@ const entitiesSlice = createSlice({
     name: 'entities',
     initialState,
     reducers: {
+        /** Remove everything that depends on the account, e.g. the own votes */
+        clearPosts(state) {
+            state.notifications = [];
+            state.posts = {};
+            state.stickies = [];
+        },
         markNotificationsRead(state, action: PayloadAction<{ postId: string }>) {
             for (const notification of state.notifications) {
                 if (notification.post_id === action.payload.postId) {
@@ -204,6 +210,7 @@ const entitiesSlice = createSlice({
 });
 
 export const {
+    clearPosts,
     markNotificationsRead,
     receiveNotifications,
     receivePost,

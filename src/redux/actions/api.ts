@@ -179,6 +179,16 @@ function handleNetworkError(error: unknown): JodelThunkAction {
     };
 }
 
+function getErrorStatus(error: unknown): number | undefined {
+    return (error as { status?: number } | undefined)?.status;
+}
+
+/** Whether the same request may work later, e.g. because the device was offline */
+function isTemporaryError(error: unknown): boolean {
+    const status = getErrorStatus(error);
+    return status === undefined || status === 429 || status > 500;
+}
+
 /** Run a thunk that sends requests and show the error, if one of them fails */
 function withErrorHandling(thunk: JodelThunkAction<Promise<void>>): JodelThunkAction {
     return (dispatch, getState, extra) => {
@@ -646,12 +656,12 @@ export function setDeviceUid(
             dispatch(switchPostSection(SectionEnum.LOCATION));
         } finally {
             // The registration also replaces a token that couldn't be refreshed
-            dispatch(endTokenRefresh());
+            dispatch(endTokenRefresh({ retry: false }));
         }
     });
 }
 
-export function refreshAccessToken(): JodelThunkAction {
+export function refreshAccessToken(isRetry = false): JodelThunkAction {
     return withErrorHandling(async (dispatch, getState, { api }) => {
         const { deviceUid, firebaseUid, token } = getState().account;
         if (!token) {
@@ -671,16 +681,32 @@ export function refreshAccessToken(): JodelThunkAction {
                 }),
             );
         } catch (err) {
-            const status = (err as { status?: number } | undefined)?.status;
+            const status = getErrorStatus(err);
             if (deviceUid && (status === 401 || status === 500)) {
                 console.warn('Failed to refresh token, registering...');
                 dispatch(setDeviceUid(deviceUid, firebaseUid ?? undefined, undefined, 'expired'));
             } else {
-                dispatch(endTokenRefresh());
+                const retry = isTemporaryError(err);
+                dispatch(endTokenRefresh({ retry }));
+                if (retry && isRetry) {
+                    // The error was already shown for the first try
+                    console.warn('Failed to refresh token again', err);
+                    return;
+                }
             }
             throw err;
         }
     });
+}
+
+/** Try again to refresh the token, if that failed because of a temporary error */
+export function retryTokenRefresh(): JodelThunkAction {
+    return (dispatch, getState) => {
+        const { refreshingToken, retryTokenRefresh: retry } = getState().account;
+        if (retry && !refreshingToken) {
+            dispatch(refreshAccessToken(true));
+        }
+    };
 }
 
 export function setLocation(
@@ -826,6 +852,13 @@ export function ojFilterPost(postId: string, ojFilter: boolean): JodelThunkActio
 export function closeSticky(stickyId: string): JodelThunkAction {
     return withErrorHandling(async (dispatch, _getState, { api }) => {
         await api.apiStickyPostClose(stickyId);
+        dispatch(removeSticky({ stickyId }));
+    });
+}
+
+export function pressStickyButton(stickyId: string, index: number): JodelThunkAction {
+    return withErrorHandling(async (dispatch, _getState, { api }) => {
+        await api.apiStickyPostButton(stickyId, index + 1);
         dispatch(removeSticky({ stickyId }));
     });
 }

@@ -1,5 +1,5 @@
 import classnames from 'classnames';
-import type { FormEvent } from 'react';
+import type { SubmitEvent } from 'react';
 import { useId, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
@@ -97,7 +97,7 @@ export default function AddPost() {
         }
     };
 
-    const handleAddPost = (event: FormEvent<HTMLFormElement>) => {
+    const handleAddPost = (event: SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();
         if (!hasContent(message, picture)) {
             return;

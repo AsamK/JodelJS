@@ -20,9 +20,14 @@ After first clone and after updating:
 
     pnpm install
 
-Start watcher to compile ts and run dev webserver:
+Run the dev server with hot reloading on http://localhost:8081/:
 
-    pnpm start
+    pnpm run dev
+
+Serve the production build from `dist/`, including the service worker:
+
+    pnpm run build
+    pnpm run preview
 
 ## License
 

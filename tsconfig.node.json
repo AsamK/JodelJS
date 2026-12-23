@@ -1,0 +1,10 @@
+{
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "lib": ["es2023"],
+        "types": ["node"],
+        "skipLibCheck": true
+    },
+    "include": ["./vite.config.ts"],
+    "exclude": []
+}

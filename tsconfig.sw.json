@@ -1,0 +1,9 @@
+{
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "lib": ["es2021", "webworker"],
+        "types": []
+    },
+    "include": ["./src/sw.ts"],
+    "exclude": []
+}

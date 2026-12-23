@@ -1,7 +1,7 @@
 /// <reference lib="es2015" />
 /// <reference lib="webworker" />
 declare var self: ServiceWorkerGlobalScope;
-import {} from '.';
+export {};
 
 type ManifestEntry = {
     url: string;
@@ -98,7 +98,9 @@ async function precache(): Promise<void> {
 
 async function fromCacheFallbackNetwork(request: RequestInfo): Promise<Response> {
     const cache = await caches.open(CACHE_NAME);
-    const response = await cache.match(request);
+    // The precached files are static, but servers may send e.g. "Vary: Origin", which would
+    // prevent matching the requests of script/link tags with crossorigin attribute
+    const response = await cache.match(request, { ignoreVary: true });
 
     return response || fetch(request);
 }

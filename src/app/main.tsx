@@ -61,8 +61,7 @@ const reduxMiddlewares: Middleware[] = [
     withExtraArgument(extraThunkArgument), // lets us use dispatch() functions
 ];
 
-// oxlint-disable-next-line @typescript-eslint/no-unsafe-member-access
-if (process.env.NODE_ENV !== 'production') {
+if (import.meta.env.DEV) {
     // Freeze redux state in development to prevent accidental modifications
     // Disable in production to improve performance
     reduxMiddlewares.push(freeze);
@@ -70,8 +69,7 @@ if (process.env.NODE_ENV !== 'production') {
 
 // oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment
 const composeEnhancers =
-    // oxlint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    (process.env.NODE_ENV !== 'production' &&
+    (import.meta.env.DEV &&
         // oxlint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-explicit-any
         (window as any).__REDUX_DEVTOOLS_EXTENSION_COMPOSE__) ||
     compose;
@@ -195,9 +193,7 @@ const translationLanguage = translationLocale ? translationLocale.substring(0, 2
 let translationMessages: Promise<{ [key: string]: string }>;
 switch (translationLanguage) {
     case 'de':
-        translationMessages = import(
-            /* webpackChunkName: "messages-de" */ '../translations/de'
-        ).then(m => m.default);
+        translationMessages = import('../translations/de').then(m => m.default);
         break;
     case 'en':
     default:

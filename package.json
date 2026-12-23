@@ -6,10 +6,12 @@
         "type": "git",
         "url": "git+ssh://git@github.com:AsamK/JodelJS.git"
     },
+    "type": "module",
     "scripts": {
-        "start": "webpack serve --mode=development",
-        "build": "webpack --mode=production",
-        "typecheck": "tsc --noEmit",
+        "dev": "vite",
+        "build": "pnpm run typecheck && vite build",
+        "preview": "vite preview",
+        "typecheck": "tsc && tsc -p tsconfig.sw.json && tsc -p tsconfig.node.json",
         "stylelint": "stylelint \"{src,style}/**/*.scss\"",
         "stylelint:fix": "stylelint \"{src,style}/**/*.scss\" --fix",
         "oxlint": "oxlint src",
@@ -18,7 +20,7 @@
         "format:fix": "oxfmt",
         "lint": "pnpm run format && pnpm run oxlint && pnpm run stylelint",
         "lint:fix": "pnpm run format:fix && pnpm run oxlint:fix && pnpm run stylelint:fix",
-        "bundle-report": "webpack --analyze"
+        "bundle-report": "analyze"
     },
     "dependencies": {
         "classnames": "~2.5.1",
@@ -31,44 +33,29 @@
         "redux": "~5.0.1",
         "redux-freeze": "~0.1.7",
         "redux-thunk": "~3.1.0",
-        "reselect": "~5.4.0",
-        "tslib": "~2.9.1"
+        "reselect": "~5.4.0"
     },
     "devDependencies": {
         "@types/leaflet": "~1.9.23",
+        "@types/node": "^26.6.12",
         "@types/nprogress": "~0.2.3",
         "@types/react": "~19.3.4",
         "@types/react-dom": "~19.3.0",
-        "@types/webpack-env": "~1.18.8",
-        "autoprefixer": "~10.7.1",
-        "clean-webpack-plugin": "~4.0.0",
-        "copy-webpack-plugin": "~14.0.0",
-        "css-loader": "~7.1.5",
-        "css-minimizer-webpack-plugin": "~8.0.0",
-        "html-loader": "~5.1.0",
-        "html-webpack-plugin": "~5.6.8",
-        "mini-css-extract-plugin": "~2.10.2",
+        "@vitejs/plugin-react": "~6.3.1",
         "normalize.css": "~8.0.1",
         "oxfmt": "~0.84.0",
         "oxlint": "~1.99.0",
-        "postcss": "~8.5.35",
-        "postcss-loader": "~8.2.2",
         "sass": "~2.2.0",
-        "sass-loader": "~17.2.0",
-        "source-map-loader": "~5.0.0",
-        "style-loader": "~4.0.0",
         "stylelint": "~18.2.0",
         "stylelint-config-standard-scss": "~18.0.0",
         "stylelint-order": "~9.0.0",
         "stylelint-scss": "~7.5.0",
-        "terser-webpack-plugin": "~5.6.1",
-        "ts-loader": "~10.0.0",
         "tsrs": "~7.1.0",
         "typescript": "~7.1.2",
-        "webpack": "~5.114.2",
-        "webpack-bundle-analyzer": "~5.4.3",
-        "webpack-cli": "~7.3.3",
-        "webpack-dev-server": "~6.4.1",
-        "workbox-webpack-plugin": "~7.4.1"
+        "vite": "~8.4.5",
+        "vite-bundle-analyzer": "~1.3.9",
+        "vite-plugin-pwa": "~2.0.0",
+        "workbox-build": "~7.4.1",
+        "workbox-window": "~7.4.1"
     }
 }

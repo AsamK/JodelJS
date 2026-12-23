@@ -3,3 +3,7 @@ allowBuilds:
     '@parcel/watcher': false
 
 savePrefix: '~'
+
+overrides:
+    # vite only declares support for sass 1, but works with sass 2
+    'vite>sass:peer': '^1.70.0 || ^2.0.0'

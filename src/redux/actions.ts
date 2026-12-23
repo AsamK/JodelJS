@@ -1,6 +1,6 @@
 import { PostListSortType } from '../enums/PostListSortType';
 import type { Section } from '../enums/Section';
-import type { TokenType } from '../enums/TokenType';
+import type { IToken } from '../interfaces/IToken';
 import type { JodelThunkAction } from '../interfaces/JodelThunkAction';
 import { randomValueHex } from '../utils/bytes.utils';
 
@@ -17,75 +17,50 @@ import {
     setNotificationPostRead,
     updatePost,
 } from './actions/api';
-import {
-    invalidatePosts,
-    _selectPicture,
-    _selectPost,
-    _setPermissionDenied,
-    _setToken,
-    _showAddPost,
-    _showChannelList,
-    _showNotifications,
-    _showSearch,
-    _showSettings,
-    _switchPostListSortType,
-    _switchPostSection,
-} from './actions/state';
 import { locationSelector } from './selectors/app';
+import { storeToken } from './slices/account';
+import { invalidatePosts } from './slices/postsBySection';
+import {
+    setChannelListVisible,
+    setPostListSortType,
+    setPostSection,
+    setSearchVisible,
+    setSelectedPost,
+} from './slices/viewState';
 
-export * from './actions/state';
 export * from './actions/api';
 
 export function switchPostSection(section: Section): JodelThunkAction {
     return (dispatch, getState) => {
         if (getState().viewState.postSection !== section) {
-            dispatch(switchPostListSortType(PostListSortType.RECENT));
+            dispatch(setPostListSortType(PostListSortType.RECENT));
         }
-        dispatch(_switchPostSection(section));
-        dispatch(_selectPost(null));
-        dispatch(invalidatePosts(section));
+        dispatch(setPostSection(section));
+        dispatch(setSelectedPost(null));
+        dispatch(invalidatePosts({ section }));
         dispatch(fetchPostsIfNeeded(section));
-    };
-}
-
-export function switchPostListSortType(sortType: PostListSortType): JodelThunkAction {
-    return (dispatch, getState) => {
-        if (getState().viewState.postListSortType !== sortType) {
-            dispatch(_switchPostListSortType(sortType));
-        }
     };
 }
 
 export function updatePosts(): JodelThunkAction {
     return (dispatch, getState) => {
         const section = getState().viewState.postSection;
-        dispatch(invalidatePosts(section));
+        dispatch(invalidatePosts({ section }));
         dispatch(fetchPostsIfNeeded(section));
     };
 }
 
-export function selectPost(postId: string | null): JodelThunkAction {
+export function selectPost(postId: string): JodelThunkAction {
     return dispatch => {
-        dispatch(_selectPost(postId));
-        if (postId != null) {
-            dispatch(updatePost(postId, true));
-        }
+        dispatch(setSelectedPost(postId));
+        dispatch(updatePost(postId, true));
     };
 }
 
 export function selectPostFromNotification(postId: string): JodelThunkAction {
     return dispatch => {
         dispatch(setNotificationPostRead(postId));
-        dispatch(_selectPost(postId));
-        if (postId != null) {
-            dispatch(updatePost(postId, true));
-        }
-    };
-}
-
-export function selectPicture(postId: string): JodelThunkAction {
-    return dispatch => {
-        dispatch(_selectPicture(postId));
+        dispatch(selectPost(postId));
     };
 }
 
@@ -122,16 +97,10 @@ export function updateLocation(): JodelThunkAction {
     };
 }
 
-export function setToken(
-    distinctId: string,
-    accessToken: string,
-    refreshToken: string,
-    expirationDate: number,
-    tokenType: TokenType,
-): JodelThunkAction {
+export function setToken(token: IToken): JodelThunkAction {
     return dispatch => {
         // TODO clear cached posts
-        dispatch(_setToken(distinctId, accessToken, refreshToken, expirationDate, tokenType));
+        dispatch(storeToken(token));
         dispatch(getConfig());
         dispatch(getFollowedChannels());
         dispatch(updatePosts());
@@ -147,48 +116,17 @@ export function createNewAccount(firebaseUid?: string, firebaseJWT?: string): Jo
     };
 }
 
-export function setPermissionDenied(permissionDenied: boolean): JodelThunkAction {
-    return (dispatch, getState) => {
-        const account = getState().account;
-        if (account.deviceUid && permissionDenied && !account.permissionDenied) {
-            dispatch(_setPermissionDenied(permissionDenied));
-        }
+export function openChannelList(): JodelThunkAction {
+    return dispatch => {
+        dispatch(getRecommendedChannels());
+        dispatch(getFollowedChannels());
+        dispatch(setChannelListVisible(true));
     };
 }
 
-export function showAddPost(visible: boolean): JodelThunkAction {
+export function openSearch(): JodelThunkAction {
     return dispatch => {
-        dispatch(_showAddPost(visible));
-    };
-}
-
-export function showSettings(visible: boolean): JodelThunkAction {
-    return dispatch => {
-        dispatch(_showSettings(visible));
-    };
-}
-
-export function showChannelList(visible: boolean): JodelThunkAction {
-    return dispatch => {
-        if (visible) {
-            dispatch(getRecommendedChannels());
-            dispatch(getFollowedChannels());
-        }
-        dispatch(_showChannelList(visible));
-    };
-}
-
-export function showNotifications(visible: boolean): JodelThunkAction {
-    return dispatch => {
-        dispatch(_showNotifications(visible));
-    };
-}
-
-export function showSearch(visible: boolean): JodelThunkAction {
-    return dispatch => {
-        if (visible) {
-            dispatch(getSearchSuggestions());
-        }
-        dispatch(_showSearch(visible));
+        dispatch(getSearchSuggestions());
+        dispatch(setSearchVisible(true));
     };
 }

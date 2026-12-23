@@ -1,4 +1,4 @@
-import { createSelector } from 'reselect';
+import { createSelector } from '@reduxjs/toolkit';
 
 import type { IChannel } from '../../interfaces/IChannel';
 import type { IJodelAppStore } from '../reducers';

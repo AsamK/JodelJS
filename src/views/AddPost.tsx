@@ -2,12 +2,10 @@ import classnames from 'classnames';
 import type { ChangeEvent, FormEvent } from 'react';
 import { useState } from 'react';
 import { FormattedMessage } from 'react-intl';
-import { connect } from 'react-redux';
 
 import type { Color } from '../enums/Color';
-import type { JodelThunkDispatch } from '../interfaces/JodelThunkAction';
 import { addPost, switchPostSection } from '../redux/actions';
-import type { IJodelAppStore } from '../redux/reducers';
+import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { addPostChannelSelector } from '../redux/selectors/app';
 import { selectedPostIdSelector } from '../redux/selectors/posts';
 import { addPostVisibleSelector } from '../redux/selectors/view';
@@ -16,17 +14,14 @@ import { resizePicture } from '../utils/picture.utils';
 import './AddPost.scss';
 import ColorPicker from './ColorPicker';
 
-export interface IAddPostComponentProps {
-    ancestor?: string;
-    channel?: string;
-    visible: boolean;
-    dispatch: JodelThunkDispatch;
-}
-
 const MAX_PICTURE_WIDTH = 640;
 const MAX_POST_CHARS = 230;
 
-export function AddPostComponent({ channel, ancestor, visible, dispatch }: IAddPostComponentProps) {
+export default function AddPost() {
+    const dispatch = useAppDispatch();
+    const ancestor = useAppSelector(selectedPostIdSelector) ?? undefined;
+    const channel = useAppSelector(addPostChannelSelector);
+    const visible = useAppSelector(addPostVisibleSelector);
     const [message, setMessage] = useState(() => sessionStorage.getItem('messageDraft') ?? '');
     const [image, setImage] = useState<{ file: File; url: string }>();
     const [color, setColor] = useState<Color>();
@@ -118,13 +113,3 @@ export function AddPostComponent({ channel, ancestor, visible, dispatch }: IAddP
         </div>
     );
 }
-
-const mapStateToProps = (state: IJodelAppStore) => {
-    return {
-        ancestor: selectedPostIdSelector(state) || undefined,
-        channel: addPostChannelSelector(state),
-        visible: addPostVisibleSelector(state),
-    };
-};
-
-export default connect(mapStateToProps)(AddPostComponent);

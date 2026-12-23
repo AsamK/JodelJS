@@ -1,15 +1,9 @@
-import type { ReactElement } from 'react';
 import { FormattedMessage } from 'react-intl';
-import { connect } from 'react-redux';
 
-import type { IJodelAppStore } from '../redux/reducers';
+import { useAppSelector } from '../redux/hooks';
 import { shareLinkSelector } from '../redux/selectors/view';
 
 import './ShareLink.scss';
-
-interface IShareLinkProps {
-    link: string | null;
-}
 
 function shareLink(link: string): void {
     navigator.share({
@@ -21,7 +15,8 @@ function onClose(): void {
     window.history.back();
 }
 
-function ShareLink({ link }: IShareLinkProps): ReactElement | null {
+export function ShareLink() {
+    const link = useAppSelector(shareLinkSelector);
     if (!link) {
         return null;
     }
@@ -41,11 +36,3 @@ function ShareLink({ link }: IShareLinkProps): ReactElement | null {
         </div>
     );
 }
-
-const mapStateToProps = (state: IJodelAppStore) => {
-    return {
-        link: shareLinkSelector(state),
-    };
-};
-
-export default connect(mapStateToProps)(ShareLink);

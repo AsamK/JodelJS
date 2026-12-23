@@ -1,22 +1,17 @@
 import classnames from 'classnames';
 import { FormattedMessage } from 'react-intl';
-import { connect } from 'react-redux';
 
-import type { JodelThunkDispatch } from '../interfaces/JodelThunkAction';
 import { switchPostSection } from '../redux/actions';
-import type { IJodelAppStore } from '../redux/reducers';
+import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { selectedSectionSelector } from '../redux/selectors/view';
 
 interface ISectionLinkProps {
     section: string;
 }
 
-interface ISectionLinkComponentProps extends ISectionLinkProps {
-    active?: boolean;
-    onClick?: () => void;
-}
-
-const SectionLinkComponent = ({ section, active, onClick }: ISectionLinkComponentProps) => {
+export const SectionLink = ({ section }: ISectionLinkProps) => {
+    const dispatch = useAppDispatch();
+    const active = section === useAppSelector(selectedSectionSelector);
     let name;
     switch (section) {
         case 'location':
@@ -38,25 +33,9 @@ const SectionLinkComponent = ({ section, active, onClick }: ISectionLinkComponen
     return (
         <div
             className={classnames('sectionLink', section.toLowerCase(), { active })}
-            onClick={onClick}
+            onClick={() => dispatch(switchPostSection(section))}
         >
             {name}
         </div>
     );
 };
-
-const mapStateToProps = (state: IJodelAppStore, ownProps: ISectionLinkProps) => {
-    return {
-        active: ownProps.section === selectedSectionSelector(state),
-    };
-};
-
-const mapDispatchToProps = (dispatch: JodelThunkDispatch, ownProps: ISectionLinkProps) => {
-    return {
-        onClick: () => {
-            dispatch(switchPostSection(ownProps.section));
-        },
-    };
-};
-
-export const SectionLink = connect(mapStateToProps, mapDispatchToProps)(SectionLinkComponent);

@@ -1,63 +1,26 @@
-import { connect } from 'react-redux';
-
-import type { IApiSticky } from '../interfaces/IApiSticky';
-import type { JodelThunkDispatch } from '../interfaces/JodelThunkAction';
-import { selectPost, switchPostSection } from '../redux/actions';
-import { closeSticky } from '../redux/actions/api';
-import type { IJodelAppStore } from '../redux/reducers';
+import { closeSticky, selectPost, switchPostSection } from '../redux/actions';
+import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { stickiesSelector } from '../redux/selectors/posts';
 
 import { Sticky } from './Sticky';
 
-export interface IStickyListProps {
-    stickies: readonly IApiSticky[];
-    clickStickyClose: (sticky: string) => void;
-    clickStickyLink: (postId: string) => void;
-    clickStickyButton: (postId: string, buttonTitle: string) => void;
-    switchToHashtag: (hashtag: string) => void;
-    switchToChannel: (channel: string) => void;
-}
-
-function StickyListComponent({
-    stickies,
-    clickStickyClose,
-    clickStickyLink,
-    clickStickyButton,
-    switchToHashtag,
-    switchToChannel,
-}: IStickyListProps) {
+export function StickyList() {
+    const dispatch = useAppDispatch();
+    const stickies = useAppSelector(stickiesSelector);
     const stickyNodes = stickies.map(sticky => {
         return (
             <Sticky
                 key={sticky.stickypost_id}
                 sticky={sticky}
-                onCloseClick={() => clickStickyClose(sticky.stickypost_id)}
-                onButtonClick={title => clickStickyButton(sticky.stickypost_id, title)}
-                onLinkClick={link => clickStickyLink(link)}
-                switchToHashtag={hashtag => switchToHashtag(hashtag)}
-                switchToChannel={channel => switchToChannel(channel)}
+                onCloseClick={() => dispatch(closeSticky(sticky.stickypost_id))}
+                onButtonClick={() => {
+                    /* TODO implement */
+                }}
+                onLinkClick={link => dispatch(selectPost(link))}
+                switchToHashtag={hashtag => dispatch(switchPostSection('hashtag:' + hashtag))}
+                switchToChannel={channel => dispatch(switchPostSection('channel:' + channel))}
             />
         );
     });
     return <div className="stickyList">{stickyNodes}</div>;
 }
-
-const mapStateToProps = (state: IJodelAppStore) => {
-    return {
-        stickies: stickiesSelector(state),
-    };
-};
-
-const mapDispatchToProps = (dispatch: JodelThunkDispatch) => {
-    return {
-        clickStickyButton: (_postId: string, _buttonTitle: string) => {
-            /* TODO implement */
-        },
-        clickStickyClose: (stickyId: string) => dispatch(closeSticky(stickyId)),
-        clickStickyLink: (postId: string) => dispatch(selectPost(postId)),
-        switchToChannel: (channel: string) => dispatch(switchPostSection('channel:' + channel)),
-        switchToHashtag: (hashtag: string) => dispatch(switchPostSection('hashtag:' + hashtag)),
-    };
-};
-
-export const StickyList = connect(mapStateToProps, mapDispatchToProps)(StickyListComponent);

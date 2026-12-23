@@ -1,16 +1,10 @@
-import { connect } from 'react-redux';
-
-import type { JodelThunkDispatch } from '../interfaces/JodelThunkAction';
-import type { IJodelAppStore } from '../redux/reducers';
+import { useAppSelector } from '../redux/hooks';
 import { selectedHashtagNameSelector } from '../redux/selectors/view';
 
 import BackButton from './BackButton';
 
-export interface IHashtagTopBarProps {
-    hashtag: string | undefined;
-}
-
-const HashtagTopBarComponent = ({ hashtag }: IHashtagTopBarProps) => {
+export const HashtagTopBar = () => {
+    const hashtag = useAppSelector(selectedHashtagNameSelector);
     return !hashtag ? null : (
         <div className="hashtagTopBar">
             <BackButton onClick={() => window.history.back()} />
@@ -18,15 +12,3 @@ const HashtagTopBarComponent = ({ hashtag }: IHashtagTopBarProps) => {
         </div>
     );
 };
-
-const mapStateToProps = (state: IJodelAppStore) => {
-    return {
-        hashtag: selectedHashtagNameSelector(state),
-    };
-};
-
-const mapDispatchToProps = (_dispatch: JodelThunkDispatch) => {
-    return {};
-};
-
-export const HashtagTopBar = connect(mapStateToProps, mapDispatchToProps)(HashtagTopBarComponent);

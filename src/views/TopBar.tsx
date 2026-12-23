@@ -1,36 +1,29 @@
-import type { ReactElement } from 'react';
 import { FormattedMessage, FormattedNumber } from 'react-intl';
-import { connect } from 'react-redux';
 
-import type { JodelThunkDispatch } from '../interfaces/JodelThunkAction';
-import { showChannelList, showSettings } from '../redux/actions';
-import type { IJodelAppStore } from '../redux/reducers';
+import { openChannelList } from '../redux/actions';
+import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { karmaSelector } from '../redux/selectors/app';
+import { setSettingsVisible } from '../redux/slices/viewState';
 
 import { Menu } from './Menu';
 import { SectionLink } from './SectionLink';
 
-interface ITopBarComponentProps {
-    karma: number;
-    onKarmaClick: () => void;
-    onChannelsClick: () => void;
-}
-
-function TopBarComponent({
-    karma,
-    onKarmaClick,
-    onChannelsClick,
-}: ITopBarComponentProps): ReactElement | null {
+export function TopBar() {
+    const dispatch = useAppDispatch();
+    const karma = useAppSelector(karmaSelector);
     return (
         <div className="topBar">
             <Menu />
             <div className="barEntries">
                 <SectionLink section="location" />
-                <div className="sectionLink channelListLink" onClick={onChannelsClick}>
+                <div
+                    className="sectionLink channelListLink"
+                    onClick={() => dispatch(openChannelList())}
+                >
                     <FormattedMessage id="channels" defaultMessage="Channels" />
                 </div>
             </div>
-            <div className="karma" onClick={onKarmaClick}>
+            <div className="karma" onClick={() => dispatch(setSettingsVisible(true))}>
                 {karma > 0 ? '+' : ''}
                 <FormattedNumber value={karma} />
                 <div className="subText">
@@ -40,22 +33,3 @@ function TopBarComponent({
         </div>
     );
 }
-
-const mapStateToProps = (state: IJodelAppStore) => {
-    return {
-        karma: karmaSelector(state),
-    };
-};
-
-const mapDispatchToProps = (dispatch: JodelThunkDispatch) => {
-    return {
-        onKarmaClick(): void {
-            dispatch(showSettings(true));
-        },
-        onChannelsClick(): void {
-            dispatch(showChannelList(true));
-        },
-    };
-};
-
-export const TopBar = connect(mapStateToProps, mapDispatchToProps)(TopBarComponent);

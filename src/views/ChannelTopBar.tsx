@@ -1,9 +1,7 @@
 import classnames from 'classnames';
-import { connect } from 'react-redux';
 
-import type { JodelThunkDispatch } from '../interfaces/JodelThunkAction';
 import { followChannel } from '../redux/actions';
-import type { IJodelAppStore } from '../redux/reducers';
+import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import {
     isSelectedChannelFollowedSelector,
     selectedChannelFollowersCountSelector,
@@ -12,19 +10,11 @@ import {
 
 import BackButton from './BackButton';
 
-export interface IChannelTopBarProps {
-    onFollowClick: (channel: string, follow: boolean) => void;
-    channel?: string;
-    followerCount: number;
-    isFollowing: boolean;
-}
-
-const ChannelTopBar = ({
-    onFollowClick,
-    channel,
-    followerCount,
-    isFollowing,
-}: IChannelTopBarProps) => {
+export const ChannelTopBar = () => {
+    const dispatch = useAppDispatch();
+    const channel = useAppSelector(selectedChannelNameLikeFollowedSelector);
+    const followerCount = useAppSelector(selectedChannelFollowersCountSelector);
+    const isFollowing = useAppSelector(isSelectedChannelFollowedSelector);
     return !channel ? null : (
         <div className="channelTopBar">
             <BackButton onClick={() => window.history.back()} />
@@ -33,27 +23,9 @@ const ChannelTopBar = ({
                 {followerCount > 0 ? followerCount : null}
                 <div
                     className={classnames('followButton', { isFollowing })}
-                    onClick={() => onFollowClick(channel, !isFollowing)}
+                    onClick={() => dispatch(followChannel(channel, !isFollowing))}
                 ></div>
             </div>
         </div>
     );
 };
-
-const mapStateToProps = (state: IJodelAppStore) => {
-    return {
-        channel: selectedChannelNameLikeFollowedSelector(state),
-        followerCount: selectedChannelFollowersCountSelector(state),
-        isFollowing: isSelectedChannelFollowedSelector(state),
-    };
-};
-
-const mapDispatchToProps = (dispatch: JodelThunkDispatch) => {
-    return {
-        onFollowClick: (channel: string, follow: boolean) => {
-            dispatch(followChannel(channel, follow));
-        },
-    };
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(ChannelTopBar);

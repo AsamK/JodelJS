@@ -1,11 +1,9 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { FormattedMessage } from 'react-intl';
-import { connect } from 'react-redux';
 
 import type { IChannel } from '../interfaces/IChannel';
-import type { JodelThunkDispatch } from '../interfaces/JodelThunkAction';
 import { switchPostSection } from '../redux/actions';
-import type { IJodelAppStore } from '../redux/reducers';
+import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import {
     countryChannelsSelector,
     followedChannelsSelector,
@@ -17,23 +15,14 @@ import './ChannelList.scss';
 import { ChannelFilter } from './ChannelFilter';
 import { ChannelListItem } from './ChannelListItem';
 
-interface IChannelListComponentProps {
-    channels: IChannel[];
-    recommendedChannels: IChannel[];
-    localChannels: IChannel[];
-    countryChannels: IChannel[];
-    onChannelClick: (channelName: string) => void;
-}
-
 let lastScrollPosition = 0;
 
-function ChannelListComponent({
-    channels,
-    recommendedChannels,
-    localChannels,
-    countryChannels,
-    onChannelClick,
-}: IChannelListComponentProps) {
+export default function ChannelList() {
+    const dispatch = useAppDispatch();
+    const channels = useAppSelector(followedChannelsSelector);
+    const recommendedChannels = useAppSelector(recommendedChannelsSelector);
+    const localChannels = useAppSelector(localChannelsSelector);
+    const countryChannels = useAppSelector(countryChannelsSelector);
     const [channelFilter, setChannelFilter] = useState('');
     const [showLocalChannels, setShowLocalChannels] = useState(false);
     const [showCountryChannels, setShowCountryChannels] = useState(false);
@@ -49,6 +38,11 @@ function ChannelListComponent({
             lastScrollPosition = element.scrollTop;
         };
     }, []);
+
+    const onChannelClick = useCallback(
+        (channel: string) => dispatch(switchPostSection('channel:' + channel)),
+        [dispatch],
+    );
 
     const renderChannels = (channelsToRender: IChannel[], showImage: boolean) =>
         channelsToRender
@@ -109,22 +103,3 @@ function ChannelListComponent({
         </div>
     );
 }
-
-const mapStateToProps = (state: IJodelAppStore) => {
-    return {
-        channels: followedChannelsSelector(state),
-        countryChannels: countryChannelsSelector(state),
-        localChannels: localChannelsSelector(state),
-        recommendedChannels: recommendedChannelsSelector(state),
-    };
-};
-
-const mapDispatchToProps = (dispatch: JodelThunkDispatch) => {
-    return {
-        onChannelClick(channelName: string): void {
-            dispatch(switchPostSection('channel:' + channelName));
-        },
-    };
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(ChannelListComponent);

@@ -1,4 +1,4 @@
-import type { Store } from 'redux';
+import type { Store } from '@reduxjs/toolkit';
 
 import type { ApiAction } from '../enums/ApiAction';
 import type { Color } from '../enums/Color';
@@ -82,7 +82,7 @@ async function getErrorDescription(res: Response): Promise<string | undefined> {
 export class JodelApi {
     private nextAccessToken: Promise<string> | undefined;
 
-    public constructor(private store: Store<IJodelAppStore>) {}
+    public constructor(private store: Pick<Store<IJodelAppStore>, 'getState' | 'subscribe'>) {}
 
     /**
      * Create a new android gcm account

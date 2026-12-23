@@ -1,32 +1,22 @@
-import type { FC } from 'react';
 import { useState } from 'react';
 import { FormattedMessage } from 'react-intl';
-import { useDispatch, useSelector } from 'react-redux';
 
 import type { FirebaseTokenResponse } from '../app/mailAuth';
 import Settings from '../app/settings';
-import type { JodelThunkDispatch } from '../interfaces/JodelThunkAction';
-import {
-    createNewAccount,
-    setUseBrowserLocation,
-    updateLocation,
-    _setLocation,
-} from '../redux/actions';
-import { setDeviceUid } from '../redux/actions/api';
-import type { IJodelAppStore } from '../redux/reducers';
+import { createNewAccount, setDeviceUid, updateLocation } from '../redux/actions';
+import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { deviceUidSelector, locationSelector } from '../redux/selectors/app';
+import { setUseBrowserLocation, storeLocation } from '../redux/slices/settings';
 
 import { EmailVerification } from './EmailVerification';
 import { SelectDeviceUid } from './SelectDeviceUid';
 import { SelectLocation } from './SelectLocation';
 
-const FirstStart: FC = () => {
-    const dispatch = useDispatch<JodelThunkDispatch>();
-    const initialDeviceUid = useSelector(deviceUidSelector);
-    const location = useSelector(locationSelector);
-    const useBrowserLocation = useSelector(
-        (state: IJodelAppStore) => state.settings.useBrowserLocation,
-    );
+export default function FirstStart() {
+    const dispatch = useAppDispatch();
+    const initialDeviceUid = useAppSelector(deviceUidSelector);
+    const location = useAppSelector(locationSelector);
+    const useBrowserLocation = useAppSelector(state => state.settings.useBrowserLocation);
 
     const [deviceUid, setInputDeviceUid] = useState(initialDeviceUid);
     const [firebaseToken, setFirebaseToken] = useState<FirebaseTokenResponse | null>(null);
@@ -95,7 +85,7 @@ const FirstStart: FC = () => {
                                     longitude: Settings.DEFAULT_LOCATION.longitude,
                                 };
                             }
-                            dispatch(_setLocation(newLocation.latitude, newLocation.longitude));
+                            dispatch(storeLocation(newLocation.latitude, newLocation.longitude));
                         }}
                         onLocationRequested={triggerUpdateLocation}
                     />
@@ -127,6 +117,4 @@ const FirstStart: FC = () => {
             </form>
         </div>
     );
-};
-
-export default FirstStart;
+}

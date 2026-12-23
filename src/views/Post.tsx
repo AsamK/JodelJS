@@ -1,23 +1,21 @@
 import classnames from 'classnames';
 import type { MouseEvent } from 'react';
-import { useRef } from 'react';
+import { memo, useRef } from 'react';
 import { FormattedMessage } from 'react-intl';
-import { connect } from 'react-redux';
 
 import { PostOwn } from '../enums/PostOwn';
 import { VoteType } from '../enums/VoteType';
 import type { IPost } from '../interfaces/IPost';
-import type { JodelThunkDispatch } from '../interfaces/JodelThunkAction';
 import {
     deletePost,
     downVote,
     giveThanks,
     pollVote,
-    selectPicture,
     switchPostSection,
     upVote,
 } from '../redux/actions';
-import type { IJodelAppStore } from '../redux/reducers';
+import { useAppDispatch } from '../redux/hooks';
+import { setSelectedPicture } from '../redux/slices/viewState';
 import { isOjReply } from '../utils/post.utils';
 
 import ChildInfo from './ChildInfo';
@@ -33,34 +31,28 @@ export interface IPostProps {
     onPostClick: () => void;
 }
 
-interface IPostComponentProps extends IPostProps {
-    selectPicture: () => void;
-    deletePost: () => void;
-    downVote: () => void;
-    upVote: () => void;
-    pollVote: (option: number) => void;
-    giveThanks: () => void;
-    switchToHashtag: (hashtag: string) => void;
-    switchToChannel: (channel: string) => void;
-}
-
-export function PostComponent(props: IPostComponentProps) {
-    const { post, author, parentPostId, onPostClick } = props;
+export const Post = memo(function Post({ post, author, parentPostId, onPostClick }: IPostProps) {
+    const dispatch = useAppDispatch();
+    const postId = post.post_id;
     const pressTimer = useRef<number>(undefined);
+
+    const switchToChannel = (channel: string) => dispatch(switchPostSection('channel:' + channel));
+    const switchToHashtag = (hashtag: string) => dispatch(switchPostSection('hashtag:' + hashtag));
+    const selectPicture = () => dispatch(setSelectedPicture(postId));
 
     const upvote = (e: MouseEvent<HTMLElement>) => {
         e.stopPropagation();
         if (post.voted === VoteType.UP) {
             // Already upvoted -> Give thanks
-            props.giveThanks();
+            dispatch(giveThanks(postId, parentPostId));
         } else {
-            props.upVote();
+            dispatch(upVote(postId));
         }
     };
 
     const downvote = (e: MouseEvent<HTMLElement>) => {
         e.stopPropagation();
-        props.downVote();
+        dispatch(downVote(postId));
     };
 
     return (
@@ -80,7 +72,7 @@ export function PostComponent(props: IPostComponentProps) {
                             return;
                         }
                         e.stopPropagation();
-                        props.switchToChannel(post.channel);
+                        switchToChannel(post.channel);
                     }}
                 >
                     {post.channel}
@@ -96,11 +88,11 @@ export function PostComponent(props: IPostComponentProps) {
                     onContextMenu={e => {
                         e.preventDefault();
                         clearTimeout(pressTimer.current);
-                        props.selectPicture();
+                        selectPicture();
                     }}
                     onMouseDown={() => {
                         clearTimeout(pressTimer.current);
-                        pressTimer.current = window.setTimeout(() => props.selectPicture(), 300);
+                        pressTimer.current = window.setTimeout(selectPicture, 300);
                     }}
                 />
             ) : (
@@ -108,11 +100,11 @@ export function PostComponent(props: IPostComponentProps) {
                     message={post.message}
                     onAtClick={(e, channel) => {
                         e.stopPropagation();
-                        props.switchToChannel(channel);
+                        switchToChannel(channel);
                     }}
                     onHashtagClick={(e, hashtag) => {
                         e.stopPropagation();
-                        props.switchToHashtag(hashtag);
+                        switchToHashtag(hashtag);
                     }}
                     link={post.news_url ? { title: post.news_cta, url: post.news_url } : undefined}
                 />
@@ -143,7 +135,7 @@ export function PostComponent(props: IPostComponentProps) {
                 <a
                     onClick={e => {
                         e.stopPropagation();
-                        props.deletePost();
+                        dispatch(deletePost(postId));
                     }}
                 >
                     <FormattedMessage id="delete" defaultMessage="Delete" />
@@ -160,7 +152,7 @@ export function PostComponent(props: IPostComponentProps) {
                                 type="radio"
                                 value={i}
                                 checked={i === post.poll_vote}
-                                onChange={() => props.pollVote(i)}
+                                onChange={() => dispatch(pollVote(postId, i))}
                             />
                             {option} ({post.poll_votes?.[i]})
                         </label>
@@ -169,23 +161,4 @@ export function PostComponent(props: IPostComponentProps) {
             )}
         </div>
     );
-}
-
-const mapStateToProps = (_state: IJodelAppStore) => {
-    return {};
-};
-
-const mapDispatchToProps = (dispatch: JodelThunkDispatch, ownProps: IPostProps) => {
-    return {
-        deletePost: () => dispatch(deletePost(ownProps.post.post_id)),
-        downVote: () => dispatch(downVote(ownProps.post.post_id)),
-        pollVote: (option: number) => dispatch(pollVote(ownProps.post.post_id, option)),
-        giveThanks: () => dispatch(giveThanks(ownProps.post.post_id, ownProps.parentPostId)),
-        selectPicture: () => dispatch(selectPicture(ownProps.post.post_id)),
-        switchToChannel: (channel: string) => dispatch(switchPostSection('channel:' + channel)),
-        switchToHashtag: (hashtag: string) => dispatch(switchPostSection('hashtag:' + hashtag)),
-        upVote: () => dispatch(upVote(ownProps.post.post_id)),
-    };
-};
-
-export const Post = connect(mapStateToProps, mapDispatchToProps)(PostComponent);
+});

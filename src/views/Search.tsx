@@ -1,26 +1,13 @@
 import { useState } from 'react';
 import { FormattedMessage } from 'react-intl';
-import { connect } from 'react-redux';
 
-import type { JodelThunkDispatch } from '../interfaces/JodelThunkAction';
 import { switchPostSection } from '../redux/actions';
-import type { IJodelAppStore } from '../redux/reducers';
+import { useAppDispatch, useAppSelector } from '../redux/hooks';
 
-interface ISearchComponentProps {
-    suggestedChannels: readonly string[];
-    suggestedHashtags: readonly string[];
-    searchPosts: (message: string) => void;
-    switchToChannel: (channel: string) => void;
-    switchToHashtag: (hashtag: string) => void;
-}
-
-function SearchComponent({
-    suggestedChannels,
-    suggestedHashtags,
-    searchPosts,
-    switchToChannel,
-    switchToHashtag,
-}: ISearchComponentProps) {
+export default function Search() {
+    const dispatch = useAppDispatch();
+    const suggestedChannels = useAppSelector(state => state.account.suggestedChannels);
+    const suggestedHashtags = useAppSelector(state => state.account.suggestedHashtags);
     const [searchText, setSearchText] = useState('');
     return (
         <div className="searchContainer">
@@ -30,7 +17,7 @@ function SearchComponent({
                     e.preventDefault();
                     const message = searchText.trim();
                     if (message) {
-                        searchPosts(message);
+                        dispatch(switchPostSection('search:' + message));
                     }
                 }}
             >
@@ -45,7 +32,11 @@ function SearchComponent({
             </form>
             <div className="suggestedHashtags">
                 {suggestedHashtags.map(hashtag => (
-                    <div key={hashtag} className="hashtag" onClick={() => switchToHashtag(hashtag)}>
+                    <div
+                        key={hashtag}
+                        className="hashtag"
+                        onClick={() => dispatch(switchPostSection('hashtag:' + hashtag))}
+                    >
                         #{hashtag}
                     </div>
                 ))}
@@ -55,7 +46,7 @@ function SearchComponent({
                     <div
                         key={channel}
                         className="channel-link"
-                        onClick={() => switchToChannel(channel)}
+                        onClick={() => dispatch(switchPostSection('channel:' + channel))}
                     >
                         @{channel}
                     </div>
@@ -64,20 +55,3 @@ function SearchComponent({
         </div>
     );
 }
-
-const mapStateToProps = (state: IJodelAppStore) => {
-    return {
-        suggestedChannels: state.account.suggestedChannels,
-        suggestedHashtags: state.account.suggestedHashtags,
-    };
-};
-
-const mapDispatchToProps = (dispatch: JodelThunkDispatch) => {
-    return {
-        searchPosts: (message: string) => dispatch(switchPostSection('search:' + message)),
-        switchToChannel: (channel: string) => dispatch(switchPostSection('channel:' + channel)),
-        switchToHashtag: (hashtag: string) => dispatch(switchPostSection('hashtag:' + hashtag)),
-    };
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(SearchComponent);

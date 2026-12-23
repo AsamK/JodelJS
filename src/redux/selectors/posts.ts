@@ -1,4 +1,4 @@
-import { createSelector } from 'reselect';
+import { createSelector } from '@reduxjs/toolkit';
 
 import type { IPost } from '../../interfaces/IPost';
 import { isOjReply } from '../../utils/post.utils';
@@ -13,6 +13,9 @@ function getPost(posts: { [key: string]: IPost }, postId: string): IPost | null 
 }
 
 /* End Helpers */
+
+export const postSelector = (state: IJodelAppStore, postId: string): IPost | null =>
+    getPost(state.entities.posts, postId);
 
 export const selectedPostIdSelector = (state: IJodelAppStore) => state.viewState.selectedPostId;
 const selectedPicturePostIdSelector = (state: IJodelAppStore) =>

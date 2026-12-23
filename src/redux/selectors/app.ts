@@ -1,4 +1,4 @@
-import { createSelector } from 'reselect';
+import { createSelector } from '@reduxjs/toolkit';
 
 import type { IJodelAppStore } from '../reducers';
 
@@ -7,20 +7,13 @@ import { selectedPostIdSelector } from './posts';
 
 export const deviceUidSelector = (state: IJodelAppStore) => state.account.deviceUid;
 
+export const configSelector = (state: IJodelAppStore) => state.account.config;
+
 export const isConfigAvailableSelector = (state: IJodelAppStore) => !!state.account.config;
 
 export const isRegisteredSelector = (state: IJodelAppStore) => !!state.account.token;
 
 export const karmaSelector = (state: IJodelAppStore) => state.account.karma;
-
-export const userAgeSelector = (state: IJodelAppStore) =>
-    !state.account.config ? null : state.account.config.age;
-
-export const userTypeSelector = (state: IJodelAppStore) =>
-    !state.account.config ? null : state.account.config.user_type;
-
-export const canChangeUserTypeSelector = (state: IJodelAppStore) =>
-    !state.account.config ? false : state.account.config.can_change_type;
 
 const NO_LANGUAGES: readonly string[] = [];
 

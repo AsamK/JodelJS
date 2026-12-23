@@ -1,13 +1,10 @@
-import type { MouseEvent } from 'react';
 import { useLayoutEffect, useRef } from 'react';
-import { connect } from 'react-redux';
 
-import type { IPost } from '../interfaces/IPost';
-import type { JodelThunkDispatch } from '../interfaces/JodelThunkAction';
-import { fetchMoreComments, showAddPost } from '../redux/actions';
-import type { IJodelAppStore } from '../redux/reducers';
+import { fetchMoreComments } from '../redux/actions';
+import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { isLocationKnownSelector } from '../redux/selectors/app';
 import { selectedPostChildrenSelector, selectedPostSelector } from '../redux/selectors/posts';
+import { setAddPostVisible } from '../redux/slices/viewState';
 
 import AddButton from './AddButton';
 import { Post } from './Post';
@@ -15,27 +12,17 @@ import PostList from './PostList';
 import ScrollToBottomButton from './ScrollToBottomButton';
 import { useLoadMoreOnScroll } from './useLoadMoreOnScroll';
 
-interface IPostDetailsPropsComponent {
-    post: IPost | null;
-    postChildren: IPost[] | null;
-    locationKnown: boolean;
-    onAddClick: (e: MouseEvent<HTMLElement>) => void;
-    onLoadMore: () => void;
-}
-
 const onPostClick = () => {
     // Do nothing
 };
 
-function PostDetailsComponent({
-    post,
-    postChildren,
-    locationKnown,
-    onAddClick,
-    onLoadMore,
-}: IPostDetailsPropsComponent) {
+export default function PostDetails() {
+    const dispatch = useAppDispatch();
+    const post = useAppSelector(selectedPostSelector);
+    const postChildren = useAppSelector(selectedPostChildrenSelector);
+    const locationKnown = useAppSelector(isLocationKnownSelector);
     const scrollable = useRef<HTMLDivElement>(null);
-    const onScroll = useLoadMoreOnScroll(onLoadMore, post);
+    const onScroll = useLoadMoreOnScroll(() => dispatch(fetchMoreComments()), post);
     const postId = post?.post_id;
 
     useLayoutEffect(() => {
@@ -59,29 +46,8 @@ function PostDetailsComponent({
         <div className="postDetails" ref={scrollable} onScroll={onScroll}>
             <Post post={post} onPostClick={onPostClick} />
             <PostList parentPost={post} posts={childPosts} onPostClick={onPostClick} />
-            {locationKnown ? <AddButton onClick={onAddClick} /> : ''}
+            {locationKnown ? <AddButton onClick={() => dispatch(setAddPostVisible(true))} /> : ''}
             <ScrollToBottomButton onClick={scrollToBottom} />
         </div>
     );
 }
-
-const mapStateToProps = (state: IJodelAppStore) => {
-    return {
-        locationKnown: isLocationKnownSelector(state),
-        post: selectedPostSelector(state),
-        postChildren: selectedPostChildrenSelector(state),
-    };
-};
-
-const mapDispatchToProps = (dispatch: JodelThunkDispatch) => {
-    return {
-        onAddClick(): void {
-            dispatch(showAddPost(true));
-        },
-        onLoadMore(): void {
-            dispatch(fetchMoreComments());
-        },
-    };
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(PostDetailsComponent);

@@ -10,50 +10,46 @@ import type { UserType } from '../../enums/UserType';
 import { VoteType } from '../../enums/VoteType';
 import type { IApiFeed } from '../../interfaces/IApiFeed';
 import type { IApiPostDetails } from '../../interfaces/IApiPostDetails';
+import type { IApiPostListCombo } from '../../interfaces/IApiPostListCombo';
 import type { IApiPostListPost } from '../../interfaces/IApiPostListPost';
 import type { IApiChannel } from '../../interfaces/IApiRecommendedChannels';
 import type { RegistrationType } from '../../interfaces/IApiRegister';
 import type { IChannel } from '../../interfaces/IChannel';
-import type { IJodelAction } from '../../interfaces/IJodelAction';
-import type { JodelThunkAction, JodelThunkDispatch } from '../../interfaces/JodelThunkAction';
-import {
-    setPermissionDenied,
-    setToken,
-    shareLink,
-    showSettings,
-    switchPostSection,
-    updatePosts,
-} from '../actions';
+import type { JodelThunkAction } from '../../interfaces/JodelThunkAction';
+import { setToken, switchPostSection, updatePosts } from '../actions';
 import type { IJodelAppStore } from '../reducers';
-import { getPost } from '../reducers/entities';
 import { feedLanguagesSelector, locationSelector } from '../selectors/app';
 import { channelIdSelector } from '../selectors/channels';
-
-import { SET_USER_TYPE_RESPONSE } from './action.consts';
+import { postSelector } from '../selectors/posts';
 import {
-    beginRefreshToken,
-    invalidatePosts,
-    pinnedPost,
-    receiveNotifications,
-    receivePost,
-    receivePosts,
-    setChannelsMeta,
+    denyPermission,
+    setConfig,
     setCountryChannels,
     setFollowedChannels,
-    setIsFetching,
+    setKarma,
     setLocalChannels,
     setRecommendedChannels,
     setSearchSuggestions,
-    votedPoll,
-    votedPost,
-    _closeSticky,
-    _setConfig,
-    _setDeviceUID,
-    _setKarma,
-    _setLocation,
-    _setNotificationPostRead,
-} from './state';
-import { showToast } from './toasts.actions';
+    setUserIds,
+    setUserType,
+    startTokenRefresh,
+} from '../slices/account';
+import type { IPostsPage } from '../slices/entities';
+import {
+    markNotificationsRead,
+    receiveNotifications,
+    receivePost,
+    receivePosts,
+    removeSticky,
+    setChannelsMeta,
+    updatePin,
+    updatePollVote,
+    updateVote,
+} from '../slices/entities';
+import { invalidatePosts, setIsFetching } from '../slices/postsBySection';
+import { storeLocation } from '../slices/settings';
+import { showToast } from '../slices/toasts';
+import { setSettingsVisible, setShareLink } from '../slices/viewState';
 
 interface IResponseError {
     description?: string;
@@ -61,113 +57,122 @@ interface IResponseError {
     status: number;
 }
 
-function handleNetworkErrors(
-    dispatch: JodelThunkDispatch,
-    getState: () => IJodelAppStore,
-    error: unknown,
-): void {
-    if (!error || typeof error !== 'object' || !('status' in error)) {
-        dispatch(
-            showToast(
-                { defaultMessage: 'No internet access or server down.', id: 'error.offline' },
-                ToastType.WARNING,
-            ),
-        );
-        console.error('No internet access or server down…,', error);
-        return;
-    }
-    const err = error as IResponseError;
-    if (err.status === 401) {
-        dispatch(
-            showToast(
-                { defaultMessage: 'Access denied, token has expired.', id: 'error.token_expired' },
-                ToastType.ERROR,
-            ),
-        );
-        console.error('Permission denied');
-        dispatch(setPermissionDenied(true));
-    } else if (err.status === 403 && err.description === 'parent_post_disabled_replies') {
-        dispatch(
-            showToast(
-                {
-                    defaultMessage: 'Replies are disabled for this Jodel.',
-                    id: 'error.replies_disabled',
-                },
-                ToastType.ERROR,
-            ),
-        );
-    } else if (err.status === 403 && err.description === 'parent_post_channel_not_followed') {
-        dispatch(
-            showToast(
-                {
-                    defaultMessage: 'You need to follow the channel of this Jodel to reply.',
-                    id: 'error.channel_not_followed',
-                },
-                ToastType.ERROR,
-            ),
-        );
-    } else if (err.status === 477) {
-        dispatch(
-            showToast(
-                {
-                    defaultMessage: 'Access denied, Jodel secret is outdated: {description}',
-                    id: 'error.secret_outdated',
-                    values: { description: err.description ?? 'unknown error' },
-                },
-                ToastType.ERROR,
-            ),
-        );
-        console.error(
-            `Request error: Secret is probably outdated ${err.status} ${err.message}: ${
-                err.description ?? 'unknown error'
-            }`,
-        );
-    } else if (err.status === 478) {
-        dispatch(verify());
-        dispatch(
-            showToast(
-                {
-                    defaultMessage: 'Access denied, account not verified: {description}',
-                    id: 'error.not_verified',
-                    values: { description: err.description ?? 'unknown error' },
-                },
-                ToastType.ERROR,
-            ),
-        );
-        console.error(
-            `Request error: Account probably not verified ${err.status} ${err.message}: ${
-                err.description ?? 'unknown error'
-            }`,
-        );
-        dispatch(showSettings(true));
-    } else {
-        dispatch(
-            showToast(
-                {
-                    defaultMessage: 'Error: {status} {message} {description}.',
-                    id: 'error.request',
-                    values: {
-                        description: err.description ?? 'unknown error',
-                        message: err.message,
-                        status: err.status,
+/** Show the error of a request to the user */
+function handleNetworkError(error: unknown): JodelThunkAction {
+    return dispatch => {
+        if (!error || typeof error !== 'object' || !('status' in error)) {
+            dispatch(
+                showToast(
+                    { defaultMessage: 'No internet access or server down.', id: 'error.offline' },
+                    ToastType.WARNING,
+                ),
+            );
+            console.error('No internet access or server down…,', error);
+            return;
+        }
+        const err = error as IResponseError;
+        if (err.status === 401) {
+            dispatch(
+                showToast(
+                    {
+                        defaultMessage: 'Access denied, token has expired.',
+                        id: 'error.token_expired',
                     },
-                },
-                ToastType.ERROR,
-            ),
-        );
-        console.error(
-            `Request error: ${err.status} ${err.message}: ${err.description ?? 'unknown error'}`,
-        );
-    }
+                    ToastType.ERROR,
+                ),
+            );
+            console.error('Permission denied');
+            dispatch(denyPermission());
+        } else if (err.status === 403 && err.description === 'parent_post_disabled_replies') {
+            dispatch(
+                showToast(
+                    {
+                        defaultMessage: 'Replies are disabled for this Jodel.',
+                        id: 'error.replies_disabled',
+                    },
+                    ToastType.ERROR,
+                ),
+            );
+        } else if (err.status === 403 && err.description === 'parent_post_channel_not_followed') {
+            dispatch(
+                showToast(
+                    {
+                        defaultMessage: 'You need to follow the channel of this Jodel to reply.',
+                        id: 'error.channel_not_followed',
+                    },
+                    ToastType.ERROR,
+                ),
+            );
+        } else if (err.status === 477) {
+            dispatch(
+                showToast(
+                    {
+                        defaultMessage: 'Access denied, Jodel secret is outdated: {description}',
+                        id: 'error.secret_outdated',
+                        values: { description: err.description ?? 'unknown error' },
+                    },
+                    ToastType.ERROR,
+                ),
+            );
+            console.error(
+                `Request error: Secret is probably outdated ${err.status} ${err.message}: ${
+                    err.description ?? 'unknown error'
+                }`,
+            );
+        } else if (err.status === 478) {
+            dispatch(verify());
+            dispatch(
+                showToast(
+                    {
+                        defaultMessage: 'Access denied, account not verified: {description}',
+                        id: 'error.not_verified',
+                        values: { description: err.description ?? 'unknown error' },
+                    },
+                    ToastType.ERROR,
+                ),
+            );
+            console.error(
+                `Request error: Account probably not verified ${err.status} ${err.message}: ${
+                    err.description ?? 'unknown error'
+                }`,
+            );
+            dispatch(setSettingsVisible(true));
+        } else {
+            dispatch(
+                showToast(
+                    {
+                        defaultMessage: 'Error: {status} {message} {description}.',
+                        id: 'error.request',
+                        values: {
+                            description: err.description ?? 'unknown error',
+                            message: err.message,
+                            status: err.status,
+                        },
+                    },
+                    ToastType.ERROR,
+                ),
+            );
+            console.error(
+                `Request error: ${err.status} ${err.message}: ${err.description ?? 'unknown error'}`,
+            );
+        }
+    };
+}
+
+/** Run a thunk that sends requests and show the error, if one of them fails */
+function withErrorHandling(thunk: JodelThunkAction<Promise<void>>): JodelThunkAction {
+    return (dispatch, getState, extra) => {
+        thunk(dispatch, getState, extra).catch((err: unknown) => {
+            dispatch(handleNetworkError(err));
+        });
+    };
 }
 
 export function deletePost(postId: string): JodelThunkAction {
-    return (dispatch, getState, { api }) => {
-        api.apiDeletePost(postId).then(
-            () => dispatch(updatePosts()),
-            err => handleNetworkErrors(dispatch, getState, err),
-        );
-    };
+    return withErrorHandling(async (dispatch, _getState, { api }) => {
+        await api.apiDeletePost(postId);
+        dispatch(updatePosts());
+    });
 }
 
 export function upVote(postId: string): JodelThunkAction {
@@ -190,57 +195,41 @@ function voteValue(voted?: VoteType): number {
 }
 
 function vote(postId: string, voted: VoteType.UP | VoteType.DOWN): JodelThunkAction {
-    return (dispatch, getState, { api }) => {
-        const post = getPost(getState(), postId);
+    return withErrorHandling(async (dispatch, getState, { api }) => {
+        const post = postSelector(getState(), postId);
         // Fallback, if the server doesn't send the new count
         const localCount = (post?.vote_count ?? 0) - voteValue(post?.voted) + voteValue(voted);
-        (voted === VoteType.UP ? api.apiUpVote(postId) : api.apiDownVote(postId)).then(
-            res => {
-                dispatch(votedPost(postId, voted, res?.vote_count ?? localCount));
-                dispatch(getKarma());
-            },
-            err => handleNetworkErrors(dispatch, getState, err),
-        );
-    };
+        const res = await (voted === VoteType.UP ? api.apiUpVote(postId) : api.apiDownVote(postId));
+        dispatch(updateVote({ postId, voteCount: res?.vote_count ?? localCount, voted }));
+        dispatch(getKarma());
+    });
 }
 
 export function pollVote(postId: string, option: number): JodelThunkAction {
-    return (dispatch, getState, { api }) => {
-        api.apiPollVote(postId, option).then(
-            res => {
-                dispatch(votedPoll(postId, option, res.poll_votes));
-                dispatch(getKarma());
-            },
-            err => handleNetworkErrors(dispatch, getState, err),
-        );
-    };
+    return withErrorHandling(async (dispatch, _getState, { api }) => {
+        const res = await api.apiPollVote(postId, option);
+        dispatch(updatePollVote({ option, postId, votes: res.poll_votes }));
+        dispatch(getKarma());
+    });
 }
 
 export function giveThanks(postId: string, parentPostId?: string): JodelThunkAction {
-    return (dispatch, getState, { api }) => {
-        api.apiGiveThanks(postId).then(
-            () => {
-                if (parentPostId) {
-                    dispatch(updatePost(parentPostId));
-                }
-            },
-            err => handleNetworkErrors(dispatch, getState, err),
-        );
-    };
+    return withErrorHandling(async (dispatch, _getState, { api }) => {
+        await api.apiGiveThanks(postId);
+        if (parentPostId) {
+            dispatch(updatePost(parentPostId));
+        }
+    });
 }
 
 export function pin(postId: string, pinned = true): JodelThunkAction {
-    return (dispatch, getState, { api }) => {
-        const post = getPost(getState(), postId);
+    return withErrorHandling(async (dispatch, getState, { api }) => {
+        const post = postSelector(getState(), postId);
         // Fallback, if the server doesn't send the new count
         const localCount = Math.max(0, (post?.pin_count ?? 0) + (pinned ? 1 : -1));
-        (pinned ? api.apiPin(postId) : api.apiUnpin(postId)).then(
-            res => {
-                dispatch(pinnedPost(postId, pinned, res?.pin_count ?? localCount));
-            },
-            err => handleNetworkErrors(dispatch, getState, err),
-        );
-    };
+        const res = await (pinned ? api.apiPin(postId) : api.apiUnpin(postId));
+        dispatch(updatePin({ pinCount: res?.pin_count ?? localCount, pinned, postId }));
+    });
 }
 
 function getChannelRef(state: IJodelAppStore, name: string): IChannelRef {
@@ -273,368 +262,198 @@ function getNextCursor(feed: IApiFeed): string | undefined {
     return feed.posts.length > 0 && feed.cursor ? feed.cursor : undefined;
 }
 
+function toPage(
+    res: { posts: IApiPostListPost[] },
+    sortType = PostListSortType.RECENT,
+): IPostsPage {
+    return { posts: { [sortType]: res.posts } };
+}
+
+function comboToPage(res: IApiPostListCombo): IPostsPage {
+    return { posts: { discussed: res.replied, popular: res.voted, recent: res.recent } };
+}
+
+interface ILoadedPage extends IPostsPage {
+    channelMeta?: IChannel;
+}
+
+async function loadFirstChannelPage(
+    api: JodelApi,
+    state: IJodelAppStore,
+    channel: string,
+): Promise<ILoadedPage> {
+    const res = await api.apiGetPostsChannelCombo(
+        getChannelRef(state, channel),
+        state.settings.useHomeLocation,
+    );
+    return {
+        ...comboToPage(res),
+        channelMeta: { channel, followers: res.followers_count, sponsored: res.sponsored },
+    };
+}
+
+async function loadFirstLocationPage(api: JodelApi, state: IJodelAppStore): Promise<ILoadedPage> {
+    const languages = feedLanguagesSelector(state);
+    const [recent, discussed, popular, stickies] = await Promise.all([
+        api.apiGetFeed(PostListSortType.RECENT, undefined, languages),
+        api.apiGetFeed(PostListSortType.DISCUSSED, undefined, languages),
+        api.apiGetFeed(PostListSortType.POPULAR, undefined, languages),
+        api.apiGetStickyPosts().catch((err: unknown) => {
+            // The posts are still useful without the stickies
+            console.warn('Failed to get sticky posts', err);
+            return undefined;
+        }),
+    ]);
+    return {
+        cursors: {
+            discussed: getNextCursor(discussed),
+            popular: getNextCursor(popular),
+            recent: getNextCursor(recent),
+        },
+        posts: { discussed: discussed.posts, popular: popular.posts, recent: recent.posts },
+        stickies: stickies?.stickyposts,
+    };
+}
+
+/** Returns undefined, if the posts of the section can't be loaded */
+function loadFirstPage(
+    api: JodelApi,
+    state: IJodelAppStore,
+    section: Section,
+): Promise<ILoadedPage> | undefined {
+    const { useHomeLocation } = state.settings;
+    if (section.startsWith('channel:')) {
+        return loadFirstChannelPage(api, state, section.substring(8));
+    }
+    if (section.startsWith('hashtag:')) {
+        return api.apiGetPostsHashtagCombo(section.substring(8), useHomeLocation).then(comboToPage);
+    }
+    if (section.startsWith('search:')) {
+        return api.apiSearchPosts(section.substring(7), useHomeLocation).then(res => toPage(res));
+    }
+    switch (section) {
+        case SectionEnum.LOCATION:
+            return locationSelector(state) ? loadFirstLocationPage(api, state) : undefined;
+        case SectionEnum.MINE:
+            return api.apiGetPostsMineCombo().then(comboToPage);
+        case SectionEnum.MINE_REPLIES:
+            return api.apiGetPostsMineReplies().then(res => toPage(res));
+        case SectionEnum.MINE_VOTES:
+            return api.apiGetPostsMineVotes().then(res => toPage(res));
+        case SectionEnum.MINE_PINNED:
+            return api.apiGetPostsMinePinned().then(res => toPage(res));
+        default:
+            return undefined;
+    }
+}
+
+const PAGE_SIZE = 10;
+
+/** Returns undefined, if there are no more posts that can be loaded */
+function loadNextPage(
+    api: JodelApi,
+    state: IJodelAppStore,
+    section: Section,
+    sortType: PostListSortType,
+): Promise<ILoadedPage> | undefined {
+    const { useHomeLocation } = state.settings;
+    const postSection = state.postsBySection[section];
+    const posts = postSection?.postsBySortType[sortType];
+    const afterId = posts?.at(-1);
+    if (section.startsWith('channel:')) {
+        const channel = getChannelRef(state, section.substring(8));
+        return api
+            .apiGetPostsChannel(sortType, afterId, channel, useHomeLocation)
+            .then(res => toPage(res, sortType));
+    }
+    if (section.startsWith('hashtag:')) {
+        return api
+            .apiGetPostsHashtag(sortType, afterId, section.substring(8), useHomeLocation)
+            .then(res => toPage(res, sortType));
+    }
+    if (section === SectionEnum.LOCATION) {
+        const cursor = postSection?.cursorBySortType[sortType];
+        if (!cursor || !locationSelector(state)) {
+            return undefined;
+        }
+        return api.apiGetFeed(sortType, cursor, feedLanguagesSelector(state)).then(res => ({
+            ...toPage(res, sortType),
+            cursors: { [sortType]: getNextCursor(res) },
+        }));
+    }
+
+    const skip = posts?.length;
+    const limit = posts && PAGE_SIZE;
+    if (section === SectionEnum.MINE) {
+        return api.apiGetPostsMine(sortType, skip, limit).then(res => toPage(res, sortType));
+    }
+    if (sortType !== PostListSortType.RECENT) {
+        return undefined;
+    }
+    switch (section) {
+        case SectionEnum.MINE_REPLIES:
+            return api.apiGetPostsMineReplies(skip, limit).then(res => toPage(res));
+        case SectionEnum.MINE_VOTES:
+            return api.apiGetPostsMineVotes(skip, limit).then(res => toPage(res));
+        case SectionEnum.MINE_PINNED:
+            return api.apiGetPostsMinePinned(skip, limit).then(res => toPage(res));
+        default:
+            return undefined;
+    }
+}
+
+function receivePage(
+    section: Section,
+    append: boolean,
+    page: Promise<ILoadedPage>,
+): JodelThunkAction {
+    return withErrorHandling(async dispatch => {
+        dispatch(setIsFetching({ isFetching: true, section }));
+        try {
+            const { channelMeta, ...posts } = await page;
+            dispatch(receivePosts({ ...posts, append, section }));
+            if (channelMeta) {
+                dispatch(setChannelsMeta([channelMeta]));
+            }
+        } catch (err) {
+            dispatch(setIsFetching({ isFetching: false, section }));
+            throw err;
+        }
+    });
+}
+
 function shouldFetchPosts(section: Section, state: IJodelAppStore): boolean {
     const posts = state.postsBySection[section];
-    if (posts === undefined) {
-        return true;
-    } else if (posts.isFetching) {
-        return false;
-    } else {
-        return posts.didInvalidate;
-    }
+    return !posts || (!posts.isFetching && posts.didInvalidate);
 }
 
 export function fetchPostsIfNeeded(sectionToFetch?: Section): JodelThunkAction {
     return (dispatch, getState, { api }) => {
-        const postId = getState().viewState.selectedPostId;
-        if (postId !== null) {
-            dispatch(updatePost(postId));
+        const { postSection, selectedPostId } = getState().viewState;
+        if (selectedPostId !== null) {
+            dispatch(updatePost(selectedPostId));
         }
 
-        const section = sectionToFetch ? sectionToFetch : getState().viewState.postSection;
-
+        const section = sectionToFetch || postSection;
         if (shouldFetchPosts(section, getState())) {
-            if (section.startsWith('channel:')) {
-                dispatch(setIsFetching(section));
-                const channel = section.substring(8);
-                api.apiGetPostsChannelCombo(
-                    getChannelRef(getState(), channel),
-                    getState().settings.useHomeLocation,
-                ).then(
-                    res => {
-                        dispatch(
-                            receivePosts(section, {
-                                discussed: res.replied,
-                                popular: res.voted,
-                                recent: res.recent,
-                            }),
-                        );
-                        dispatch(
-                            setChannelsMeta([
-                                {
-                                    channel,
-                                    followers: res.followers_count,
-                                    sponsored: res.sponsored,
-                                },
-                            ]),
-                        );
-                    },
-                    err => {
-                        dispatch(setIsFetching(section, false));
-                        handleNetworkErrors(dispatch, getState, err);
-                    },
-                );
-            }
-            if (section.startsWith('hashtag:')) {
-                dispatch(setIsFetching(section));
-                const hashtag = section.substring(8);
-                api.apiGetPostsHashtagCombo(hashtag, getState().settings.useHomeLocation).then(
-                    res => {
-                        dispatch(
-                            receivePosts(section, {
-                                discussed: res.replied,
-                                popular: res.voted,
-                                recent: res.recent,
-                            }),
-                        );
-                    },
-                    err => {
-                        dispatch(setIsFetching(section, false));
-                        handleNetworkErrors(dispatch, getState, err);
-                    },
-                );
-            } else if (section.startsWith('search:')) {
-                dispatch(setIsFetching(section));
-                const message = section.substring(7);
-                api.apiSearchPosts(message, getState().settings.useHomeLocation).then(
-                    res => {
-                        dispatch(receivePosts(section, { recent: res.posts }));
-                    },
-                    err => {
-                        dispatch(setIsFetching(section, false));
-                        handleNetworkErrors(dispatch, getState, err);
-                    },
-                );
-            } else {
-                switch (section) {
-                    case SectionEnum.LOCATION: {
-                        const loc = locationSelector(getState());
-                        if (!loc) {
-                            break;
-                        }
-                        dispatch(setIsFetching(section));
-                        const languages = feedLanguagesSelector(getState());
-                        Promise.all([
-                            api.apiGetFeed(PostListSortType.RECENT, undefined, languages),
-                            api.apiGetFeed(PostListSortType.DISCUSSED, undefined, languages),
-                            api.apiGetFeed(PostListSortType.POPULAR, undefined, languages),
-                            api.apiGetStickyPosts().catch((err: unknown) => {
-                                // The posts are still useful without the stickies
-                                console.warn('Failed to get sticky posts', err);
-                                return undefined;
-                            }),
-                        ]).then(
-                            ([recent, discussed, popular, stickies]) => {
-                                dispatch(
-                                    receivePosts(
-                                        section,
-                                        {
-                                            discussed: discussed.posts,
-                                            popular: popular.posts,
-                                            recent: recent.posts,
-                                        },
-                                        false,
-                                        stickies?.stickyposts,
-                                        {
-                                            discussed: getNextCursor(discussed),
-                                            popular: getNextCursor(popular),
-                                            recent: getNextCursor(recent),
-                                        },
-                                    ),
-                                );
-                            },
-                            err => {
-                                dispatch(setIsFetching(section, false));
-                                handleNetworkErrors(dispatch, getState, err);
-                            },
-                        );
-                        break;
-                    }
-                    case SectionEnum.MINE:
-                        dispatch(setIsFetching(section));
-                        api.apiGetPostsMineCombo().then(
-                            res => {
-                                dispatch(
-                                    receivePosts(section, {
-                                        discussed: res.replied,
-                                        popular: res.voted,
-                                        recent: res.recent,
-                                    }),
-                                );
-                            },
-                            err => {
-                                dispatch(setIsFetching(section, false));
-                                handleNetworkErrors(dispatch, getState, err);
-                            },
-                        );
-                        break;
-                    case SectionEnum.MINE_REPLIES:
-                        dispatch(setIsFetching(section));
-                        api.apiGetPostsMineReplies().then(
-                            res => {
-                                dispatch(
-                                    receivePosts(section, {
-                                        recent: res.posts,
-                                    }),
-                                );
-                            },
-                            err => {
-                                dispatch(setIsFetching(section, false));
-                                handleNetworkErrors(dispatch, getState, err);
-                            },
-                        );
-                        break;
-                    case SectionEnum.MINE_VOTES:
-                        dispatch(setIsFetching(section));
-                        api.apiGetPostsMineVotes().then(
-                            res => {
-                                dispatch(
-                                    receivePosts(section, {
-                                        recent: res.posts,
-                                    }),
-                                );
-                            },
-                            err => {
-                                dispatch(setIsFetching(section, false));
-                                handleNetworkErrors(dispatch, getState, err);
-                            },
-                        );
-                        break;
-                    case SectionEnum.MINE_PINNED:
-                        dispatch(setIsFetching(section));
-                        api.apiGetPostsMinePinned().then(
-                            res => {
-                                dispatch(
-                                    receivePosts(section, {
-                                        recent: res.posts,
-                                    }),
-                                );
-                            },
-                            err => {
-                                dispatch(setIsFetching(section, false));
-                                handleNetworkErrors(dispatch, getState, err);
-                            },
-                        );
-                        break;
-                }
+            const page = loadFirstPage(api, getState(), section);
+            if (page) {
+                dispatch(receivePage(section, false, page));
             }
         }
     };
 }
 
-export function fetchMorePosts(
-    sectionToFetch?: Section,
-    sortTypeToFetch?: PostListSortType,
-): JodelThunkAction {
+export function fetchMorePosts(): JodelThunkAction {
     return (dispatch, getState, { api }) => {
-        const section = sectionToFetch ? sectionToFetch : getState().viewState.postSection;
-        const sortType = sortTypeToFetch ? sortTypeToFetch : getState().viewState.postListSortType;
-
-        const postSection = getState().postsBySection[section];
-        if (!postSection || postSection.isFetching) {
+        const { postListSortType, postSection: section } = getState().viewState;
+        const posts = getState().postsBySection[section];
+        if (!posts || posts.isFetching) {
             return;
         }
-        const posts = postSection.postsBySortType[sortType];
-        if (section.startsWith('channel:')) {
-            const channel = section.substring(8);
-            const afterId = posts ? posts[posts.length - 1] : undefined;
-            dispatch(setIsFetching(section));
-            api.apiGetPostsChannel(
-                sortType,
-                afterId,
-                getChannelRef(getState(), channel),
-                getState().settings.useHomeLocation,
-            ).then(
-                res => {
-                    const p: { [sortType: string]: IApiPostListPost[] } = {};
-                    p[sortType] = res.posts;
-                    dispatch(receivePosts(section, p, true));
-                },
-                err => {
-                    dispatch(setIsFetching(section, false));
-                    handleNetworkErrors(dispatch, getState, err);
-                },
-            );
-        } else if (section.startsWith('hashtag:')) {
-            const hashtag = section.substring(8);
-            let afterId;
-            if (posts !== undefined) {
-                afterId = posts[posts.length - 1];
-            }
-            dispatch(setIsFetching(section));
-            api.apiGetPostsHashtag(
-                sortType,
-                afterId,
-                hashtag,
-                getState().settings.useHomeLocation,
-            ).then(
-                res => {
-                    const p: { [sortType: string]: IApiPostListPost[] } = {};
-                    p[sortType] = res.posts;
-                    dispatch(receivePosts(section, p, true));
-                },
-                err => {
-                    dispatch(setIsFetching(section, false));
-                    handleNetworkErrors(dispatch, getState, err);
-                },
-            );
-        } else {
-            let skip;
-            let limit;
-            switch (section) {
-                case SectionEnum.LOCATION: {
-                    const cursor = postSection.cursorBySortType[sortType];
-                    if (!cursor || !locationSelector(getState())) {
-                        break;
-                    }
-                    dispatch(setIsFetching(section));
-                    api.apiGetFeed(sortType, cursor, feedLanguagesSelector(getState())).then(
-                        res => {
-                            dispatch(
-                                receivePosts(section, { [sortType]: res.posts }, true, undefined, {
-                                    [sortType]: getNextCursor(res),
-                                }),
-                            );
-                        },
-                        err => {
-                            dispatch(setIsFetching(section, false));
-                            handleNetworkErrors(dispatch, getState, err);
-                        },
-                    );
-                    break;
-                }
-                case SectionEnum.MINE:
-                    if (posts !== undefined) {
-                        skip = posts.length;
-                        limit = 10;
-                    }
-                    dispatch(setIsFetching(section));
-                    api.apiGetPostsMine(sortType, skip, limit).then(
-                        res => {
-                            const p: { [sortType: string]: IApiPostListPost[] } = {};
-                            p[sortType] = res.posts;
-                            dispatch(receivePosts(section, p, true));
-                        },
-                        err => {
-                            dispatch(setIsFetching(section, false));
-                            handleNetworkErrors(dispatch, getState, err);
-                        },
-                    );
-                    break;
-                case SectionEnum.MINE_REPLIES:
-                    if (sortType !== PostListSortType.RECENT) {
-                        return;
-                    }
-                    if (posts !== undefined) {
-                        skip = posts.length;
-                        limit = 10;
-                    }
-                    dispatch(setIsFetching(section));
-                    api.apiGetPostsMineReplies(skip, limit).then(
-                        res => {
-                            const p: { [sortType: string]: IApiPostListPost[] } = {};
-                            p[sortType] = res.posts;
-                            dispatch(receivePosts(section, p, true));
-                        },
-                        err => {
-                            dispatch(setIsFetching(section, false));
-                            handleNetworkErrors(dispatch, getState, err);
-                        },
-                    );
-                    break;
-                case SectionEnum.MINE_VOTES:
-                    if (sortType !== PostListSortType.RECENT) {
-                        return;
-                    }
-                    if (posts !== undefined) {
-                        skip = posts.length;
-                        limit = 10;
-                    }
-                    dispatch(setIsFetching(section));
-                    api.apiGetPostsMineVotes(skip, limit).then(
-                        res => {
-                            const p: { [sortType: string]: IApiPostListPost[] } = {};
-                            p[sortType] = res.posts;
-                            dispatch(receivePosts(section, p, true));
-                        },
-                        err => {
-                            dispatch(setIsFetching(section, false));
-                            handleNetworkErrors(dispatch, getState, err);
-                        },
-                    );
-                    break;
-                case SectionEnum.MINE_PINNED:
-                    if (sortType !== PostListSortType.RECENT) {
-                        return;
-                    }
-                    if (posts !== undefined) {
-                        skip = posts.length;
-                        limit = 10;
-                    }
-                    dispatch(setIsFetching(section));
-                    api.apiGetPostsMinePinned(skip, limit).then(
-                        res => {
-                            const p: { [sortType: string]: IApiPostListPost[] } = {};
-                            p[sortType] = res.posts;
-                            dispatch(receivePosts(section, p, true));
-                        },
-                        err => {
-                            dispatch(setIsFetching(section, false));
-                            handleNetworkErrors(dispatch, getState, err);
-                        },
-                    );
-                    break;
-            }
+        const page = loadNextPage(api, getState(), section, postListSortType);
+        if (page) {
+            dispatch(receivePage(section, true, page));
         }
     };
 }
@@ -642,22 +461,16 @@ export function fetchMorePosts(
 export function fetchMoreComments(): JodelThunkAction {
     return (dispatch, getState) => {
         const postId = getState().viewState.selectedPostId;
-        if (!postId) {
-            return;
-        }
-        const post = getPost(getState(), postId);
-        if (post && post.next_reply) {
-            const nextReply = post.next_reply;
-            if (nextReply != null) {
-                dispatch(fetchPost(postId, nextReply, post.oj_filtered));
-            }
+        const post = postId ? postSelector(getState(), postId) : null;
+        if (post?.next_reply) {
+            dispatch(fetchPost(post.post_id, post.next_reply, post.oj_filtered));
         }
     };
 }
 
 export function updatePost(postId: string, force = false): JodelThunkAction {
     return (dispatch, getState) => {
-        const post = getPost(getState(), postId);
+        const post = postSelector(getState(), postId);
         if (!post || force) {
             dispatch(fetchPost(postId));
         } else {
@@ -685,54 +498,51 @@ async function getAllPostDetails(api: JodelApi, postId: string): Promise<IApiPos
 }
 
 export function fetchPost(postId: string, nextReply?: string, ojFilter = false): JodelThunkAction {
-    return (dispatch, getState, { api }) => {
-        api.apiGetPostDetails(postId, true, nextReply).then(
-            res => {
-                const post = { ...res.details, children: res.replies ?? [] };
-                dispatch(receivePost(post, nextReply !== undefined, res.next ?? null, ojFilter));
-            },
-            err => handleNetworkErrors(dispatch, getState, err),
+    return withErrorHandling(async (dispatch, _getState, { api }) => {
+        const res = await api.apiGetPostDetails(postId, true, nextReply);
+        dispatch(
+            receivePost({
+                append: nextReply !== undefined,
+                nextReply: res.next ?? null,
+                ojFilter,
+                post: { ...res.details, children: res.replies ?? [] },
+            }),
         );
-    };
+    });
 }
 
 function fetchCompletePost(postId: string, ojFilter = false): JodelThunkAction {
-    return (dispatch, getState, { api }) => {
-        getAllPostDetails(api, postId).then(
-            res => {
-                const post = { ...res.details, children: res.replies };
-                dispatch(receivePost(post, false, null, ojFilter));
-            },
-            err => handleNetworkErrors(dispatch, getState, err),
+    return withErrorHandling(async (dispatch, _getState, { api }) => {
+        const res = await getAllPostDetails(api, postId);
+        dispatch(
+            receivePost({
+                append: false,
+                nextReply: null,
+                ojFilter,
+                post: { ...res.details, children: res.replies },
+            }),
         );
-    };
+    });
 }
 
 export function getKarma(): JodelThunkAction {
-    return (dispatch, getState, { api }) => {
-        api.apiGetKarma().then(
-            res => {
-                dispatch(_setKarma(res.karma));
-            },
-            err => handleNetworkErrors(dispatch, getState, err),
-        );
-    };
+    return withErrorHandling(async (dispatch, _getState, { api }) => {
+        const res = await api.apiGetKarma();
+        dispatch(setKarma(res.karma));
+    });
 }
 
 export function getConfig(): JodelThunkAction {
-    return (dispatch, getState, { api }) => {
-        api.apiGetConfig().then(
-            config => {
-                if (!config.verified) {
-                    dispatch(verify());
-                }
-                dispatch(_setConfig(config));
-            },
-            err => handleNetworkErrors(dispatch, getState, err),
-        );
-    };
+    return withErrorHandling(async (dispatch, _getState, { api }) => {
+        const config = await api.apiGetConfig();
+        if (!config.verified) {
+            dispatch(verify());
+        }
+        dispatch(setConfig(config));
+    });
 }
 
+/** Returns the section of the new post or null, if it is a comment or couldn't be sent */
 export function addPost(
     text: string,
     image?: string,
@@ -740,52 +550,40 @@ export function addPost(
     ancestor?: string,
     color: Color = Settings.POST_COLORS[0],
 ): JodelThunkAction<Promise<Section | null>> {
-    return (dispatch, getState, { api }) => {
+    return async (dispatch, getState, { api }) => {
         const loc = locationSelector(getState());
         if (!loc) {
-            return Promise.reject('No location available to post');
+            throw new Error('No location available to post');
         }
-        const channelId = channel
-            ? resolveChannelId(api, getState(), channel)
-            : Promise.resolve(undefined);
-        return channelId
-            .then(id =>
-                api.apiAddPost(
-                    id,
-                    ancestor,
-                    color,
-                    0.0,
-                    loc.latitude,
-                    loc.longitude,
-                    loc.city,
-                    loc.country,
-                    text,
-                    image,
-                    getState().settings.useHomeLocation,
-                ),
-            )
-            .then(
-                () => {
-                    if (ancestor) {
-                        dispatch(updatePost(ancestor, true));
-                        return null;
-                    } else if (channel) {
-                        const section = 'channel:' + channel;
-                        dispatch(invalidatePosts(section));
-                        dispatch(fetchPostsIfNeeded(section));
-                        return section;
-                    } else {
-                        const section = SectionEnum.LOCATION;
-                        dispatch(invalidatePosts(section));
-                        dispatch(fetchPostsIfNeeded(section));
-                        return section;
-                    }
-                },
-                err => {
-                    handleNetworkErrors(dispatch, getState, err);
-                    return null;
-                },
+        try {
+            const channelId = channel
+                ? await resolveChannelId(api, getState(), channel)
+                : undefined;
+            await api.apiAddPost(
+                channelId,
+                ancestor,
+                color,
+                0.0,
+                loc.latitude,
+                loc.longitude,
+                loc.city,
+                loc.country,
+                text,
+                image,
+                getState().settings.useHomeLocation,
             );
+        } catch (err) {
+            dispatch(handleNetworkError(err));
+            return null;
+        }
+        if (ancestor) {
+            dispatch(updatePost(ancestor, true));
+            return null;
+        }
+        const section = channel ? 'channel:' + channel : SectionEnum.LOCATION;
+        dispatch(invalidatePosts({ section }));
+        dispatch(fetchPostsIfNeeded(section));
+        return section;
     };
 }
 
@@ -795,7 +593,7 @@ export function setDeviceUid(
     firebaseJWT?: string,
     registrationType: RegistrationType = 'signup',
 ): JodelThunkAction {
-    return (dispatch, getState, { api }) => {
+    return withErrorHandling(async (dispatch, getState, { api }) => {
         const loc = locationSelector(getState());
         if (!loc) {
             dispatch(
@@ -809,7 +607,7 @@ export function setDeviceUid(
             );
             return;
         }
-        api.apiGetAccessToken(
+        const res = await api.apiGetAccessToken(
             deviceUid,
             firebaseUid,
             firebaseJWT,
@@ -818,64 +616,49 @@ export function setDeviceUid(
             loc.longitude,
             loc.city,
             loc.country,
-        )
-            .then(res => {
-                dispatch(_setDeviceUID(deviceUid, firebaseUid ?? null));
-                dispatch(
-                    setToken(
-                        res.distinct_id,
-                        res.access_token,
-                        res.refresh_token,
-                        res.expiration_date,
-                        res.token_type ?? TokenType.BEARER,
-                    ),
-                );
-                dispatch(switchPostSection('location'));
-            })
-            .catch(err => {
-                handleNetworkErrors(dispatch, getState, err);
-            });
-    };
+        );
+        dispatch(setUserIds({ deviceUid, firebaseUid: firebaseUid ?? null }));
+        dispatch(
+            setToken({
+                access: res.access_token,
+                distinctId: res.distinct_id,
+                expirationDate: res.expiration_date,
+                refresh: res.refresh_token,
+                type: res.token_type ?? TokenType.BEARER,
+            }),
+        );
+        dispatch(switchPostSection(SectionEnum.LOCATION));
+    });
 }
 
 export function refreshAccessToken(): JodelThunkAction {
-    return (dispatch, getState, { api }) => {
-        const account = getState().account;
-        const token = account.token;
+    return withErrorHandling(async (dispatch, getState, { api }) => {
+        const { deviceUid, firebaseUid, token } = getState().account;
         if (!token) {
             return;
         }
-        api.apiRefreshAccessToken(token.distinctId, token.refresh).then(
-            res => {
-                dispatch(
-                    setToken(
-                        token.distinctId,
-                        res.access_token,
-                        token.refresh,
-                        res.expiration_date,
-                        res.token_type ?? TokenType.BEARER,
-                    ),
-                );
-            },
-            (err: { status?: number }) => {
-                // Reregister
-                if (account.deviceUid && (err.status === 401 || err.status === 500)) {
-                    console.warn('Failed to refresh token, registering...');
-                    dispatch(
-                        setDeviceUid(
-                            account.deviceUid,
-                            account.firebaseUid ?? undefined,
-                            undefined,
-                            'expired',
-                        ),
-                    );
-                }
-
-                handleNetworkErrors(dispatch, getState, err);
-            },
-        );
-        dispatch(beginRefreshToken());
-    };
+        // Must be sent before startTokenRefresh(), after that all requests wait for the new token
+        const request = api.apiRefreshAccessToken(token.distinctId, token.refresh);
+        dispatch(startTokenRefresh());
+        try {
+            const res = await request;
+            dispatch(
+                setToken({
+                    ...token,
+                    access: res.access_token,
+                    expirationDate: res.expiration_date,
+                    type: res.token_type ?? TokenType.BEARER,
+                }),
+            );
+        } catch (err) {
+            const status = (err as { status?: number } | undefined)?.status;
+            if (deviceUid && (status === 401 || status === 500)) {
+                console.warn('Failed to refresh token, registering...');
+                dispatch(setDeviceUid(deviceUid, firebaseUid ?? undefined, undefined, 'expired'));
+            }
+            throw err;
+        }
+    });
 }
 
 export function setLocation(
@@ -884,14 +667,12 @@ export function setLocation(
     city = '',
     country = 'DE',
 ): JodelThunkAction {
-    return (dispatch, getState, { api }) => {
-        dispatch(_setLocation(latitude, longitude, city, country));
+    return withErrorHandling(async (dispatch, getState, { api }) => {
+        dispatch(storeLocation(latitude, longitude, city, country));
         if (getState().account.token) {
-            api.apiSetLocation(latitude, longitude, city, country).catch(err => {
-                handleNetworkErrors(dispatch, getState, err);
-            });
+            await api.apiSetLocation(latitude, longitude, city, country);
         }
-    };
+    });
 }
 
 export function setHome(
@@ -900,86 +681,66 @@ export function setHome(
     city = '',
     country = 'DE',
 ): JodelThunkAction {
-    return (dispatch, getState, { api }) => {
-        api.apiSetAction('SetHomeStarted')
-            .then(() => api.apiSetHome(latitude, longitude, city, country))
-            .then(() => dispatch(getConfig()))
-            .then(() => api.apiSetAction('SetHomeCompleted'))
-            .catch(err => {
-                handleNetworkErrors(dispatch, getState, err);
-            });
-    };
+    return withErrorHandling(async (dispatch, _getState, { api }) => {
+        await api.apiSetAction('SetHomeStarted');
+        await api.apiSetHome(latitude, longitude, city, country);
+        dispatch(getConfig());
+        await api.apiSetAction('SetHomeCompleted');
+    });
 }
 
 export function deleteHome(): JodelThunkAction {
-    return (dispatch, getState, { api }) => {
-        api.apiDeleteHome()
-            .then(() => dispatch(getConfig()))
-            .catch(err => {
-                handleNetworkErrors(dispatch, getState, err);
-            });
-    };
+    return withErrorHandling(async (dispatch, _getState, { api }) => {
+        await api.apiDeleteHome();
+        dispatch(getConfig());
+    });
 }
 
 export function getRecommendedChannels(): JodelThunkAction {
-    return (dispatch, getState, { api }) => {
-        api.apiGetRecommendedChannels(getState().settings.useHomeLocation).then(
-            res => {
-                dispatch(setRecommendedChannels(res.recommended.map(toChannel)));
-                dispatch(setLocalChannels((res.local ?? []).map(toChannel)));
-                dispatch(setCountryChannels((res.country ?? []).map(toChannel)));
-            },
-            err => handleNetworkErrors(dispatch, getState, err),
-        );
-    };
+    return withErrorHandling(async (dispatch, getState, { api }) => {
+        const res = await api.apiGetRecommendedChannels(getState().settings.useHomeLocation);
+        dispatch(setRecommendedChannels(res.recommended.map(toChannel)));
+        dispatch(setLocalChannels((res.local ?? []).map(toChannel)));
+        dispatch(setCountryChannels((res.country ?? []).map(toChannel)));
+    });
 }
 
 export function getFollowedChannels(): JodelThunkAction {
-    return (dispatch, getState, { api }) => {
-        const lastRead: { [channelId: string]: number } = {};
-        getState().account.followedChannels.forEach(({ id, name }) => {
-            lastRead[id] = getState().settings.channelsLastRead[name] ?? 0;
-        });
-        api.apiGetFollowedChannels(lastRead).then(
-            res => {
-                dispatch(setFollowedChannels(res.channels.map(toChannel)));
-            },
-            err => handleNetworkErrors(dispatch, getState, err),
+    return withErrorHandling(async (dispatch, getState, { api }) => {
+        const { account, settings } = getState();
+        const lastRead = Object.fromEntries(
+            account.followedChannels.map(({ id, name }) => [
+                id,
+                settings.channelsLastRead[name] ?? 0,
+            ]),
         );
-    };
+        const res = await api.apiGetFollowedChannels(lastRead);
+        dispatch(setFollowedChannels(res.channels.map(toChannel)));
+    });
 }
 
 export function followChannel(channel: string, follow = true): JodelThunkAction {
-    return (dispatch, getState, { api }) => {
-        resolveChannelId(api, getState(), channel)
-            .then(id => (follow ? api.apiFollowChannels([id]) : api.apiUnfollowChannels([id])))
-            .then(
-                () => {
-                    dispatch(getFollowedChannels());
-                },
-                err => handleNetworkErrors(dispatch, getState, err),
-            );
-    };
+    return withErrorHandling(async (dispatch, getState, { api }) => {
+        const id = await resolveChannelId(api, getState(), channel);
+        await (follow ? api.apiFollowChannels([id]) : api.apiUnfollowChannels([id]));
+        dispatch(getFollowedChannels());
+    });
 }
 
 export function getSearchSuggestions(): JodelThunkAction {
-    return (dispatch, getState, { api }) => {
-        api.apiGetSearchSuggestions(getState().settings.useHomeLocation).then(
-            res => {
-                dispatch(
-                    setSearchSuggestions(
-                        res.channels.map(c => ({ channel: c.name, id: c.channel_id })),
-                        res.hashtags.map(h => h.name),
-                    ),
-                );
-            },
-            err => handleNetworkErrors(dispatch, getState, err),
+    return withErrorHandling(async (dispatch, getState, { api }) => {
+        const res = await api.apiGetSearchSuggestions(getState().settings.useHomeLocation);
+        dispatch(
+            setSearchSuggestions({
+                channels: res.channels.map(c => ({ channel: c.name, id: c.channel_id })),
+                hashtags: res.hashtags.map(h => h.name),
+            }),
         );
-    };
+    });
 }
 
 export function verify(): JodelThunkAction {
-    return async (dispatch, getState, { api }) => {
+    return async (dispatch, _getState, { api }) => {
         const gcmAndroidAccount = await api.getGcmAndroidAccount();
         const token = gcmAndroidAccount.gcm_token;
         const android_account = gcmAndroidAccount.android_account;
@@ -997,56 +758,40 @@ export function verify(): JodelThunkAction {
             await api.apiVerifyPush(verification.verification_code);
             dispatch(getConfig());
         } catch (err) {
-            handleNetworkErrors(dispatch, getState, err);
+            dispatch(handleNetworkError(err));
         }
     };
 }
 
 export function getNotificationsIfAvailable(): JodelThunkAction {
-    return (dispatch, getState, { api }) => {
-        api.apiIsNotificationAvailable().then(
-            res => {
-                if (res.available) {
-                    dispatch(getNotifications());
-                }
-            },
-            err => handleNetworkErrors(dispatch, getState, err),
-        );
-    };
+    return withErrorHandling(async (dispatch, _getState, { api }) => {
+        const res = await api.apiIsNotificationAvailable();
+        if (res.available) {
+            dispatch(getNotifications());
+        }
+    });
 }
 
 export function getNotifications(): JodelThunkAction {
-    return (dispatch, getState, { api }) => {
-        api.apiGetNotifications().then(
-            res => {
-                dispatch(receiveNotifications(res.notifications));
-            },
-            err => handleNetworkErrors(dispatch, getState, err),
-        );
-    };
+    return withErrorHandling(async (dispatch, _getState, { api }) => {
+        const res = await api.apiGetNotifications();
+        dispatch(receiveNotifications(res.notifications ?? []));
+    });
 }
 
 export function setNotificationPostRead(postId: string): JodelThunkAction {
-    return (dispatch, getState, { api }) => {
-        api.apiSetNotificationPostRead(postId).then(
-            () => {
-                dispatch(_setNotificationPostRead(postId));
-                dispatch(getNotifications());
-            },
-            err => handleNetworkErrors(dispatch, getState, err),
-        );
-    };
+    return withErrorHandling(async (dispatch, _getState, { api }) => {
+        await api.apiSetNotificationPostRead(postId);
+        dispatch(markNotificationsRead({ postId }));
+        dispatch(getNotifications());
+    });
 }
 
 export function sharePost(postId: string): JodelThunkAction {
-    return (dispatch, getState, { api }) => {
-        api.apiSharePost(postId).then(
-            res => {
-                dispatch(shareLink(postId, res.share_count, res.url));
-            },
-            err => handleNetworkErrors(dispatch, getState, err),
-        );
-    };
+    return withErrorHandling(async (dispatch, _getState, { api }) => {
+        const res = await api.apiSharePost(postId);
+        dispatch(setShareLink(res.url));
+    });
 }
 
 export function ojFilterPost(postId: string, ojFilter: boolean): JodelThunkAction {
@@ -1057,34 +802,17 @@ export function ojFilterPost(postId: string, ojFilter: boolean): JodelThunkActio
 }
 
 export function closeSticky(stickyId: string): JodelThunkAction {
-    return (dispatch, getState, { api }) => {
-        api.apiStickyPostClose(stickyId).then(
-            () => {
-                dispatch(_closeSticky(stickyId));
-            },
-            err => handleNetworkErrors(dispatch, getState, err),
-        );
-    };
+    return withErrorHandling(async (dispatch, _getState, { api }) => {
+        await api.apiStickyPostClose(stickyId);
+        dispatch(removeSticky({ stickyId }));
+    });
 }
 
 export function updateUserType(userType: UserType): JodelThunkAction {
-    return (dispatch, getState, { api }) => {
-        api.apiSetUserProfile(userType).then(
-            () => {
-                dispatch(updateUserTypeResponse(userType));
-            },
-            err => handleNetworkErrors(dispatch, getState, err),
-        );
-    };
-}
-
-export function updateUserTypeResponse(userType: UserType): IJodelAction {
-    return {
-        payload: {
-            userType,
-        },
-        type: SET_USER_TYPE_RESPONSE,
-    };
+    return withErrorHandling(async (dispatch, _getState, { api }) => {
+        await api.apiSetUserProfile(userType);
+        dispatch(setUserType(userType));
+    });
 }
 
 /**
@@ -1093,27 +821,19 @@ export function updateUserTypeResponse(userType: UserType): IJodelAction {
  * @param language Language name in ISO 639-1 format, e.g. 'de-de'
  */
 export function setUserLanguage(language: string): JodelThunkAction {
-    return (dispatch, getState, { api }) => {
-        api.apiSetUserLanguage(language).then(
-            () => {
-                dispatch(getConfig());
-            },
-            err => handleNetworkErrors(dispatch, getState, err),
-        );
-    };
+    return withErrorHandling(async (dispatch, _getState, { api }) => {
+        await api.apiSetUserLanguage(language);
+        dispatch(getConfig());
+    });
 }
 
 /**
  * Set the languages of the posts that are shown in the feed
  */
 export function setFeedLanguages(feedLanguages: readonly string[]): JodelThunkAction {
-    return (dispatch, getState, { api }) => {
+    return withErrorHandling(async (dispatch, _getState, { api }) => {
         // The language of the user is mandatory in this request
-        api.apiSetUserLanguage(navigator.language.toLowerCase(), feedLanguages).then(
-            () => {
-                dispatch(getConfig());
-            },
-            err => handleNetworkErrors(dispatch, getState, err),
-        );
-    };
+        await api.apiSetUserLanguage(navigator.language.toLowerCase(), feedLanguages);
+        dispatch(getConfig());
+    });
 }

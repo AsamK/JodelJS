@@ -1,87 +1,28 @@
 import { createRoot } from 'react-dom/client';
-import type { Middleware } from 'redux';
-import { applyMiddleware, compose, legacy_createStore as createStore } from 'redux';
-import freeze from 'redux-freeze';
-import { withExtraArgument } from 'redux-thunk';
 
-import type { IJodelAction } from '../interfaces/IJodelAction';
-import type { JodelThunkDispatch } from '../interfaces/JodelThunkAction';
 import {
     fetchPostsIfNeeded,
     getConfig,
-    replaceViewState,
-    selectPostFromNotification,
-    setPermissionDenied,
-    switchPostSection,
-    updateLocation,
-} from '../redux/actions';
-import {
     getFollowedChannels,
     getKarma,
     getNotifications,
     refreshAccessToken,
-} from '../redux/actions/api';
-import type { IJodelAppStore } from '../redux/reducers';
-import { JodelApp } from '../redux/reducers';
-import type { IAccountStore } from '../redux/reducers/account';
-import { ACCOUNT_VERSION, migrateAccount } from '../redux/reducers/account';
-import type { ISettingsStore } from '../redux/reducers/settings';
-import { migrateSettings, SETTINGS_VERSION } from '../redux/reducers/settings';
-import type { IViewStateStore } from '../redux/reducers/viewState';
+    selectPostFromNotification,
+    switchPostSection,
+    updateLocation,
+} from '../redux/actions';
+import { denyPermission } from '../redux/slices/account';
+import type { IViewStateStore } from '../redux/slices/viewState';
+import { replaceViewState } from '../redux/slices/viewState';
+import { createStore } from '../redux/store';
 import { App } from '../views/App';
 
-import { JodelApi } from './api';
 import { loadIntl } from './intl';
 import { listenForNotificationClicks, updateSystemNotifications } from './notifications';
+import { loadPersistedState, persistChanges } from './persistence';
 
-let persistedStateAccount: IAccountStore | undefined;
-const storedAccount = localStorage.getItem('account');
-if (storedAccount) {
-    const oldVersion = parseInt(localStorage.getItem('accountVersion') || '0', 10);
-    persistedStateAccount = migrateAccount(JSON.parse(storedAccount) as IAccountStore, oldVersion);
-}
-
-let persistedStateSettings: ISettingsStore | undefined;
-const storedSettings = localStorage.getItem('settings');
-if (storedSettings) {
-    const oldVersion = parseInt(localStorage.getItem('settingsVersion') || '0', 10);
-    persistedStateSettings = migrateSettings(
-        JSON.parse(storedSettings) as ISettingsStore,
-        oldVersion,
-    );
-}
-
-const persistedState: Partial<IJodelAppStore> = {
-    account: persistedStateAccount,
-    settings: persistedStateSettings,
-};
-
-const extraThunkArgument: { api?: JodelApi } = {};
-const reduxMiddlewares: Middleware[] = [
-    withExtraArgument(extraThunkArgument), // lets us use dispatch() functions
-];
-
-if (import.meta.env.DEV) {
-    // Freeze redux state in development to prevent accidental modifications
-    // Disable in production to improve performance
-    reduxMiddlewares.push(freeze);
-}
-
-// oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment
-const composeEnhancers =
-    (import.meta.env.DEV &&
-        // oxlint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-explicit-any
-        (window as any).__REDUX_DEVTOOLS_EXTENSION_COMPOSE__) ||
-    compose;
-const store = createStore<IJodelAppStore, IJodelAction, { dispatch: JodelThunkDispatch }, object>(
-    JodelApp,
-    persistedState as IJodelAppStore,
-    // oxlint-disable-next-line @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-call
-    composeEnhancers(applyMiddleware(...reduxMiddlewares)),
-);
-
-const api = new JodelApi(store);
-extraThunkArgument.api = api;
+const store = createStore(loadPersistedState());
+persistChanges(store);
 
 const loadedIntl = loadIntl(navigator.language);
 
@@ -90,51 +31,33 @@ const onNotificationClick = (postId: string) => {
 };
 listenForNotificationClicks(onNotificationClick);
 
-let userClickedBack = false;
-store.subscribe(
-    (() => {
-        let previousState = store.getState();
+let isRestoringViewState = false;
+let previousState = store.getState();
+store.subscribe(() => {
+    const state = store.getState();
+    if (previousState.viewState !== state.viewState && !isRestoringViewState) {
+        history.pushState(state.viewState, '');
+    }
+    if (previousState.entities.notifications !== state.entities.notifications) {
+        loadedIntl
+            .then(intl =>
+                updateSystemNotifications(intl, state.entities.notifications, onNotificationClick),
+            )
+            .catch(e => console.error('Failed to show notifications', e));
+    }
+    previousState = state;
+});
 
-        return () => {
-            const state = store.getState();
-            if (previousState.account !== state.account) {
-                localStorage.setItem('account', JSON.stringify(state.account));
-                localStorage.setItem('accountVersion', ACCOUNT_VERSION.toString());
-            }
-            if (previousState.settings !== state.settings) {
-                localStorage.setItem('settings', JSON.stringify(state.settings));
-                localStorage.setItem('settingsVersion', SETTINGS_VERSION.toString());
-            }
-
-            if (previousState.viewState !== state.viewState) {
-                if (userClickedBack) {
-                    userClickedBack = false;
-                } else {
-                    history.pushState(state.viewState, '');
-                }
-            }
-            if (previousState.entities.notifications !== state.entities.notifications) {
-                loadedIntl
-                    .then(intl =>
-                        updateSystemNotifications(
-                            intl,
-                            state.entities.notifications,
-                            onNotificationClick,
-                        ),
-                    )
-                    .catch(e => console.error('Failed to show notifications', e));
-            }
-
-            previousState = state;
-        };
-    })(),
-);
+/** Show a view from the browser history, without adding it to the history again */
+function restoreViewState(viewState: IViewStateStore): void {
+    isRestoringViewState = true;
+    store.dispatch(replaceViewState(viewState));
+    isRestoringViewState = false;
+}
 
 const account = store.getState().account;
 if (!account.token || !account.token.access) {
-    if (account.deviceUid) {
-        store.dispatch(setPermissionDenied(true));
-    }
+    store.dispatch(denyPermission());
 } else {
     const now = new Date().getTime() / 1000;
     const timeToExpire = 60 * 60 * 24 * 4;
@@ -154,13 +77,11 @@ if (history.state === null) {
     history.replaceState(store.getState().viewState, '');
     store.dispatch(switchPostSection('location'));
 } else {
-    userClickedBack = true;
-    store.dispatch(replaceViewState(history.state as IViewStateStore));
+    restoreViewState(history.state as IViewStateStore);
 }
 
 window.onpopstate = (event: PopStateEvent) => {
-    userClickedBack = true;
-    store.dispatch(replaceViewState(event.state as IViewStateStore));
+    restoreViewState(event.state as IViewStateStore);
 };
 
 void loadedIntl.then(intl => {

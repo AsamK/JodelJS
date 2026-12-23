@@ -1,30 +1,19 @@
 import classnames from 'classnames';
 import { useState } from 'react';
 import { FormattedMessage, FormattedNumber } from 'react-intl';
-import { connect } from 'react-redux';
 
 import { requestNotificationPermission } from '../app/notifications';
-import type { JodelThunkDispatch } from '../interfaces/JodelThunkAction';
-import { showNotifications, showSearch, showSettings } from '../redux/actions';
-import type { IJodelAppStore } from '../redux/reducers';
+import { openSearch } from '../redux/actions';
+import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { unreadNotificationsCountSelector } from '../redux/selectors/notifications';
+import { setNotificationsVisible, setSettingsVisible } from '../redux/slices/viewState';
 
 import './Menu.scss';
 import { SectionLink } from './SectionLink';
 
-interface IMenuComponentProps {
-    showSettingsCallback: () => void;
-    showNotificationsCallback: () => void;
-    showSearchCallback: () => void;
-    unreadNotifications: number;
-}
-
-function MenuComponent({
-    unreadNotifications,
-    showNotificationsCallback,
-    showSettingsCallback,
-    showSearchCallback,
-}: IMenuComponentProps) {
+export function Menu() {
+    const dispatch = useAppDispatch();
+    const unreadNotifications = useAppSelector(unreadNotificationsCountSelector);
     const [menuOpen, setMenuOpen] = useState(false);
     return (
         <div
@@ -51,7 +40,12 @@ function MenuComponent({
                         <SectionLink section="minePinned" />
                     </li>
                     <li className="menu_entry">
-                        <div onClick={showNotificationsCallback}>
+                        <div
+                            onClick={() => {
+                                requestNotificationPermission();
+                                dispatch(setNotificationsVisible(true));
+                            }}
+                        >
                             <FormattedMessage id="notifications" defaultMessage="Notifications" />
                             {unreadNotifications === 0 ? (
                                 ''
@@ -64,12 +58,12 @@ function MenuComponent({
                         </div>
                     </li>
                     <li className="menu_entry">
-                        <div onClick={showSearchCallback}>
+                        <div onClick={() => dispatch(openSearch())}>
                             <FormattedMessage id="search" defaultMessage="Search" />
                         </div>
                     </li>
                     <li className="menu_entry">
-                        <div onClick={showSettingsCallback}>
+                        <div onClick={() => dispatch(setSettingsVisible(true))}>
                             <FormattedMessage id="settings" defaultMessage="Settings" />
                         </div>
                     </li>
@@ -78,22 +72,3 @@ function MenuComponent({
         </div>
     );
 }
-
-const mapStateToProps = (state: IJodelAppStore) => {
-    return {
-        unreadNotifications: unreadNotificationsCountSelector(state),
-    };
-};
-
-const mapDispatchToProps = (dispatch: JodelThunkDispatch) => {
-    return {
-        showNotificationsCallback: () => {
-            requestNotificationPermission();
-            dispatch(showNotifications(true));
-        },
-        showSearchCallback: () => dispatch(showSearch(true)),
-        showSettingsCallback: () => dispatch(showSettings(true)),
-    };
-};
-
-export const Menu = connect(mapStateToProps, mapDispatchToProps)(MenuComponent);

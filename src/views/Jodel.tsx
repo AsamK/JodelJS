@@ -1,11 +1,7 @@
 import { Suspense, lazy, useEffect } from 'react';
-import { connect } from 'react-redux';
 
-import type { IPost } from '../interfaces/IPost';
-import type { JodelThunkDispatch } from '../interfaces/JodelThunkAction';
-import { fetchPostsIfNeeded } from '../redux/actions';
-import { getNotificationsIfAvailable } from '../redux/actions/api';
-import type { IJodelAppStore } from '../redux/reducers';
+import { fetchPostsIfNeeded, getNotificationsIfAvailable } from '../redux/actions';
+import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import {
     deviceUidSelector,
     isConfigAvailableSelector,
@@ -21,15 +17,15 @@ import {
 } from '../redux/selectors/view';
 
 import BigPicture from './BigPicture';
-import ChannelTopBar from './ChannelTopBar';
+import { ChannelTopBar } from './ChannelTopBar';
 import FirstStart from './FirstStart';
 import { HashtagTopBar } from './HashtagTopBar';
 import PostDetails from './PostDetails';
 import { PostListContainer } from './PostListContainer';
 import { PostTopBar } from './PostTopBar';
-import Progress from './Progress';
+import { Progress } from './Progress';
 import { SearchTopBar } from './SearchTopBar';
-import ShareLink from './ShareLink';
+import { ShareLink } from './ShareLink';
 import { ToastContainer } from './ToastContainer';
 import { TopBar } from './TopBar';
 
@@ -39,57 +35,56 @@ const LazySearch = lazy(() => import('./Search'));
 const LazyAppSettings = lazy(() => import('./AppSettings'));
 const LazyChannelList = lazy(() => import('./ChannelList'));
 
-export interface IJodelProps {
-    addPostVisible: boolean;
-    selectedPostId: string | null;
-    selectedPicturePost: IPost | null;
-    settingsVisible: boolean;
-    deviceUid: string | null;
-    isRegistered: boolean;
-    channelListVisible: boolean;
-    notificationsVisible: boolean;
-    searchVisible: boolean;
-    isConfigAvailable: boolean;
-    refresh: () => void;
-}
-
 const REFRESH_INTERVAL = 20000;
 
-function JodelComponent(props: IJodelProps) {
-    const { isRegistered, refresh } = props;
+export function Jodel() {
+    const dispatch = useAppDispatch();
+    const addPostVisible = useAppSelector(addPostVisibleSelector);
+    const channelListVisible = useAppSelector(channelListVisibleSelector);
+    const deviceUid = useAppSelector(deviceUidSelector);
+    const isConfigAvailable = useAppSelector(isConfigAvailableSelector);
+    const isRegistered = useAppSelector(isRegisteredSelector);
+    const notificationsVisible = useAppSelector(notificationsVisibleSelector);
+    const searchVisible = useAppSelector(searchVisibleSelector);
+    const selectedPicturePost = useAppSelector(selectedPicturePostSelector);
+    const selectedPostId = useAppSelector(selectedPostIdSelector);
+    const settingsVisible = useAppSelector(settingsVisibleSelector);
 
     useEffect(() => {
         if (!isRegistered) {
             return undefined;
         }
-        const timer = setInterval(refresh, REFRESH_INTERVAL);
+        const timer = setInterval(() => {
+            dispatch(fetchPostsIfNeeded());
+            dispatch(getNotificationsIfAvailable());
+        }, REFRESH_INTERVAL);
         return () => clearInterval(timer);
-    }, [isRegistered, refresh]);
+    }, [dispatch, isRegistered]);
 
-    if (!props.deviceUid) {
+    if (!deviceUid) {
         return (
             <div className="jodel">
                 <ToastContainer />
                 <FirstStart />
             </div>
         );
-    } else if (!props.isConfigAvailable) {
+    } else if (!isConfigAvailable) {
         return null;
     }
 
     let content;
 
-    if (props.addPostVisible) {
+    if (addPostVisible) {
         content = <LazyAddPost />;
-    } else if (props.notificationsVisible) {
+    } else if (notificationsVisible) {
         content = <LazyNotificationList />;
-    } else if (props.searchVisible) {
+    } else if (searchVisible) {
         content = <LazySearch />;
-    } else if (props.settingsVisible) {
+    } else if (settingsVisible) {
         content = <LazyAppSettings />;
-    } else if (props.channelListVisible) {
+    } else if (channelListVisible) {
         content = <LazyChannelList />;
-    } else if (props.selectedPostId != null) {
+    } else if (selectedPostId != null) {
         content = (
             <div className="detail">
                 <PostTopBar />
@@ -107,8 +102,8 @@ function JodelComponent(props: IJodelProps) {
         );
     }
     let overlay = null;
-    if (props.selectedPicturePost) {
-        overlay = <BigPicture post={props.selectedPicturePost} />;
+    if (selectedPicturePost) {
+        overlay = <BigPicture post={selectedPicturePost} />;
     }
 
     return (
@@ -122,29 +117,3 @@ function JodelComponent(props: IJodelProps) {
         </div>
     );
 }
-
-const mapStateToProps = (state: IJodelAppStore) => {
-    return {
-        addPostVisible: addPostVisibleSelector(state),
-        channelListVisible: channelListVisibleSelector(state),
-        deviceUid: deviceUidSelector(state),
-        isConfigAvailable: isConfigAvailableSelector(state),
-        isRegistered: isRegisteredSelector(state),
-        notificationsVisible: notificationsVisibleSelector(state),
-        searchVisible: searchVisibleSelector(state),
-        selectedPicturePost: selectedPicturePostSelector(state),
-        selectedPostId: selectedPostIdSelector(state),
-        settingsVisible: settingsVisibleSelector(state),
-    };
-};
-
-const mapDispatchToProps = (dispatch: JodelThunkDispatch) => {
-    return {
-        refresh(): void {
-            dispatch(fetchPostsIfNeeded());
-            dispatch(getNotificationsIfAvailable());
-        },
-    };
-};
-
-export const Jodel = connect(mapStateToProps, mapDispatchToProps)(JodelComponent);

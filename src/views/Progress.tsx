@@ -1,16 +1,13 @@
 import NProgress from 'nprogress';
 import { useEffect } from 'react';
 import 'nprogress/nprogress.css';
-import { connect } from 'react-redux';
 
-import type { IJodelAppStore } from '../redux/reducers';
+import { useAppSelector } from '../redux/hooks';
 import { isSelectedSectionFetchingSelector } from '../redux/selectors/posts';
 
-interface IProgressProps {
-    isFetching: boolean;
-}
+export function Progress(): null {
+    const isFetching = useAppSelector(isSelectedSectionFetchingSelector);
 
-function Progress({ isFetching }: IProgressProps): null {
     useEffect(() => {
         if (!isFetching) {
             return undefined;
@@ -26,11 +23,3 @@ function Progress({ isFetching }: IProgressProps): null {
 
     return null;
 }
-
-const mapStateToProps = (state: IJodelAppStore) => {
-    return {
-        isFetching: isSelectedSectionFetchingSelector(state),
-    };
-};
-
-export default connect(mapStateToProps)(Progress);

@@ -25,8 +25,21 @@ export const selectedChannelNameSelector = createSelector(
             : selectedSection.substring(8),
 );
 
-const followedChannelNamesSelector = (state: IJodelAppStore) =>
-    state.account.config?.followed_channels ?? [];
+const followedChannelNamesSelector = createSelector(
+    (state: IJodelAppStore) => state.account.followedChannels,
+    followedChannels => followedChannels.map(c => c.name),
+);
+
+/**
+ * Get the id of a channel, if it has already been received from the server
+ */
+export const channelIdSelector = (state: IJodelAppStore, name: string): string | undefined => {
+    const s = name.toLowerCase();
+    return (
+        state.account.followedChannels.find(c => c.name.toLowerCase() === s)?.id ??
+        state.entities.channelIds[s]
+    );
+};
 
 export const isSelectedChannelFollowedSelector = createSelector(
     selectedChannelNameSelector,

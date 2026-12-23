@@ -35,14 +35,10 @@ const PostTopBarComponent = (props: IPostTopBarComponentProps) => {
         <div className="post-top-bar">
             <BackButton onClick={onBackClick} />
             <div className="right-buttons">
-                {post.shareable && post.shareable ? (
-                    <div className="share">
-                        {post.share_count && post.share_count > 0 ? post.share_count : ''}
-                        <div className="share-button" onClick={onShareClick}></div>
-                    </div>
-                ) : (
-                    ''
-                )}
+                <div className="share">
+                    {post.share_count && post.share_count > 0 ? post.share_count : ''}
+                    <div className="share-button" onClick={onShareClick}></div>
+                </div>
                 <div className="oj-filter">
                     <div
                         className={classnames('oj-filter-button', {

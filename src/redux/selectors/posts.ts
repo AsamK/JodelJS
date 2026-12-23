@@ -1,6 +1,7 @@
 import { createSelector } from 'reselect';
 
 import type { IPost } from '../../interfaces/IPost';
+import { isOjReply } from '../../utils/post.utils';
 import type { IJodelAppStore } from '../reducers';
 
 import { selectedSectionSelector, selectedSortTypeSelector } from './view';
@@ -38,7 +39,8 @@ export const selectedPostChildrenSelector = createSelector(
               ? []
               : selectedPost.children
                     .map(childId => getPost(posts, childId))
-                    .filter((child): child is IPost => !!child),
+                    .filter((child): child is IPost => !!child)
+                    .filter(child => !selectedPost.oj_filtered || isOjReply(child)),
 );
 
 export const selectedPicturePostSelector = createSelector(
@@ -79,5 +81,5 @@ export const selectedSectionSortPostsSelector = createSelector(
     (selectedSectionSortPostIds, posts): IPost[] =>
         selectedSectionSortPostIds
             .map(postId => getPost(posts, postId))
-            .filter((post): post is IPost => !!post && post.promoted === false),
+            .filter((post): post is IPost => !!post && !post.promoted),
 );

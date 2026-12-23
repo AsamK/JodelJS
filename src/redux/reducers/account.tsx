@@ -5,18 +5,19 @@ import {
     SET_CONFIG,
     SET_COUNTRY_CHANNELS,
     SET_DEVICE_UID,
+    SET_FOLLOWED_CHANNELS,
     SET_KARMA,
     SET_LOCAL_CHANNELS,
     SET_PERMISSION_DENIED,
     SET_RECOMMENDED_CHANNELS,
-    SET_SUGGESTED_HASHTAGS,
+    SET_SEARCH_SUGGESTIONS,
     SET_TOKEN,
     SET_TOKEN_PENDING,
     SET_USER_TYPE_RESPONSE,
 } from '../actions/action.consts';
 import { combineReducers } from '../combineReducers';
 
-export const ACCOUNT_VERSION = 3;
+export const ACCOUNT_VERSION = 4;
 
 export function migrateAccount(storedState: IAccountStore, oldVersion: number): IAccountStore {
     const newState: Partial<IAccountStoreMutable> = {};
@@ -26,8 +27,18 @@ export function migrateAccount(storedState: IAccountStore, oldVersion: number): 
     if (oldVersion < 3) {
         newState.localChannels = [];
     }
+    if (oldVersion < 4) {
+        newState.firebaseUid = null;
+        newState.followedChannels = [];
+        newState.suggestedChannels = [];
+    }
     newState.refreshingToken = false;
     return { ...storedState, ...newState };
+}
+
+export interface IFollowedChannel {
+    readonly id: string;
+    readonly name: string;
 }
 
 export type IAccountStore = Readonly<IAccountStoreMutable>;
@@ -35,13 +46,17 @@ export type IAccountStore = Readonly<IAccountStoreMutable>;
 interface IAccountStoreMutable {
     karma: number;
     deviceUid: string | null;
+    /** Set for accounts that were registered with an email address */
+    firebaseUid: string | null;
     token: IToken | null;
     refreshingToken: boolean;
     config: IApiConfig | null;
     permissionDenied: boolean;
+    followedChannels: readonly IFollowedChannel[];
     recommendedChannels: readonly string[];
     localChannels: readonly string[];
     countryChannels: readonly string[];
+    suggestedChannels: readonly string[];
     suggestedHashtags: readonly string[];
 }
 
@@ -49,11 +64,14 @@ export const account = combineReducers<IAccountStore>({
     config,
     countryChannels,
     deviceUid,
+    firebaseUid,
+    followedChannels,
     karma,
     localChannels,
     permissionDenied,
     recommendedChannels,
     refreshingToken,
+    suggestedChannels,
     suggestedHashtags,
     token,
 });
@@ -71,6 +89,15 @@ function deviceUid(state: string | null = null, action: IJodelAction): typeof st
     switch (action.type) {
         case SET_DEVICE_UID:
             return action.payload.deviceUid;
+        default:
+            return state;
+    }
+}
+
+function firebaseUid(state: string | null = null, action: IJodelAction): typeof state {
+    switch (action.type) {
+        case SET_DEVICE_UID:
+            return action.payload.firebaseUid;
         default:
             return state;
     }
@@ -126,6 +153,20 @@ function permissionDenied(state = false, action: IJodelAction): typeof state {
     }
 }
 
+function followedChannels(
+    state: readonly IFollowedChannel[] = [],
+    action: IJodelAction,
+): typeof state {
+    switch (action.type) {
+        case SET_FOLLOWED_CHANNELS:
+            return action.payload.entitiesChannels.flatMap(c =>
+                c.id ? [{ id: c.id, name: c.channel }] : [],
+            );
+        default:
+            return state;
+    }
+}
+
 function recommendedChannels(state: readonly string[] = [], action: IJodelAction): typeof state {
     switch (action.type) {
         case SET_RECOMMENDED_CHANNELS:
@@ -153,9 +194,18 @@ function countryChannels(state: readonly string[] = [], action: IJodelAction): t
     }
 }
 
+function suggestedChannels(state: readonly string[] = [], action: IJodelAction): typeof state {
+    switch (action.type) {
+        case SET_SEARCH_SUGGESTIONS:
+            return action.payload.entitiesChannels.map(c => c.channel);
+        default:
+            return state;
+    }
+}
+
 function suggestedHashtags(state: readonly string[] = [], action: IJodelAction): typeof state {
     switch (action.type) {
-        case SET_SUGGESTED_HASHTAGS:
+        case SET_SEARCH_SUGGESTIONS:
             return action.payload.suggestedHashtags;
         default:
             return state;

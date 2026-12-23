@@ -3,11 +3,11 @@ import type { Section } from '../../enums/Section';
 import type { TokenType } from '../../enums/TokenType';
 import type { VoteType } from '../../enums/VoteType';
 import type { IApiConfig } from '../../interfaces/IApiConfig';
-import type { IApiPostDetailsPost, IApiPostReplyPost } from '../../interfaces/IApiPostDetailsPost';
+import type { IApiPostDetailsPost } from '../../interfaces/IApiPostDetailsPost';
 import type { IApiPostListPost } from '../../interfaces/IApiPostListPost';
 import type { IApiSticky } from '../../interfaces/IApiSticky';
 import type { IChannel } from '../../interfaces/IChannel';
-import type { IJodelAction } from '../../interfaces/IJodelAction';
+import type { IJodelAction, IPayloadPosts } from '../../interfaces/IJodelAction';
 import type { INotification } from '../../interfaces/INotification';
 import type { IViewStateStore } from '../reducers/viewState';
 
@@ -25,6 +25,7 @@ import {
     SET_CONFIG,
     SET_COUNTRY_CHANNELS,
     SET_DEVICE_UID,
+    SET_FOLLOWED_CHANNELS,
     SET_IS_FETCHING,
     SET_KARMA,
     SET_LOCAL_CHANNELS,
@@ -32,7 +33,7 @@ import {
     SET_NOTIFICATION_POST_READ,
     SET_PERMISSION_DENIED,
     SET_RECOMMENDED_CHANNELS,
-    SET_SUGGESTED_HASHTAGS,
+    SET_SEARCH_SUGGESTIONS,
     SET_TOKEN,
     SET_TOKEN_PENDING,
     SET_USE_BROWSER_LOCATION,
@@ -108,39 +109,30 @@ export function replaceViewState(newViewState: IViewStateStore): IJodelAction {
 
 export function receivePosts(
     section: Section,
-    postsBySortType: { [sortType: string]: IApiPostListPost[] },
+    postsBySortType: { [sortType: string]: IApiPostListPost[] | undefined },
     append = false,
     stickies?: IApiSticky[],
+    cursors: { [sortType: string]: string | undefined } = {},
 ): IJodelAction {
-    const payload: {
-        entities: (IApiPostListPost | IApiPostReplyPost)[];
-        postsBySortType: { sortType: PostListSortType; posts: string[] }[];
-    } = {
+    const payload: Pick<IPayloadPosts, 'entities' | 'postsBySortType'> = {
         entities: [],
         postsBySortType: [],
     };
 
-    if (postsBySortType.recent !== undefined) {
-        payload.entities = payload.entities.concat(postsBySortType.recent);
-        payload.postsBySortType.push({
-            posts: postsBySortType.recent.map(post => post.post_id),
-            sortType: PostListSortType.RECENT,
-        });
-    }
-    if (postsBySortType.discussed !== undefined) {
-        payload.entities = payload.entities.concat(postsBySortType.discussed);
-        payload.postsBySortType.push({
-            posts: postsBySortType.discussed.map(post => post.post_id),
-            sortType: PostListSortType.DISCUSSED,
-        });
-    }
-    if (postsBySortType.popular !== undefined) {
-        payload.entities = payload.entities.concat(postsBySortType.popular);
-        payload.postsBySortType.push({
-            posts: postsBySortType.popular.map(post => post.post_id),
-            sortType: PostListSortType.POPULAR,
-        });
-    }
+    [PostListSortType.RECENT, PostListSortType.DISCUSSED, PostListSortType.POPULAR].forEach(
+        sortType => {
+            const posts = postsBySortType[sortType];
+            if (posts === undefined) {
+                return;
+            }
+            payload.entities = payload.entities.concat(posts);
+            payload.postsBySortType.push({
+                cursor: cursors[sortType],
+                posts: posts.map(post => post.post_id),
+                sortType,
+            });
+        },
+    );
     return {
         payload: {
             ...payload,
@@ -157,7 +149,6 @@ export function receivePost(
     post: IApiPostDetailsPost,
     append = false,
     nextReply: string | null = null,
-    shareable = false,
     ojFilter: boolean,
 ): IJodelAction {
     return {
@@ -166,7 +157,6 @@ export function receivePost(
             nextReply,
             ojFilter,
             post,
-            shareable,
         },
         receivedAt: Date.now(),
         type: RECEIVE_POST,
@@ -214,16 +204,10 @@ export function votedPost(postId: string, voted: VoteType, voteCount: number): I
     };
 }
 
-export function votedPoll(
-    postId: string,
-    pollId: string,
-    option: number,
-    votes: [number],
-): IJodelAction {
+export function votedPoll(postId: string, option: number, votes: number[]): IJodelAction {
     return {
         payload: {
             postId,
-            pollId,
             option,
             votes,
         },
@@ -286,6 +270,15 @@ export function setCountryChannels(countryChannels: IChannel[]): IJodelAction {
     };
 }
 
+export function setFollowedChannels(followedChannels: IChannel[]): IJodelAction {
+    return {
+        payload: {
+            entitiesChannels: followedChannels,
+        },
+        type: SET_FOLLOWED_CHANNELS,
+    };
+}
+
 export function setChannelsMeta(channels: IChannel[]): IJodelAction {
     return {
         payload: {
@@ -295,18 +288,22 @@ export function setChannelsMeta(channels: IChannel[]): IJodelAction {
     };
 }
 
-export function setSuggestedHashtags(suggestedHashtags: string[]): IJodelAction {
+export function setSearchSuggestions(
+    suggestedChannels: IChannel[],
+    suggestedHashtags: string[],
+): IJodelAction {
     return {
         payload: {
+            entitiesChannels: suggestedChannels,
             suggestedHashtags,
         },
-        type: SET_SUGGESTED_HASHTAGS,
+        type: SET_SEARCH_SUGGESTIONS,
     };
 }
 
-export function _setDeviceUID(deviceUid: string): IJodelAction {
+export function _setDeviceUID(deviceUid: string, firebaseUid: string | null): IJodelAction {
     return {
-        payload: { deviceUid },
+        payload: { deviceUid, firebaseUid },
         type: SET_DEVICE_UID,
     };
 }

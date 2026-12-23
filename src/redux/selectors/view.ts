@@ -16,6 +16,12 @@ export const selectedHashtagNameSelector = createSelector(
             : selectedSection.substring(8),
 );
 
+export const selectedSearchTextSelector = createSelector(selectedSectionSelector, selectedSection =>
+    !selectedSection || !selectedSection.startsWith('search:')
+        ? undefined
+        : selectedSection.substring(7),
+);
+
 export const channelListVisibleSelector = (state: IJodelAppStore) =>
     state.viewState.channelList.visible;
 

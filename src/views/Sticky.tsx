@@ -1,5 +1,6 @@
 import React from 'react';
 
+import Settings from '../app/settings';
 import type { IApiSticky } from '../interfaces/IApiSticky';
 
 import Message from './Message';
@@ -29,8 +30,9 @@ export class Sticky extends React.PureComponent<IStickyProps> {
         } = this.props;
         const stickyLink = sticky.link;
         const stickyButtons = sticky.buttons;
+        const color = sticky.linked_post_color?.replace(/^#/, '') || Settings.POST_COLORS[0];
         return (
-            <div className="sticky" style={{ backgroundColor: '#' + sticky.color }}>
+            <div className="sticky" style={{ backgroundColor: '#' + color }}>
                 <button type="button" onClick={onCloseClick}>
                     X
                 </button>

@@ -17,6 +17,11 @@ export interface IPostSection {
     readonly didInvalidate: boolean;
     readonly lastUpdated: number | null;
     readonly postsBySortType: IPostsBySortType;
+    readonly cursorBySortType: ICursorBySortType;
+}
+
+export interface ICursorBySortType {
+    readonly [key: string]: string | undefined;
 }
 
 export interface IPostsBySortType {
@@ -45,6 +50,7 @@ export function postsBySection(
 }
 
 const posts = combineReducers<IPostSection>({
+    cursorBySortType,
     didInvalidate,
     isFetching,
     lastUpdated,
@@ -86,13 +92,25 @@ function lastUpdated(state: number | null = null, action: IJodelAction): typeof 
     }
 }
 
+function cursorBySortType(state: ICursorBySortType = {}, action: IJodelAction): typeof state {
+    switch (action.type) {
+        case RECEIVE_POSTS: {
+            const newState: { [key: string]: string | undefined } = {};
+            action.payload.postsBySortType.forEach(p => (newState[p.sortType] = p.cursor));
+            return { ...state, ...newState };
+        }
+        default:
+            return state;
+    }
+}
+
 function postsBySortType(state: IPostsBySortType = {}, action: IJodelAction): typeof state {
     switch (action.type) {
         case RECEIVE_POSTS: {
             const newState: { [key: string]: string[] } = {};
             if (action.payload.append) {
                 action.payload.postsBySortType.forEach(
-                    p => (newState[p.sortType] = uniq([...state[p.sortType], ...p.posts])),
+                    p => (newState[p.sortType] = uniq([...(state[p.sortType] ?? []), ...p.posts])),
                 );
             } else {
                 action.payload.postsBySortType.forEach(p => (newState[p.sortType] = p.posts));

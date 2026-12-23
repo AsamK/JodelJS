@@ -5,7 +5,6 @@ import { connect } from 'react-redux';
 
 import type { JodelThunkDispatch } from '../interfaces/JodelThunkAction';
 import { showNotifications, showSearch, showSettings } from '../redux/actions';
-import { showPictureOfDay } from '../redux/actions/api';
 import type { IJodelAppStore } from '../redux/reducers';
 import { unreadNotificationsCountSelector } from '../redux/selectors/notifications';
 
@@ -16,7 +15,6 @@ interface IMenuComponentProps {
     showSettingsCallback: () => void;
     showNotificationsCallback: () => void;
     showSearchCallback: () => void;
-    showPictureOfDayCallback: () => void;
     unreadNotifications: number;
 }
 
@@ -35,7 +33,6 @@ class MenuComponent extends React.Component<IMenuComponentProps, IMenuComponentS
     public render(): React.ReactElement | null {
         const {
             unreadNotifications,
-            showPictureOfDayCallback,
             showNotificationsCallback,
             showSettingsCallback,
             showSearchCallback,
@@ -52,14 +49,6 @@ class MenuComponent extends React.Component<IMenuComponentProps, IMenuComponentS
                     ''
                 ) : (
                     <ul className="menu_content">
-                        <li className="menu_entry">
-                            <div onClick={showPictureOfDayCallback}>
-                                <FormattedMessage
-                                    id="showPictureOfDay"
-                                    defaultMessage="Picture of the day"
-                                />
-                            </div>
-                        </li>
                         <li className="menu_entry">
                             <SectionLink section="mine" />
                         </li>
@@ -114,7 +103,6 @@ const mapStateToProps = (state: IJodelAppStore) => {
 const mapDispatchToProps = (dispatch: JodelThunkDispatch) => {
     return {
         showNotificationsCallback: () => dispatch(showNotifications(true)),
-        showPictureOfDayCallback: () => dispatch(showPictureOfDay()),
         showSearchCallback: () => dispatch(showSearch(true)),
         showSettingsCallback: () => dispatch(showSettings(true)),
     };

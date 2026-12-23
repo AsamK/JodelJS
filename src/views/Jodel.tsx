@@ -28,6 +28,7 @@ import PostDetails from './PostDetails';
 import { PostListContainer } from './PostListContainer';
 import { PostTopBar } from './PostTopBar';
 import Progress from './Progress';
+import { SearchTopBar } from './SearchTopBar';
 import ShareLink from './ShareLink';
 import { ToastContainer } from './ToastContainer';
 import { TopBar } from './TopBar';
@@ -101,6 +102,7 @@ class JodelComponent extends React.Component<IJodelProps> {
                 <div className="list">
                     <ChannelTopBar />
                     <HashtagTopBar />
+                    <SearchTopBar />
                     <PostListContainer />
                 </div>
             );

@@ -22,8 +22,13 @@ export const userTypeSelector = (state: IJodelAppStore) =>
 export const canChangeUserTypeSelector = (state: IJodelAppStore) =>
     !state.account.config ? false : state.account.config.can_change_type;
 
-export const specialPostColorsSelector = (state: IJodelAppStore) =>
-    !state.account.config ? [] : state.account.config.special_post_colors;
+const NO_LANGUAGES: readonly string[] = [];
+
+export const feedLanguagesSelector = (state: IJodelAppStore): readonly string[] =>
+    state.account.config?.feed_languages ?? NO_LANGUAGES;
+
+export const availableFeedLanguagesSelector = (state: IJodelAppStore): readonly string[] =>
+    state.account.config?.allAvailableLanguagesForLanguageFilter ?? NO_LANGUAGES;
 
 export const addPostChannelSelector = createSelector(
     selectedPostIdSelector,

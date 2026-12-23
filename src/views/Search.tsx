@@ -2,12 +2,15 @@ import React from 'react';
 import { connect } from 'react-redux';
 
 import type { JodelThunkDispatch } from '../interfaces/JodelThunkAction';
-import { searchPosts } from '../redux/actions/api';
+import { switchPostSection } from '../redux/actions';
 import type { IJodelAppStore } from '../redux/reducers';
 
 interface ISearchComponentProps {
+    suggestedChannels: readonly string[];
     suggestedHashtags: readonly string[];
-    searchPosts: (message: string, suggested: boolean) => void;
+    searchPosts: (message: string) => void;
+    switchToChannel: (channel: string) => void;
+    switchToHashtag: (hashtag: string) => void;
 }
 
 interface ISearchComponentState {
@@ -29,7 +32,10 @@ class SearchComponent extends React.Component<ISearchComponentProps, ISearchComp
                     className="searchBox"
                     onSubmit={e => {
                         e.preventDefault();
-                        this.props.searchPosts(this.state.searchText, false);
+                        const message = this.state.searchText.trim();
+                        if (message) {
+                            this.props.searchPosts(message);
+                        }
                     }}
                 >
                     <input
@@ -39,10 +45,26 @@ class SearchComponent extends React.Component<ISearchComponentProps, ISearchComp
                     />
                     <button type="submit">Suchen</button>
                 </form>
-                <div className="searchList"></div>
                 <div className="suggestedHashtags">
                     {this.props.suggestedHashtags.map(hashtag => (
-                        <div className="hashtag">#{hashtag}</div>
+                        <div
+                            key={hashtag}
+                            className="hashtag"
+                            onClick={() => this.props.switchToHashtag(hashtag)}
+                        >
+                            #{hashtag}
+                        </div>
+                    ))}
+                </div>
+                <div className="suggestedChannels">
+                    {this.props.suggestedChannels.map(channel => (
+                        <div
+                            key={channel}
+                            className="channel-link"
+                            onClick={() => this.props.switchToChannel(channel)}
+                        >
+                            @{channel}
+                        </div>
                     ))}
                 </div>
             </div>
@@ -52,14 +74,16 @@ class SearchComponent extends React.Component<ISearchComponentProps, ISearchComp
 
 const mapStateToProps = (state: IJodelAppStore) => {
     return {
+        suggestedChannels: state.account.suggestedChannels,
         suggestedHashtags: state.account.suggestedHashtags,
     };
 };
 
 const mapDispatchToProps = (dispatch: JodelThunkDispatch) => {
     return {
-        searchPosts: (message: string, suggested: boolean) =>
-            dispatch(searchPosts(message, suggested)),
+        searchPosts: (message: string) => dispatch(switchPostSection('search:' + message)),
+        switchToChannel: (channel: string) => dispatch(switchPostSection('channel:' + channel)),
+        switchToHashtag: (hashtag: string) => dispatch(switchPostSection('hashtag:' + hashtag)),
     };
 };
 

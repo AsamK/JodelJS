@@ -51,7 +51,7 @@ export class AddPostComponent extends React.PureComponent<
 
         return (
             <div className={classnames('add-post', { visible })}>
-                {ancestor === null
+                {ancestor === undefined
                     ? 'Neuen Jodel schreiben' + (channel != null ? ' (Kanal: ' + channel + ')' : '')
                     : 'Jodel Kommentar schreiben'}
                 :
@@ -74,7 +74,7 @@ export class AddPostComponent extends React.PureComponent<
                             ''
                         )}
                     </div>
-                    {ancestor === null ? (
+                    {ancestor === undefined ? (
                         <ColorPicker
                             color={this.state.color}
                             onChange={color => {
@@ -127,7 +127,7 @@ export class AddPostComponent extends React.PureComponent<
         const { channel, ancestor } = this.props;
         event.preventDefault();
         if (
-            (this.state.message.trim() === '' && this.state.image === null) ||
+            (this.state.message.trim() === '' && !this.state.image) ||
             !(event.target instanceof HTMLFormElement)
         ) {
             return;

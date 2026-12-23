@@ -2,34 +2,39 @@ import type { Store } from 'redux';
 
 import type { ApiAction } from '../enums/ApiAction';
 import type { Color } from '../enums/Color';
-import type { PostListPostType } from '../enums/PostListPostType';
 import { PostListSortType } from '../enums/PostListSortType';
 import type { UserType } from '../enums/UserType';
 import type { IApiChannelPostListCombo } from '../interfaces/IApiChannelPostListCombo';
-import type { IApiChannelsMeta } from '../interfaces/IApiChannelsMeta';
 import type { IApiConfig } from '../interfaces/IApiConfig';
+import type { IApiFeed } from '../interfaces/IApiFeed';
+import type { IApiFollowedChannels } from '../interfaces/IApiFollowedChannels';
 import type { IApiAndroidAccount, IApiGcmAccount } from '../interfaces/IApiGcmAccount';
 import type { IApiGcmVerification } from '../interfaces/IApiGcmVerification';
 import type { IApiHashtagPostListCombo } from '../interfaces/IApiHashtagPostListCombo';
 import type { IApiKarma } from '../interfaces/IApiKarma';
-import type { IApiLocationPostListCombo } from '../interfaces/IApiLocationPostListCombo';
 import type { IApiNotificationAvailable } from '../interfaces/IApiNotificationAvailable';
 import type { IApiNotifications } from '../interfaces/IApiNotifications';
 import type { IApiPin } from '../interfaces/IApiPin';
 import type { IApiPollVotes } from '../interfaces/IApiPollVotes';
 import type { IApiPostAdded } from '../interfaces/IApiPostAdded';
 import type { IApiPostDetails } from '../interfaces/IApiPostDetails';
-import type { IApiPostDetailsPost } from '../interfaces/IApiPostDetailsPost';
 import type { IApiPostListCombo } from '../interfaces/IApiPostListCombo';
 import type { IApiPostListSingle } from '../interfaces/IApiPostListSingle';
-import type { IApiRecommendedChannels } from '../interfaces/IApiRecommendedChannels';
+import type { IApiChannel, IApiRecommendedChannels } from '../interfaces/IApiRecommendedChannels';
 import type { IApiRefreshToken } from '../interfaces/IApiRefreshToken';
-import type { IApiRegister } from '../interfaces/IApiRegister';
+import type { IApiRegister, RegistrationType } from '../interfaces/IApiRegister';
+import type { IApiSearchPosts } from '../interfaces/IApiSearchPosts';
+import type { IApiSearchSuggestions } from '../interfaces/IApiSearchSuggestions';
 import type { IApiShare } from '../interfaces/IApiShare';
+import type { IApiStickyPosts } from '../interfaces/IApiSticky';
 import type { IApiVote } from '../interfaces/IApiVote';
 import type { IGeoCoordinates } from '../interfaces/ILocation';
 import type { IJodelAppStore } from '../redux/reducers';
-import { accessTokenSelector, isRefreshingTokenSelector } from '../redux/selectors/app';
+import {
+    accessTokenSelector,
+    isRefreshingTokenSelector,
+    locationSelector,
+} from '../redux/selectors/app';
 import { toHex } from '../utils/bytes.utils';
 import { toFormUrlencoded } from '../utils/utils';
 
@@ -37,6 +42,29 @@ import Settings from './settings';
 
 const API_PATH_V2 = '/v2';
 const API_PATH_V3 = '/v3';
+
+/**
+ * The server identifies channels by id. The channel feeds also accept the name, for when the id isn't known (yet).
+ */
+export interface IChannelRef {
+    id?: string;
+    name: string;
+}
+
+function toChannelQuery(channel: IChannelRef): { channel?: string; channel_id?: string } {
+    return channel.id ? { channel_id: channel.id } : { channel: channel.name };
+}
+
+/**
+ * Parse the response of requests, for which the server isn't guaranteed to send a body
+ */
+async function parseOptionalJson<T>(res: Response): Promise<T | undefined> {
+    try {
+        return (await res.json()) as T;
+    } catch (e) {
+        return undefined;
+    }
+}
 
 type HttpMethods = 'GET' | 'HEAD' | 'POST' | 'DELETE' | 'PUT';
 
@@ -85,65 +113,45 @@ export class JodelApi {
     //     return this.jodelRequestWithAuth('GET', Settings.API_SERVER + API_PATH_V2 + '/posts/', {});
     // }
 
-    public async apiGetPostsCombo(
-        latitude: number,
-        longitude: number,
-        stickies = true,
-        home: boolean,
-        skipHometown: boolean,
-        channels: boolean,
-    ): Promise<IApiLocationPostListCombo> {
-        const res = await this.jodelRequestWithAuth(
-            'GET',
-            Settings.API_SERVER + API_PATH_V3 + '/posts/location/combo',
-            {
-                channels,
-                home,
-                lat: latitude,
-                lng: longitude,
-                skipHometown,
-                stickies,
-            },
-        );
-        return (await res.json()) as IApiLocationPostListCombo;
-    }
-
-    public async apiGetPosts(
+    /**
+     * Get the posts around the current location, which is sent in the X-Location header
+     */
+    public async apiGetFeed(
         sortType: PostListSortType,
-        afterPostId: string | undefined,
-        latitude: number,
-        longitude: number,
-        home: boolean,
-        channels: boolean,
-        postType?: PostListPostType,
-    ): Promise<IApiPostListSingle> {
-        let apiSortType;
+        cursor: string | undefined,
+        languages: readonly string[],
+    ): Promise<IApiFeed> {
+        let sorting;
         switch (sortType) {
             case PostListSortType.RECENT:
-                apiSortType = '';
+                sorting = 'newest';
                 break;
             case PostListSortType.DISCUSSED:
-                apiSortType = 'discussed';
+                sorting = 'most_commented';
                 break;
             case PostListSortType.POPULAR:
-                apiSortType = 'popular';
+                sorting = 'loudest';
                 break;
             default:
                 throw new Error('Unknown sort type');
         }
         const res = await this.jodelRequestWithAuth(
             'GET',
-            Settings.API_SERVER + API_PATH_V2 + '/posts/location/' + apiSortType,
-            {
-                after: afterPostId,
-                channels,
-                home,
-                lat: latitude,
-                lng: longitude,
-                type: postType,
-            },
+            Settings.API_SERVER + API_PATH_V3 + '/feed/location',
+            { cursor, distance: 'dynamic', sorting },
+            undefined,
+            languages.length > 0 ? { 'X-Languages': languages.join(',') } : undefined,
         );
-        return (await res.json()) as IApiPostListSingle;
+        return (await res.json()) as IApiFeed;
+    }
+
+    public async apiGetStickyPosts(): Promise<IApiStickyPosts> {
+        const res = await this.jodelRequestWithAuth(
+            'GET',
+            Settings.API_SERVER + API_PATH_V3 + '/stickyposts',
+            {},
+        );
+        return (await res.json()) as IApiStickyPosts;
     }
 
     public async apiGetPostsMineCombo(): Promise<IApiPostListCombo> {
@@ -225,14 +233,13 @@ export class JodelApi {
     }
 
     public async apiGetPostsChannelCombo(
-        channel: string,
+        channel: IChannelRef,
         home = false,
     ): Promise<IApiChannelPostListCombo> {
         const res = await this.jodelRequestWithAuth(
             'GET',
             Settings.API_SERVER + API_PATH_V3 + '/posts/channel/combo',
-            { channel, home },
-            {},
+            { ...toChannelQuery(channel), home },
         );
         return (await res.json()) as IApiChannelPostListCombo;
     }
@@ -240,7 +247,7 @@ export class JodelApi {
     public async apiGetPostsChannel(
         sortType: PostListSortType,
         afterPostId: string | undefined,
-        channel: string,
+        channel: IChannelRef,
         home = false,
     ): Promise<IApiPostListSingle> {
         let type;
@@ -259,7 +266,7 @@ export class JodelApi {
         }
         const query = {
             after: afterPostId,
-            channel,
+            ...toChannelQuery(channel),
             home,
         };
         const res = await this.jodelRequestWithAuth(
@@ -324,19 +331,13 @@ export class JodelApi {
         postId: string,
         details = true,
         nextReply: string | undefined,
-        reversed = false,
-        ojFilter = false,
-        bookmark = false,
     ): Promise<IApiPostDetails> {
         const res = await this.jodelRequestWithAuth(
             'GET',
             Settings.API_SERVER + API_PATH_V3 + '/posts/' + postId + '/details',
             {
-                bookmark,
                 details,
-                oj_filter: ojFilter,
                 reply: nextReply,
-                reversed,
             },
         );
         return (await res.json()) as IApiPostDetails;
@@ -351,31 +352,29 @@ export class JodelApi {
         );
     }
 
-    public async apiUpVote(postId: string): Promise<IApiVote> {
+    public async apiUpVote(postId: string): Promise<IApiVote | undefined> {
         const res = await this.jodelRequestWithAuth(
             'PUT',
             Settings.API_SERVER + API_PATH_V2 + '/posts/' + postId + '/upvote',
             {},
-            { reason_code: -1 },
         );
-        return (await res.json()) as IApiVote;
+        return parseOptionalJson<IApiVote>(res);
     }
 
-    public async apiDownVote(postId: string): Promise<IApiVote> {
+    public async apiDownVote(postId: string): Promise<IApiVote | undefined> {
         const res = await this.jodelRequestWithAuth(
             'PUT',
             Settings.API_SERVER + API_PATH_V2 + '/posts/' + postId + '/downvote',
             {},
-            { reason_code: -1 },
         );
-        return (await res.json()) as IApiVote;
+        return parseOptionalJson<IApiVote>(res);
     }
 
-    public async apiPollVote(pollId: string, option: number): Promise<IApiPollVotes> {
+    public async apiPollVote(postId: string, option: number): Promise<IApiPollVotes> {
         const res = await this.jodelRequestWithAuth(
             'PUT',
-            Settings.API_SERVER + API_PATH_V3 + '/polls/' + pollId + '/vote',
-            {},
+            Settings.API_SERVER + API_PATH_V3 + '/polls/' + postId + '/vote',
+            { post_id: postId },
             { option },
         );
         return (await res.json()) as IApiPollVotes;
@@ -390,80 +389,95 @@ export class JodelApi {
         );
     }
 
-    public async apiPin(postId: string): Promise<IApiPin> {
+    public async apiPin(postId: string): Promise<IApiPin | undefined> {
         const res = await this.jodelRequestWithAuth(
             'PUT',
             Settings.API_SERVER + API_PATH_V2 + '/posts/' + postId + '/pin',
             {},
             {},
         );
-        return (await res.json()) as IApiPin;
+        return parseOptionalJson<IApiPin>(res);
     }
 
-    public async apiUnpin(postId: string): Promise<IApiPin> {
+    public async apiUnpin(postId: string): Promise<IApiPin | undefined> {
         const res = await this.jodelRequestWithAuth(
             'PUT',
             Settings.API_SERVER + API_PATH_V2 + '/posts/' + postId + '/unpin',
             {},
             {},
         );
-        return (await res.json()) as IApiPin;
+        return parseOptionalJson<IApiPin>(res);
     }
 
-    public async apiFollowChannel(channel: string): Promise<void> {
+    public async apiFollowChannels(channelIds: string[]): Promise<void> {
         await this.jodelRequestWithAuth(
             'PUT',
-            Settings.API_SERVER + API_PATH_V3 + '/user/followChannel',
-            { channel },
+            Settings.API_SERVER + API_PATH_V3 + '/user/followChannels',
             {},
+            { channel_ids: channelIds },
         );
     }
 
-    public async apiUnfollowChannel(channel: string): Promise<void> {
+    public async apiUnfollowChannels(channelIds: string[]): Promise<void> {
         await this.jodelRequestWithAuth(
             'PUT',
-            Settings.API_SERVER + API_PATH_V3 + '/user/unfollowChannel',
-            { channel },
+            Settings.API_SERVER + API_PATH_V3 + '/user/unfollowChannels',
             {},
+            { channel_ids: channelIds },
         );
     }
 
     public async apiGetRecommendedChannels(home = false): Promise<IApiRecommendedChannels> {
         const res = await this.jodelRequestWithAuth(
             'GET',
-            Settings.API_SERVER + API_PATH_V3 + '/user/recommendedChannels',
-            { home },
-            {},
+            Settings.API_SERVER + API_PATH_V3 + '/channels/recommended',
+            { explorer: false, home },
         );
         return (await res.json()) as IApiRecommendedChannels;
     }
 
-    public async apiGetFollowedChannelsMeta(
-        channels: { [channelName: string]: number },
-        home = false,
-    ): Promise<IApiChannelsMeta> {
-        // Format: {"channelName": timestamp, "channel2": timestamp2}
+    /**
+     * Get all followed channels
+     *
+     * @param lastRead Map from channel id to the timestamp, at which the channel was last read.
+     *                 The server uses it to determine if a channel has unread posts.
+     */
+    public async apiGetFollowedChannels(lastRead: {
+        [channelId: string]: number;
+    }): Promise<IApiFollowedChannels> {
         const res = await this.jodelRequestWithAuth(
             'POST',
-            Settings.API_SERVER + API_PATH_V3 + '/user/followedChannelsMeta',
-            { home },
-            channels,
+            Settings.API_SERVER + API_PATH_V3 + '/channels/followed',
+            {},
+            lastRead,
         );
-        return (await res.json()) as IApiChannelsMeta;
+        return (await res.json()) as IApiFollowedChannels;
     }
 
-    public async apiGetSuggestedHashtags(home = false): Promise<{ hashtags: string[] }> {
+    /**
+     * Find a channel by its name
+     */
+    public async apiSearchChannel(channel: string): Promise<IApiChannel | undefined> {
         const res = await this.jodelRequestWithAuth(
             'GET',
-            Settings.API_SERVER + API_PATH_V3 + '/hashtags/suggested',
-            { home },
+            Settings.API_SERVER + API_PATH_V3 + '/channels/search',
+            { channel },
         );
-        return (await res.json()) as { hashtags: string[] };
+        return parseOptionalJson<IApiChannel>(res);
+    }
+
+    public async apiGetSearchSuggestions(home = false): Promise<IApiSearchSuggestions> {
+        const res = await this.jodelRequestWithAuth(
+            'GET',
+            Settings.API_SERVER + API_PATH_V3 + '/posts/search/suggestions',
+            { channels: true, hashtags: true, home, text: false },
+        );
+        return (await res.json()) as IApiSearchSuggestions;
     }
 
     // TODO https://jodel-app.com/legal/eula-pop/en/
     public async apiAddPost(
-        channel: string | undefined,
+        channelId: string | undefined,
         ancestorPostId: string | undefined,
         color: Color | undefined,
         locAccuracy: number,
@@ -479,10 +493,10 @@ export class JodelApi {
         const res = await this.jodelRequestWithAuth(
             'POST',
             Settings.API_SERVER + API_PATH_V3 + '/posts/',
-            {},
+            { explorer: false },
             {
                 ancestor: ancestorPostId,
-                channel,
+                channel_id: channelId,
                 color,
                 image,
                 // has_drawing,
@@ -514,7 +528,7 @@ export class JodelApi {
     public async apiGetKarma(): Promise<IApiKarma> {
         const res = await this.jodelRequestWithAuth(
             'GET',
-            Settings.API_SERVER + API_PATH_V2 + '/users/karma',
+            Settings.API_SERVER + API_PATH_V3 + '/user/stats',
             {},
         );
         return (await res.json()) as IApiKarma;
@@ -612,10 +626,9 @@ export class JodelApi {
         );
     }
 
-    public async apiVerifyPush(serverTime: number, verificationCode: string): Promise<void> {
+    public async apiVerifyPush(verificationCode: string): Promise<void> {
         // Verify GCM push
         const data = {
-            server_time: serverTime,
             verification_code: verificationCode,
         };
         await this.jodelRequestWithAuth(
@@ -630,6 +643,7 @@ export class JodelApi {
         deviceUid: string,
         firebaseUid: string | undefined,
         firebaseJWT: string | undefined,
+        registrationType: RegistrationType,
         latitude = 0.0,
         longitude = 0.0,
         city: string,
@@ -650,6 +664,7 @@ export class JodelApi {
                     lng: longitude,
                 },
             },
+            registration_type: registrationType,
         };
         const res = await this.jodelRequestWithoutAuth(
             'POST',
@@ -665,7 +680,6 @@ export class JodelApi {
         refreshToken: string,
     ): Promise<IApiRefreshToken> {
         const data = {
-            current_client_id: Settings.CLIENT_ID,
             distinct_id: distinctId,
             refresh_token: refreshToken,
         };
@@ -710,13 +724,17 @@ export class JodelApi {
      * Set the user's language on the server
      *
      * @param language Language name in ISO 639-1 format, e.g. 'de-de'
+     * @param feedLanguages Languages of the posts in the feed, e.g. 'de', unchanged if undefined
      */
-    public async apiSetUserLanguage(language: string): Promise<void> {
+    public async apiSetUserLanguage(
+        language: string,
+        feedLanguages?: readonly string[],
+    ): Promise<void> {
         await this.jodelRequestWithAuth(
             'PUT',
             Settings.API_SERVER + API_PATH_V3 + '/user/language',
             {},
-            { language },
+            { feed_languages: feedLanguages, language },
         );
     }
 
@@ -756,50 +774,19 @@ export class JodelApi {
         return (await res.json()) as IApiShare;
     }
 
-    public apiSearchPosts(message: string, suggested = false, home = false): Promise<Response> {
-        const data = {
-            message,
-            suggested,
-        };
-        return this.jodelRequestWithAuth(
-            'POST',
-            Settings.API_SERVER + API_PATH_V3 + '/posts/search',
-            { home },
-            data,
+    public async apiSearchPosts(message: string, home = false): Promise<IApiSearchPosts> {
+        const res = await this.jodelRequestWithAuth(
+            'GET',
+            Settings.API_SERVER + API_PATH_V3 + '/posts/textSearch',
+            { explorer: false, home, message },
         );
+        return (await res.json()) as IApiSearchPosts;
     }
 
     public async apiStickyPostClose(stickyPostId: string): Promise<void> {
         await this.jodelRequestWithAuth(
             'PUT',
-            Settings.API_SERVER + API_PATH_V3 + '/stickyposts/' + stickyPostId + '/up',
-            {},
-            {},
-        );
-    }
-
-    public async apiEnableFeedInternationalization(): Promise<void> {
-        await this.jodelRequestWithAuth(
-            'PUT',
-            Settings.API_SERVER + API_PATH_V3 + '/user/feedInternationalization/enable/',
-            {},
-            {},
-        );
-    }
-
-    public async apiGetPictureOfDay(): Promise<IApiPostDetailsPost> {
-        const res = await this.jodelRequestWithAuth(
-            'GET',
-            Settings.API_SERVER + API_PATH_V3 + '/posts/pictureOfDay',
-            {},
-        );
-        return (await res.json()) as IApiPostDetailsPost;
-    }
-
-    public async apiDisableFeedInternationalization(): Promise<void> {
-        await this.jodelRequestWithAuth(
-            'PUT',
-            Settings.API_SERVER + API_PATH_V3 + '/user/feedInternationalization/disable/',
+            Settings.API_SERVER + API_PATH_V3 + '/stickyposts/' + stickyPostId + '/dismiss',
             {},
             {},
         );
@@ -859,6 +846,7 @@ export class JodelApi {
         const queryPart = Object.keys(query)
             .filter(key => query[key] !== undefined)
             .map(key => encodeURIComponent(key) + '%' + encodeURIComponent(query[key]!))
+            .sort()
             .join('%');
         const raw = `${method}%${u.hostname}%${443}%${path}%${
             auth || ''
@@ -879,7 +867,7 @@ export class JodelApi {
             ['sign'],
         );
         const signature = await crypto.subtle.sign('HMAC', key, encodedMessage);
-        return toHex(signature);
+        return toHex(signature).toUpperCase();
     }
 
     private async jodelRequestWithAuth(
@@ -887,9 +875,14 @@ export class JodelApi {
         url: string,
         query: { [key: string]: string | number | boolean | undefined },
         data?: object | string,
+        extraHeaders?: Readonly<Record<string, string>>,
     ): Promise<Response> {
         const auth = await this.getAuth();
-        return this.jodelRequest(auth, null, method, url, query, data);
+        const state = this.store.getState();
+        return this.jodelRequest(auth, locationSelector(state), method, url, query, data, {
+            'X-Location-Type': state.settings.useHomeLocation ? 'home' : 'local',
+            ...extraHeaders,
+        });
     }
 
     private jodelRequestWithoutAuth(
@@ -908,10 +901,12 @@ export class JodelApi {
         url: string,
         query: { [key: string]: string | number | boolean | undefined },
         data?: object | string,
+        extraHeaders: Readonly<Record<string, string>> = {},
     ): Promise<Response> {
         const dataString =
             method !== 'GET' && method !== 'HEAD' && data ? JSON.stringify(data) : undefined;
-        const timestamp = new Date().toISOString();
+        // Like the android app without milliseconds
+        const timestamp = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
         const locationString = !location
             ? ''
             : `${location.latitude.toFixed(4)};${location.longitude.toFixed(4)}`;
@@ -937,6 +932,7 @@ export class JodelApi {
             ['X-Timestamp', timestamp],
             ['X-Authorization', 'HMAC ' + sig],
             ['Content-Type', 'application/json; charset=UTF-8'],
+            ...Object.entries(extraHeaders),
         ]);
 
         if (auth) {

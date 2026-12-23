@@ -16,7 +16,12 @@ import {
     switchPostSection,
     updateLocation,
 } from '../redux/actions';
-import { getKarma, getNotifications, refreshAccessToken } from '../redux/actions/api';
+import {
+    getFollowedChannels,
+    getKarma,
+    getNotifications,
+    refreshAccessToken,
+} from '../redux/actions/api';
 import type { IJodelAppStore } from '../redux/reducers';
 import { JodelApp } from '../redux/reducers';
 import type { IAccountStore } from '../redux/reducers/account';
@@ -163,6 +168,7 @@ if (!account.token || !account.token.access) {
     } else {
         store.dispatch(fetchPostsIfNeeded());
         store.dispatch(getConfig());
+        store.dispatch(getFollowedChannels());
         store.dispatch(getNotifications());
         store.dispatch(getKarma());
     }

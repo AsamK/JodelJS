@@ -1,5 +1,5 @@
 import React from 'react';
-import { FormattedMessage } from 'react-intl';
+import { FormattedDisplayName, FormattedMessage } from 'react-intl';
 import { connect } from 'react-redux';
 
 import Settings from '../app/settings';
@@ -15,11 +15,13 @@ import {
     setUseHomeLocation,
     updateLocation,
 } from '../redux/actions';
-import { setInternationalFeed, setUserLanguage, updateUserType } from '../redux/actions/api';
+import { setFeedLanguages, setUserLanguage, updateUserType } from '../redux/actions/api';
 import type { IJodelAppStore } from '../redux/reducers';
 import {
+    availableFeedLanguagesSelector,
     canChangeUserTypeSelector,
     deviceUidSelector,
+    feedLanguagesSelector,
     locationSelector,
 } from '../redux/selectors/app';
 
@@ -38,8 +40,8 @@ interface IAppSettingsStateProps {
     experiments: IApiExperiment[];
     user_type: UserType | null;
     moderator: boolean;
-    feedInternationalized: boolean;
-    feedInternationalizable: boolean;
+    availableFeedLanguages: readonly string[];
+    feedLanguages: readonly string[];
     pending_deletion: boolean;
 }
 
@@ -50,7 +52,7 @@ interface IAppSettingsDispatchProps {
     deleteHome: () => void;
     setHome: (location: IGeoCoordinates) => void;
     setLocation: (location: IGeoCoordinates) => void;
-    setInternationalFeed: (enable: boolean) => void;
+    setFeedLanguages: (languages: readonly string[]) => void;
     setUseBrowserLocation: (useBrowserLocation: boolean) => void;
     setUserLanguage: (language: string) => void;
 }
@@ -121,41 +123,28 @@ class AppSettings extends React.Component<IAppSettingsComponentProps> {
                         )}
                     </div>
                 </div>
-                <h4>
-                    Internationale/Reise Jodel{' '}
-                    {!this.props.feedInternationalizable
-                        ? '(Aus Gründen nicht aktivierbar)'
-                        : undefined}
-                </h4>
-                <div className="block">
-                    <label>
-                        <input
-                            type="checkbox"
-                            className="internationalFeedCheckbox"
-                            onChange={() =>
-                                this.props.setInternationalFeed(!this.props.feedInternationalized)
-                            }
-                            checked={this.props.feedInternationalized}
-                        ></input>
-                        Internationale Jodel aktivieren
-                    </label>
-                    <div></div>
-                </div>
+                {this.props.availableFeedLanguages.length === 0 ? null : (
+                    <>
+                        <h4>
+                            <FormattedMessage
+                                id="feed_languages"
+                                defaultMessage="Languages of the posts in the feed"
+                            />
+                        </h4>
+                        <div className="block">
+                            {this.props.availableFeedLanguages.map(language =>
+                                this.renderFeedLanguage(language),
+                            )}
+                        </div>
+                    </>
+                )}
                 <h3>Konto</h3>
                 <div className="block">
                     <div className="accountVerification">
                         {this.props.verified ? 'Account is verified' : 'Account is not verified'}
                     </div>
                     <div className="features">
-                        Features:{' '}
-                        {this.props.experiments
-                            .map(
-                                e =>
-                                    `${e.name} (${e.features
-                                        .map(f => (f === e.name ? '_' : f))
-                                        .join(', ')})`,
-                            )
-                            .join(', ')}
+                        Features: {this.props.experiments.flatMap(e => e.features).join(', ')}
                     </div>
                     <div className="userType">
                         <FormattedMessage id="user_type" defaultMessage="User type" />:
@@ -172,7 +161,10 @@ class AppSettings extends React.Component<IAppSettingsComponentProps> {
                             <option value={UserType.HIGH_SCHOOL_GRADUATE}>
                                 High school graduate
                             </option>
-                            <option value={UserType.OTHER}>Other</option>
+                            <option value={UserType.MID_SCHOOL}>Middle school</option>
+                            <option value={UserType.COLLEGE}>College</option>
+                            <option value={UserType.PHD}>PhD</option>
+                            <option value={UserType.NONE_OF_THE_ABOVE}>None of the above</option>
                         </select>
                         {this.props.moderator ? ', Moderator' : ', kein Moderator'}
                     </div>
@@ -209,6 +201,32 @@ class AppSettings extends React.Component<IAppSettingsComponentProps> {
         );
     }
 
+    private renderFeedLanguage(language: string): React.ReactElement {
+        const { feedLanguages } = this.props;
+        const selected = feedLanguages.includes(language);
+        return (
+            <label key={language}>
+                <input
+                    type="checkbox"
+                    checked={selected}
+                    disabled={selected && feedLanguages.length === 1}
+                    onChange={() =>
+                        this.props.setFeedLanguages(
+                            selected
+                                ? feedLanguages.filter(l => l !== language)
+                                : [...feedLanguages, language],
+                        )
+                    }
+                />
+                {language === 'other' ? (
+                    <FormattedMessage id="feed_languages.other" defaultMessage="Other" />
+                ) : (
+                    <FormattedDisplayName type="language" value={language} />
+                )}
+            </label>
+        );
+    }
+
     private locationChange = (useBrowserLocation: boolean, location: IGeoCoordinates | null) => {
         this.props.setUseBrowserLocation(useBrowserLocation);
         if (useBrowserLocation && !this.props.useBrowserLocation) {
@@ -229,15 +247,11 @@ class AppSettings extends React.Component<IAppSettingsComponentProps> {
 
 const mapStateToProps = (state: IJodelAppStore): IAppSettingsStateProps => {
     return {
+        availableFeedLanguages: availableFeedLanguagesSelector(state),
         canChangeUserType: canChangeUserTypeSelector(state),
         deviceUid: deviceUidSelector(state),
         experiments: state.account.config ? state.account.config.experiments : [],
-        feedInternationalizable: state.account.config
-            ? state.account.config.feedInternationalizable
-            : false,
-        feedInternationalized: state.account.config
-            ? state.account.config.feedInternationalized
-            : false,
+        feedLanguages: feedLanguagesSelector(state),
         homeClearAllowed: state.account.config ? state.account.config.home_clear_allowed : false,
         homeName: state.account.config ? state.account.config.home_name : null,
         homeSet: state.account.config ? state.account.config.home_set : false,
@@ -256,7 +270,7 @@ const mapDispatchToProps = (dispatch: JodelThunkDispatch): IAppSettingsDispatchP
         deleteHome: () => dispatch(deleteHome()),
         setHome: (location: IGeoCoordinates) =>
             dispatch(setHome(location.latitude, location.longitude)),
-        setInternationalFeed: (enable: boolean) => dispatch(setInternationalFeed(enable)),
+        setFeedLanguages: languages => dispatch(setFeedLanguages(languages)),
         setLocation: (location: IGeoCoordinates) =>
             dispatch(setLocation(location.latitude, location.longitude)),
         setUseBrowserLocation: (useBrowserLocation: boolean) =>

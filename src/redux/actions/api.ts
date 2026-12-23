@@ -1,14 +1,19 @@
-import type { JodelApi } from '../../app/api';
+import type { IChannelRef, JodelApi } from '../../app/api';
 import Settings from '../../app/settings';
 import type { Color } from '../../enums/Color';
 import { PostListSortType } from '../../enums/PostListSortType';
 import type { Section } from '../../enums/Section';
 import { SectionEnum } from '../../enums/Section';
 import { ToastType } from '../../enums/ToastType';
+import { TokenType } from '../../enums/TokenType';
 import type { UserType } from '../../enums/UserType';
 import { VoteType } from '../../enums/VoteType';
+import type { IApiFeed } from '../../interfaces/IApiFeed';
 import type { IApiPostDetails } from '../../interfaces/IApiPostDetails';
 import type { IApiPostListPost } from '../../interfaces/IApiPostListPost';
+import type { IApiChannel } from '../../interfaces/IApiRecommendedChannels';
+import type { RegistrationType } from '../../interfaces/IApiRegister';
+import type { IChannel } from '../../interfaces/IChannel';
 import type { IJodelAction } from '../../interfaces/IJodelAction';
 import type { JodelThunkAction, JodelThunkDispatch } from '../../interfaces/JodelThunkAction';
 import {
@@ -21,7 +26,8 @@ import {
 } from '../actions';
 import type { IJodelAppStore } from '../reducers';
 import { getPost } from '../reducers/entities';
-import { locationSelector } from '../selectors/app';
+import { feedLanguagesSelector, locationSelector } from '../selectors/app';
+import { channelIdSelector } from '../selectors/channels';
 
 import { SET_USER_TYPE_RESPONSE } from './action.consts';
 import {
@@ -33,14 +39,14 @@ import {
     receivePosts,
     setChannelsMeta,
     setCountryChannels,
+    setFollowedChannels,
     setIsFetching,
     setLocalChannels,
     setRecommendedChannels,
-    setSuggestedHashtags,
+    setSearchSuggestions,
     votedPoll,
     votedPost,
     _closeSticky,
-    _selectPost,
     _setConfig,
     _setDeviceUID,
     _setKarma,
@@ -70,6 +76,10 @@ function handleNetworkErrors(
         dispatch(showToast('Zugriff verweigert, token ist abgelaufen.', ToastType.ERROR));
         console.error('Permission denied');
         dispatch(setPermissionDenied(true));
+    } else if (err.status === 403 && err.description === 'parent_post_disabled_replies') {
+        dispatch(showToast('Antworten sind für diesen Jodel deaktiviert.', ToastType.ERROR));
+    } else if (err.status === 403 && err.description === 'parent_post_channel_not_followed') {
+        dispatch(showToast('Zum Antworten musst du dem Kanal des Jodels folgen.', ToastType.ERROR));
     } else if (err.status === 477) {
         dispatch(
             showToast(
@@ -123,22 +133,32 @@ export function deletePost(postId: string): JodelThunkAction {
 }
 
 export function upVote(postId: string): JodelThunkAction {
-    return (dispatch, getState, { api }) => {
-        api.apiUpVote(postId).then(
-            res => {
-                dispatch(votedPost(res.post.post_id, VoteType.UP, res.vote_count));
-                dispatch(getKarma());
-            },
-            err => handleNetworkErrors(dispatch, getState, err),
-        );
-    };
+    return vote(postId, VoteType.UP);
 }
 
 export function downVote(postId: string): JodelThunkAction {
+    return vote(postId, VoteType.DOWN);
+}
+
+function voteValue(voted?: VoteType): number {
+    switch (voted) {
+        case VoteType.UP:
+            return 1;
+        case VoteType.DOWN:
+            return -1;
+        default:
+            return 0;
+    }
+}
+
+function vote(postId: string, voted: VoteType.UP | VoteType.DOWN): JodelThunkAction {
     return (dispatch, getState, { api }) => {
-        api.apiDownVote(postId).then(
+        const post = getPost(getState(), postId);
+        // Fallback, if the server doesn't send the new count
+        const localCount = (post?.vote_count ?? 0) - voteValue(post?.voted) + voteValue(voted);
+        (voted === VoteType.UP ? api.apiUpVote(postId) : api.apiDownVote(postId)).then(
             res => {
-                dispatch(votedPost(res.post.post_id, VoteType.DOWN, res.vote_count));
+                dispatch(votedPost(postId, voted, res?.vote_count ?? localCount));
                 dispatch(getKarma());
             },
             err => handleNetworkErrors(dispatch, getState, err),
@@ -146,11 +166,11 @@ export function downVote(postId: string): JodelThunkAction {
     };
 }
 
-export function pollVote(postId: string, pollId: string, option: number): JodelThunkAction {
+export function pollVote(postId: string, option: number): JodelThunkAction {
     return (dispatch, getState, { api }) => {
-        api.apiPollVote(pollId, option).then(
+        api.apiPollVote(postId, option).then(
             res => {
-                dispatch(votedPoll(postId, pollId, option, res.poll_votes));
+                dispatch(votedPoll(postId, option, res.poll_votes));
                 dispatch(getKarma());
             },
             err => handleNetworkErrors(dispatch, getState, err),
@@ -173,22 +193,46 @@ export function giveThanks(postId: string, parentPostId?: string): JodelThunkAct
 
 export function pin(postId: string, pinned = true): JodelThunkAction {
     return (dispatch, getState, { api }) => {
-        if (pinned) {
-            api.apiPin(postId).then(
-                res => {
-                    dispatch(pinnedPost(postId, pinned, res.pin_count));
-                },
-                err => handleNetworkErrors(dispatch, getState, err),
-            );
-        } else {
-            api.apiUnpin(postId).then(
-                res => {
-                    dispatch(pinnedPost(postId, pinned, res.pin_count));
-                },
-                err => handleNetworkErrors(dispatch, getState, err),
-            );
-        }
+        const post = getPost(getState(), postId);
+        // Fallback, if the server doesn't send the new count
+        const localCount = Math.max(0, (post?.pin_count ?? 0) + (pinned ? 1 : -1));
+        (pinned ? api.apiPin(postId) : api.apiUnpin(postId)).then(
+            res => {
+                dispatch(pinnedPost(postId, pinned, res?.pin_count ?? localCount));
+            },
+            err => handleNetworkErrors(dispatch, getState, err),
+        );
     };
+}
+
+function getChannelRef(state: IJodelAppStore, name: string): IChannelRef {
+    return { id: channelIdSelector(state, name), name };
+}
+
+async function resolveChannelId(
+    api: JodelApi,
+    state: IJodelAppStore,
+    name: string,
+): Promise<string> {
+    const id = channelIdSelector(state, name) ?? (await api.apiSearchChannel(name))?._id;
+    if (!id) {
+        const error: IResponseError = {
+            description: name,
+            message: 'Kanal nicht gefunden',
+            status: 404,
+        };
+        throw error;
+    }
+    return id;
+}
+
+function toChannel(channel: IApiChannel): IChannel {
+    const { _id, ...rest } = channel;
+    return { ...rest, id: _id };
+}
+
+function getNextCursor(feed: IApiFeed): string | undefined {
+    return feed.posts.length > 0 && feed.cursor ? feed.cursor : undefined;
 }
 
 function shouldFetchPosts(section: Section, state: IJodelAppStore): boolean {
@@ -215,7 +259,10 @@ export function fetchPostsIfNeeded(sectionToFetch?: Section): JodelThunkAction {
             if (section.startsWith('channel:')) {
                 dispatch(setIsFetching(section));
                 const channel = section.substring(8);
-                api.apiGetPostsChannelCombo(channel, getState().settings.useHomeLocation).then(
+                api.apiGetPostsChannelCombo(
+                    getChannelRef(getState(), channel),
+                    getState().settings.useHomeLocation,
+                ).then(
                     res => {
                         dispatch(
                             receivePosts(section, {
@@ -258,6 +305,18 @@ export function fetchPostsIfNeeded(sectionToFetch?: Section): JodelThunkAction {
                         handleNetworkErrors(dispatch, getState, err);
                     },
                 );
+            } else if (section.startsWith('search:')) {
+                dispatch(setIsFetching(section));
+                const message = section.substring(7);
+                api.apiSearchPosts(message, getState().settings.useHomeLocation).then(
+                    res => {
+                        dispatch(receivePosts(section, { recent: res.posts }));
+                    },
+                    err => {
+                        dispatch(setIsFetching(section, false));
+                        handleNetworkErrors(dispatch, getState, err);
+                    },
+                );
             } else {
                 switch (section) {
                     case SectionEnum.LOCATION: {
@@ -266,25 +325,33 @@ export function fetchPostsIfNeeded(sectionToFetch?: Section): JodelThunkAction {
                             break;
                         }
                         dispatch(setIsFetching(section));
-                        api.apiGetPostsCombo(
-                            loc.latitude,
-                            loc.longitude,
-                            true,
-                            getState().settings.useHomeLocation,
-                            false,
-                            true,
-                        ).then(
-                            res => {
+                        const languages = feedLanguagesSelector(getState());
+                        Promise.all([
+                            api.apiGetFeed(PostListSortType.RECENT, undefined, languages),
+                            api.apiGetFeed(PostListSortType.DISCUSSED, undefined, languages),
+                            api.apiGetFeed(PostListSortType.POPULAR, undefined, languages),
+                            api.apiGetStickyPosts().catch((err: unknown) => {
+                                // The posts are still useful without the stickies
+                                console.warn('Failed to get sticky posts', err);
+                                return undefined;
+                            }),
+                        ]).then(
+                            ([recent, discussed, popular, stickies]) => {
                                 dispatch(
                                     receivePosts(
                                         section,
                                         {
-                                            discussed: res.replied,
-                                            popular: res.voted,
-                                            recent: res.recent,
+                                            discussed: discussed.posts,
+                                            popular: popular.posts,
+                                            recent: recent.posts,
                                         },
                                         false,
-                                        res.stickies,
+                                        stickies?.stickyposts,
+                                        {
+                                            discussed: getNextCursor(discussed),
+                                            popular: getNextCursor(popular),
+                                            recent: getNextCursor(recent),
+                                        },
                                     ),
                                 );
                             },
@@ -387,7 +454,7 @@ export function fetchMorePosts(
             api.apiGetPostsChannel(
                 sortType,
                 afterId,
-                channel,
+                getChannelRef(getState(), channel),
                 getState().settings.useHomeLocation,
             ).then(
                 res => {
@@ -428,27 +495,18 @@ export function fetchMorePosts(
             let limit;
             switch (section) {
                 case SectionEnum.LOCATION: {
-                    let afterId;
-                    if (posts !== undefined) {
-                        afterId = posts[posts.length - 1];
-                    }
-                    const loc = locationSelector(getState());
-                    if (!loc) {
+                    const cursor = postSection.cursorBySortType[sortType];
+                    if (!cursor || !locationSelector(getState())) {
                         break;
                     }
                     dispatch(setIsFetching(section));
-                    api.apiGetPosts(
-                        sortType,
-                        afterId,
-                        loc.latitude,
-                        loc.longitude,
-                        getState().settings.useHomeLocation,
-                        true,
-                    ).then(
+                    api.apiGetFeed(sortType, cursor, feedLanguagesSelector(getState())).then(
                         res => {
-                            const p: { [sortType: string]: IApiPostListPost[] } = {};
-                            p[sortType] = res.posts;
-                            dispatch(receivePosts(section, p, true));
+                            dispatch(
+                                receivePosts(section, { [sortType]: res.posts }, true, undefined, {
+                                    [sortType]: getNextCursor(res),
+                                }),
+                            );
                         },
                         err => {
                             dispatch(setIsFetching(section, false));
@@ -576,48 +634,24 @@ export function updatePost(postId: string, force = false): JodelThunkAction {
     };
 }
 
-function getAllPostDetails(
-    api: JodelApi,
-    dispatch: JodelThunkDispatch,
-    getState: () => IJodelAppStore,
-    postId: string,
-    nextReply?: string,
-    ojFilter = false,
-): Promise<IApiPostDetails | void> {
-    return api.apiGetPostDetails(postId, true, nextReply, false, ojFilter).then(
-        res => {
-            if (!res.next) {
-                return res;
-            }
-
-            return getAllPostDetails(api, dispatch, getState, postId, res.next, ojFilter).then(
-                nextRes => {
-                    if (!nextRes) {
-                        return res;
-                    }
-                    if (res.replies) {
-                        res.replies = res.replies.concat(nextRes.replies);
-                    } else {
-                        res.replies = nextRes.replies;
-                    }
-                    return res;
-                },
-            );
-        },
-        err => handleNetworkErrors(dispatch, getState, err),
-    );
+async function getAllPostDetails(api: JodelApi, postId: string): Promise<IApiPostDetails> {
+    const res = await api.apiGetPostDetails(postId, true, undefined);
+    const replies = [...(res.replies ?? [])];
+    let next = res.next;
+    while (next) {
+        const nextRes: IApiPostDetails = await api.apiGetPostDetails(postId, true, next);
+        replies.push(...(nextRes.replies ?? []));
+        next = nextRes.next === next ? null : nextRes.next;
+    }
+    return { ...res, next: null, replies };
 }
 
 export function fetchPost(postId: string, nextReply?: string, ojFilter = false): JodelThunkAction {
     return (dispatch, getState, { api }) => {
-        api.apiGetPostDetails(postId, true, nextReply, false, ojFilter).then(
+        api.apiGetPostDetails(postId, true, nextReply).then(
             res => {
-                const post = res.details;
-                post.children = res.replies;
-                post.child_count = post.children.length + res.remaining;
-                dispatch(
-                    receivePost(post, nextReply !== undefined, res.next, res.shareable, ojFilter),
-                );
+                const post = { ...res.details, children: res.replies ?? [] };
+                dispatch(receivePost(post, nextReply !== undefined, res.next ?? null, ojFilter));
             },
             err => handleNetworkErrors(dispatch, getState, err),
         );
@@ -626,15 +660,10 @@ export function fetchPost(postId: string, nextReply?: string, ojFilter = false):
 
 function fetchCompletePost(postId: string, ojFilter = false): JodelThunkAction {
     return (dispatch, getState, { api }) => {
-        getAllPostDetails(api, dispatch, getState, postId, undefined, ojFilter).then(
+        getAllPostDetails(api, postId).then(
             res => {
-                if (!res) {
-                    return;
-                }
-                const post = res.details;
-                post.children = res.replies;
-                post.child_count = post.children.length;
-                dispatch(receivePost(post, false, null, res.shareable, ojFilter));
+                const post = { ...res.details, children: res.replies };
+                dispatch(receivePost(post, false, null, ojFilter));
             },
             err => handleNetworkErrors(dispatch, getState, err),
         );
@@ -671,26 +700,31 @@ export function addPost(
     image?: string,
     channel?: string,
     ancestor?: string,
-    color: Color = 'FF9908',
+    color: Color = Settings.POST_COLORS[0],
 ): JodelThunkAction<Promise<Section | null>> {
     return (dispatch, getState, { api }) => {
         const loc = locationSelector(getState());
         if (!loc) {
             return Promise.reject('No location available to post');
         }
-        return api
-            .apiAddPost(
-                channel,
-                ancestor,
-                color,
-                0.0,
-                loc.latitude,
-                loc.longitude,
-                loc.city,
-                loc.country,
-                text,
-                image,
-                getState().settings.useHomeLocation,
+        const channelId = channel
+            ? resolveChannelId(api, getState(), channel)
+            : Promise.resolve(undefined);
+        return channelId
+            .then(id =>
+                api.apiAddPost(
+                    id,
+                    ancestor,
+                    color,
+                    0.0,
+                    loc.latitude,
+                    loc.longitude,
+                    loc.city,
+                    loc.country,
+                    text,
+                    image,
+                    getState().settings.useHomeLocation,
+                ),
             )
             .then(
                 () => {
@@ -721,6 +755,7 @@ export function setDeviceUid(
     deviceUid: string,
     firebaseUid?: string,
     firebaseJWT?: string,
+    registrationType: RegistrationType = 'signup',
 ): JodelThunkAction {
     return (dispatch, getState, { api }) => {
         const loc = locationSelector(getState());
@@ -734,20 +769,21 @@ export function setDeviceUid(
             deviceUid,
             firebaseUid,
             firebaseJWT,
+            registrationType,
             loc.latitude,
             loc.longitude,
             loc.city,
             loc.country,
         )
             .then(res => {
-                dispatch(_setDeviceUID(deviceUid));
+                dispatch(_setDeviceUID(deviceUid, firebaseUid ?? null));
                 dispatch(
                     setToken(
                         res.distinct_id,
                         res.access_token,
                         res.refresh_token,
                         res.expiration_date,
-                        res.token_type,
+                        res.token_type ?? TokenType.BEARER,
                     ),
                 );
                 dispatch(switchPostSection('location'));
@@ -773,15 +809,22 @@ export function refreshAccessToken(): JodelThunkAction {
                         res.access_token,
                         token.refresh,
                         res.expiration_date,
-                        res.token_type,
+                        res.token_type ?? TokenType.BEARER,
                     ),
                 );
             },
             (err: { status?: number }) => {
                 // Reregister
-                if (account.deviceUid && err.status === 401) {
+                if (account.deviceUid && (err.status === 401 || err.status === 500)) {
                     console.warn('Failed to refresh token, registering...');
-                    dispatch(setDeviceUid(account.deviceUid));
+                    dispatch(
+                        setDeviceUid(
+                            account.deviceUid,
+                            account.firebaseUid ?? undefined,
+                            undefined,
+                            'expired',
+                        ),
+                    );
                 }
 
                 handleNetworkErrors(dispatch, getState, err);
@@ -834,46 +877,28 @@ export function deleteHome(): JodelThunkAction {
     };
 }
 
-export function setInternationalFeed(enable: boolean): JodelThunkAction {
-    return (dispatch, getState, { api }) => {
-        (enable
-            ? api.apiEnableFeedInternationalization()
-            : api.apiDisableFeedInternationalization()
-        )
-            .then(() => dispatch(getConfig()))
-            .catch(err => {
-                handleNetworkErrors(dispatch, getState, err);
-            });
-    };
-}
-
 export function getRecommendedChannels(): JodelThunkAction {
     return (dispatch, getState, { api }) => {
         api.apiGetRecommendedChannels(getState().settings.useHomeLocation).then(
             res => {
-                dispatch(setRecommendedChannels(res.recommended));
-                dispatch(setLocalChannels(res.local));
-                dispatch(setCountryChannels(res.country));
+                dispatch(setRecommendedChannels(res.recommended.map(toChannel)));
+                dispatch(setLocalChannels((res.local ?? []).map(toChannel)));
+                dispatch(setCountryChannels((res.country ?? []).map(toChannel)));
             },
             err => handleNetworkErrors(dispatch, getState, err),
         );
     };
 }
 
-export function getFollowedChannelsMeta(): JodelThunkAction {
+export function getFollowedChannels(): JodelThunkAction {
     return (dispatch, getState, { api }) => {
-        const channels: { [channelName: string]: number } = {};
-        const config = getState().account.config;
-        if (!config) {
-            return;
-        }
-        config.followed_channels?.forEach(c => {
-            const timestamp = getState().settings.channelsLastRead[c];
-            channels[c] = timestamp === undefined ? 0 : timestamp;
+        const lastRead: { [channelId: string]: number } = {};
+        getState().account.followedChannels.forEach(({ id, name }) => {
+            lastRead[id] = getState().settings.channelsLastRead[name] ?? 0;
         });
-        api.apiGetFollowedChannelsMeta(channels, getState().settings.useHomeLocation).then(
+        api.apiGetFollowedChannels(lastRead).then(
             res => {
-                dispatch(setChannelsMeta(res.channels));
+                dispatch(setFollowedChannels(res.channels.map(toChannel)));
             },
             err => handleNetworkErrors(dispatch, getState, err),
         );
@@ -882,20 +907,27 @@ export function getFollowedChannelsMeta(): JodelThunkAction {
 
 export function followChannel(channel: string, follow = true): JodelThunkAction {
     return (dispatch, getState, { api }) => {
-        (follow ? api.apiFollowChannel(channel) : api.apiUnfollowChannel(channel)).then(
-            () => {
-                dispatch(getConfig()); // TODO
-            },
-            err => handleNetworkErrors(dispatch, getState, err),
-        );
+        resolveChannelId(api, getState(), channel)
+            .then(id => (follow ? api.apiFollowChannels([id]) : api.apiUnfollowChannels([id])))
+            .then(
+                () => {
+                    dispatch(getFollowedChannels());
+                },
+                err => handleNetworkErrors(dispatch, getState, err),
+            );
     };
 }
 
-export function getSuggestedHashtags(): JodelThunkAction {
+export function getSearchSuggestions(): JodelThunkAction {
     return (dispatch, getState, { api }) => {
-        api.apiGetSuggestedHashtags(getState().settings.useHomeLocation).then(
-            body => {
-                dispatch(setSuggestedHashtags(body.hashtags));
+        api.apiGetSearchSuggestions(getState().settings.useHomeLocation).then(
+            res => {
+                dispatch(
+                    setSearchSuggestions(
+                        res.channels.map(c => ({ channel: c.name, id: c.channel_id })),
+                        res.hashtags.map(h => h.name),
+                    ),
+                );
             },
             err => handleNetworkErrors(dispatch, getState, err),
         );
@@ -918,7 +950,7 @@ export function verify(): JodelThunkAction {
         }
 
         try {
-            await api.apiVerifyPush(verification.server_time, verification.verification_code);
+            await api.apiVerifyPush(verification.verification_code);
             dispatch(getConfig());
         } catch (err) {
             handleNetworkErrors(dispatch, getState, err);
@@ -975,18 +1007,8 @@ export function sharePost(postId: string): JodelThunkAction {
 
 export function ojFilterPost(postId: string, ojFilter: boolean): JodelThunkAction {
     return dispatch => {
-        dispatch(fetchPost(postId, undefined, ojFilter));
-    };
-}
-
-export function searchPosts(message: string, suggested = false): JodelThunkAction {
-    return (dispatch, getState, { api }) => {
-        api.apiSearchPosts(message, suggested, getState().settings.useHomeLocation).then(
-            res => {
-                console.info(res.body);
-            },
-            err => handleNetworkErrors(dispatch, getState, err),
-        );
+        // The server can't filter the replies, so all of them are needed for the filter
+        dispatch(ojFilter ? fetchCompletePost(postId, true) : fetchPost(postId));
     };
 }
 
@@ -995,23 +1017,6 @@ export function closeSticky(stickyId: string): JodelThunkAction {
         api.apiStickyPostClose(stickyId).then(
             () => {
                 dispatch(_closeSticky(stickyId));
-            },
-            err => handleNetworkErrors(dispatch, getState, err),
-        );
-    };
-}
-
-export function showPictureOfDay(): JodelThunkAction {
-    return (dispatch, getState, { api }) => {
-        api.apiGetPictureOfDay().then(
-            res => {
-                if (!res) {
-                    console.info('No picture of the day available');
-                    return;
-                }
-                dispatch(receivePost(res, false, null, false, false));
-                dispatch(_selectPost(res.post_id));
-                dispatch(updatePost(res.post_id, true));
             },
             err => handleNetworkErrors(dispatch, getState, err),
         );
@@ -1046,6 +1051,21 @@ export function updateUserTypeResponse(userType: UserType): IJodelAction {
 export function setUserLanguage(language: string): JodelThunkAction {
     return (dispatch, getState, { api }) => {
         api.apiSetUserLanguage(language).then(
+            () => {
+                dispatch(getConfig());
+            },
+            err => handleNetworkErrors(dispatch, getState, err),
+        );
+    };
+}
+
+/**
+ * Set the languages of the posts that are shown in the feed
+ */
+export function setFeedLanguages(feedLanguages: readonly string[]): JodelThunkAction {
+    return (dispatch, getState, { api }) => {
+        // The language of the user is mandatory in this request
+        api.apiSetUserLanguage(navigator.language.toLowerCase(), feedLanguages).then(
             () => {
                 dispatch(getConfig());
             },

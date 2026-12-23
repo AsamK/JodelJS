@@ -5,6 +5,8 @@ export default {
     device_uid_invalid: 'Die Device UID sollte aus genau 64 hexadezimal Ziffern bestehen.',
     device_uid_new: 'Neues Jodel Konto erstellen',
     device_uid_use_existing: 'Bestehendes Jodel Konto nutzen',
+    feed_languages: 'Sprachen der Jodel im Feed',
+    'feed_languages.other': 'Andere',
     jodel_register: 'Jodeln beginnen',
     location: 'Standort',
     location_current: 'Aktueller Standort',
@@ -31,7 +33,6 @@ export default {
     'user_type.employee': 'Angestellter',
     'user_type.high_school': 'Schüler',
     'user_type.high_school_graduate': 'Abiturient',
-    'user_type.other': 'Sonstiges',
     'user_type.student': 'Student',
     welcome_title: 'Willkommen bei der inoffiziellen Jodel Web App',
 };

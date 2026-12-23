@@ -1,3 +1,3 @@
 export interface IApiPollVotes {
-    poll_votes: [number];
+    poll_votes: number[];
 }

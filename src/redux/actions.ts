@@ -7,11 +7,11 @@ import { randomValueHex } from '../utils/bytes.utils';
 import {
     fetchPostsIfNeeded,
     getConfig,
-    getFollowedChannelsMeta,
+    getFollowedChannels,
     getKarma,
     getNotifications,
     getRecommendedChannels,
-    getSuggestedHashtags,
+    getSearchSuggestions,
     setDeviceUid,
     setLocation,
     setNotificationPostRead,
@@ -133,6 +133,7 @@ export function setToken(
         // TODO clear cached posts
         dispatch(_setToken(distinctId, accessToken, refreshToken, expirationDate, tokenType));
         dispatch(getConfig());
+        dispatch(getFollowedChannels());
         dispatch(updatePosts());
         dispatch(getNotifications());
         dispatch(getKarma());
@@ -171,7 +172,7 @@ export function showChannelList(visible: boolean): JodelThunkAction {
     return dispatch => {
         if (visible) {
             dispatch(getRecommendedChannels());
-            dispatch(getFollowedChannelsMeta());
+            dispatch(getFollowedChannels());
         }
         dispatch(_showChannelList(visible));
     };
@@ -185,7 +186,9 @@ export function showNotifications(visible: boolean): JodelThunkAction {
 
 export function showSearch(visible: boolean): JodelThunkAction {
     return dispatch => {
-        dispatch(getSuggestedHashtags());
+        if (visible) {
+            dispatch(getSearchSuggestions());
+        }
         dispatch(_showSearch(visible));
     };
 }

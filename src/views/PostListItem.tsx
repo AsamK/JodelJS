@@ -1,7 +1,7 @@
 import React from 'react';
 
-import { UserHandle } from '../enums/UserHandle';
 import type { IPost } from '../interfaces/IPost';
+import { isOjReply } from '../utils/post.utils';
 
 import { Post } from './Post';
 
@@ -16,7 +16,7 @@ export class PostListItem extends React.PureComponent<{
         const author =
             parentPostId == null
                 ? post.badge
-                : post.user_handle === UserHandle.OJ
+                : isOjReply(post)
                   ? 'OJ'
                   : post.replier
                     ? `C${post.replier}`

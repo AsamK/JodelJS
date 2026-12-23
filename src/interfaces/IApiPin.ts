@@ -1,3 +1,3 @@
 export interface IApiPin {
-    pin_count: number;
+    pin_count?: number;
 }

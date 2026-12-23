@@ -17,6 +17,7 @@ import type {
     SET_CONFIG,
     SET_COUNTRY_CHANNELS,
     SET_DEVICE_UID,
+    SET_FOLLOWED_CHANNELS,
     SET_IS_FETCHING,
     SET_KARMA,
     SET_LOCAL_CHANNELS,
@@ -24,7 +25,7 @@ import type {
     SET_NOTIFICATION_POST_READ,
     SET_PERMISSION_DENIED,
     SET_RECOMMENDED_CHANNELS,
-    SET_SUGGESTED_HASHTAGS,
+    SET_SEARCH_SUGGESTIONS,
     SET_TOKEN,
     SET_TOKEN_PENDING,
     SET_USER_TYPE_RESPONSE,
@@ -82,9 +83,16 @@ export interface IPayloadReplaceView {
     newViewState: IViewStateStore;
 }
 
+export interface IPayloadPostsSort {
+    sortType: PostListSortType;
+    posts: string[];
+    /** Marks the next page, only available for the location feed */
+    cursor?: string;
+}
+
 export interface IPayloadPosts {
     entities: (IApiPostListPost | IApiPostReplyPost)[];
-    postsBySortType: { sortType: PostListSortType; posts: string[] }[];
+    postsBySortType: IPayloadPostsSort[];
     stickies?: IApiSticky[];
     append: boolean;
     section: Section;
@@ -94,7 +102,6 @@ export interface IPayloadPost {
     append: boolean;
     nextReply: string | null;
     post: IApiPostDetailsPost;
-    shareable: boolean;
     ojFilter: boolean;
 }
 
@@ -124,9 +131,8 @@ export interface IPayloadVoted {
 
 export interface IPayloadPollVoted {
     postId: string;
-    pollId: string;
     option: number;
-    votes: [number];
+    votes: number[];
 }
 
 export interface IPayloadKarma {
@@ -141,12 +147,14 @@ export interface IPayloadChannels {
     entitiesChannels: IChannel[];
 }
 
-export interface IPayloadHashtags {
+export interface IPayloadSearchSuggestions {
+    entitiesChannels: IChannel[];
     suggestedHashtags: string[];
 }
 
 export interface IPayloadDeviceUid {
     deviceUid: string;
+    firebaseUid: string | null;
 }
 
 export interface IPayloadPermissionDenied {
@@ -200,6 +208,7 @@ export type IJodelAction =
     | { type: typeof SET_CONFIG; payload: IPayloadConfig }
     | { type: typeof SET_COUNTRY_CHANNELS; payload: IPayloadChannels }
     | { type: typeof SET_DEVICE_UID; payload: IPayloadDeviceUid }
+    | { type: typeof SET_FOLLOWED_CHANNELS; payload: IPayloadChannels }
     | { type: typeof SET_IS_FETCHING; payload: IPayloadSectionIsFetching }
     | { type: typeof SET_KARMA; payload: IPayloadKarma }
     | { type: typeof SET_LOCAL_CHANNELS; payload: IPayloadChannels }
@@ -207,7 +216,7 @@ export type IJodelAction =
     | { type: typeof SET_NOTIFICATION_POST_READ; payload: IPayloadPostId }
     | { type: typeof SET_PERMISSION_DENIED; payload: IPayloadPermissionDenied }
     | { type: typeof SET_RECOMMENDED_CHANNELS; payload: IPayloadChannels }
-    | { type: typeof SET_SUGGESTED_HASHTAGS; payload: IPayloadHashtags }
+    | { type: typeof SET_SEARCH_SUGGESTIONS; payload: IPayloadSearchSuggestions }
     | { type: typeof SET_TOKEN; payload: IPayloadToken }
     | { type: typeof SET_TOKEN_PENDING }
     | { type: typeof SET_USE_BROWSER_LOCATION; payload: IPayloadBrowserLocation }

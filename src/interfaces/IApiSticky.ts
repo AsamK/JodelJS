@@ -1,4 +1,3 @@
-import type { Color } from '../enums/Color';
 import type { StickyType } from '../enums/StickyType';
 
 export interface IApiStickyButton {
@@ -9,8 +8,12 @@ export interface IApiSticky {
     message: string;
     type: StickyType;
     stickypost_id: string;
-    color: Color;
+    linked_post_color?: string | null;
     location_name: string;
     buttons?: IApiStickyButton[];
     link?: string;
+}
+
+export interface IApiStickyPosts {
+    stickyposts: IApiSticky[];
 }

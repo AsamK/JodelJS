@@ -3,7 +3,6 @@ import React from 'react';
 import { connect } from 'react-redux';
 
 import { PostOwn } from '../enums/PostOwn';
-import { UserHandle } from '../enums/UserHandle';
 import { VoteType } from '../enums/VoteType';
 import type { IPost } from '../interfaces/IPost';
 import type { JodelThunkDispatch } from '../interfaces/JodelThunkAction';
@@ -17,6 +16,7 @@ import {
     upVote,
 } from '../redux/actions';
 import type { IJodelAppStore } from '../redux/reducers';
+import { isOjReply } from '../utils/post.utils';
 
 import ChildInfo from './ChildInfo';
 import Location from './Location';
@@ -36,7 +36,7 @@ interface IPostComponentProps extends IPostProps {
     deletePost: () => void;
     downVote: () => void;
     upVote: () => void;
-    pollVote: (pollId: string, option: number) => void;
+    pollVote: (option: number) => void;
     giveThanks: () => void;
     switchToHashtag: (hashtag: string) => void;
     switchToChannel: (channel: string) => void;
@@ -55,7 +55,7 @@ export class PostComponent extends React.PureComponent<IPostComponentProps> {
             <div
                 className={classnames('post', {
                     collapse: post.collapse,
-                    'post-oj': !!parentPostId && post.user_handle === UserHandle.OJ,
+                    'post-oj': !!parentPostId && isOjReply(post),
                 })}
                 style={{ backgroundColor: '#' + post.color }}
                 onClick={onPostClick}
@@ -150,16 +150,16 @@ export class PostComponent extends React.PureComponent<IPostComponentProps> {
                 ) : (
                     ''
                 )}
-                {!post.poll_id ? null : (
+                {!post.poll_options?.length ? null : (
                     <div style={{ clear: 'both' }} onClick={e => e.stopPropagation()}>
-                        {post.poll_options?.map((option, i) => (
+                        {post.poll_options.map((option, i) => (
                             <label key={i}>
                                 <input
-                                    name={post.poll_id}
+                                    name={post.post_id}
                                     type="radio"
                                     value={i}
                                     checked={i === post.poll_vote}
-                                    onChange={() => this.props.pollVote(post.poll_id!, i)}
+                                    onChange={() => this.props.pollVote(i)}
                                 />
                                 {option} ({post.poll_votes?.[i]})
                             </label>
@@ -195,8 +195,7 @@ const mapDispatchToProps = (dispatch: JodelThunkDispatch, ownProps: IPostProps) 
     return {
         deletePost: () => dispatch(deletePost(ownProps.post.post_id)),
         downVote: () => dispatch(downVote(ownProps.post.post_id)),
-        pollVote: (pollId: string, option: number) =>
-            dispatch(pollVote(ownProps.post.post_id, pollId, option)),
+        pollVote: (option: number) => dispatch(pollVote(ownProps.post.post_id, option)),
         giveThanks: () => dispatch(giveThanks(ownProps.post.post_id, ownProps.parentPostId)),
         selectPicture: () => dispatch(selectPicture(ownProps.post.post_id)),
         switchToChannel: (channel: string) => dispatch(switchPostSection('channel:' + channel)),

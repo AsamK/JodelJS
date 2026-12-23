@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 import { PureComponent } from 'react';
+import { FormattedMessage } from 'react-intl';
 
 import Settings from '../app/settings';
 import type { IApiSticky } from '../interfaces/IApiSticky';
@@ -50,7 +51,7 @@ export class Sticky extends PureComponent<IStickyProps> {
                 />
                 {stickyLink ? (
                     <a className="stickLink" onClick={() => onLinkClick(stickyLink)}>
-                        Linked Post
+                        <FormattedMessage id="sticky.linked_post" defaultMessage="Linked post" />
                     </a>
                 ) : undefined}
                 {stickyButtons ? (

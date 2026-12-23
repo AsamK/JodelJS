@@ -72,12 +72,16 @@ class AppSettings extends Component<IAppSettingsComponentProps> {
     public render(): ReactElement | null {
         return (
             <div className="appSettings">
-                <h2>Einstellungen</h2>
+                <h2>
+                    <FormattedMessage id="settings" defaultMessage="Settings" />
+                </h2>
                 <h3>Device UID:</h3>
                 <div className="block">
                     <div className="deviceUid">{this.props.deviceUid}</div>
                 </div>
-                <h3>Standort:</h3>
+                <h3>
+                    <FormattedMessage id="location" defaultMessage="Location" />:
+                </h3>
                 <div className="block">
                     <SelectLocation
                         useBrowserLocation={this.props.useBrowserLocation}
@@ -85,7 +89,9 @@ class AppSettings extends Component<IAppSettingsComponentProps> {
                         onChange={this.locationChange}
                         onLocationRequested={this.props.updateLocation}
                     />
-                    <h4>Heimat</h4>
+                    <h4>
+                        <FormattedMessage id="home" defaultMessage="Hometown" />
+                    </h4>
                     <div>
                         {this.props.homeSet ? (
                             <div>
@@ -98,11 +104,18 @@ class AppSettings extends Component<IAppSettingsComponentProps> {
                                         }
                                         checked={this.props.useHomeLocation}
                                     ></input>
-                                    Heimat ({this.props.homeName}) verwenden
+                                    <FormattedMessage
+                                        id="home.use"
+                                        defaultMessage="Use hometown ({name})"
+                                        values={{ name: this.props.homeName }}
+                                    />
                                 </label>
                                 {this.props.homeClearAllowed ? (
                                     <button onClick={() => this.props.deleteHome()}>
-                                        Heimat löschen (nur einmal möglich)
+                                        <FormattedMessage
+                                            id="home.delete"
+                                            defaultMessage="Delete hometown (only possible once)"
+                                        />
                                     </button>
                                 ) : (
                                     ''
@@ -117,7 +130,10 @@ class AppSettings extends Component<IAppSettingsComponentProps> {
                                     this.props.setHome(this.props.location);
                                 }}
                             >
-                                Aktuellen Standort als Heimat setzen
+                                <FormattedMessage
+                                    id="home.set"
+                                    defaultMessage="Set current location as hometown"
+                                />
                             </button>
                         ) : (
                             ''
@@ -139,10 +155,22 @@ class AppSettings extends Component<IAppSettingsComponentProps> {
                         </div>
                     </>
                 )}
-                <h3>Konto</h3>
+                <h3>
+                    <FormattedMessage id="account" defaultMessage="Account" />
+                </h3>
                 <div className="block">
                     <div className="accountVerification">
-                        {this.props.verified ? 'Account is verified' : 'Account is not verified'}
+                        {this.props.verified ? (
+                            <FormattedMessage
+                                id="account.verified"
+                                defaultMessage="Account is verified"
+                            />
+                        ) : (
+                            <FormattedMessage
+                                id="account.not_verified"
+                                defaultMessage="Account is not verified"
+                            />
+                        )}
                     </div>
                     <div className="features">
                         Features: {this.props.experiments.flatMap(e => e.features).join(', ')}
@@ -155,19 +183,58 @@ class AppSettings extends Component<IAppSettingsComponentProps> {
                             onChange={e => this.props.updateUserType(e.target.value as UserType)}
                         >
                             <option value={undefined}>-</option>
-                            <option value={UserType.STUDENT}>Student</option>
-                            <option value={UserType.APPRENTICE}>Apprentice</option>
-                            <option value={UserType.EMPLOYEE}>Employee</option>
-                            <option value={UserType.HIGH_SCHOOL}>High school</option>
-                            <option value={UserType.HIGH_SCHOOL_GRADUATE}>
-                                High school graduate
+                            <option value={UserType.STUDENT}>
+                                <FormattedMessage id="user_type.student" defaultMessage="Student" />
                             </option>
-                            <option value={UserType.MID_SCHOOL}>Middle school</option>
-                            <option value={UserType.COLLEGE}>College</option>
-                            <option value={UserType.PHD}>PhD</option>
-                            <option value={UserType.NONE_OF_THE_ABOVE}>None of the above</option>
+                            <option value={UserType.APPRENTICE}>
+                                <FormattedMessage
+                                    id="user_type.apprentice"
+                                    defaultMessage="Apprentice"
+                                />
+                            </option>
+                            <option value={UserType.EMPLOYEE}>
+                                <FormattedMessage
+                                    id="user_type.employee"
+                                    defaultMessage="Employee"
+                                />
+                            </option>
+                            <option value={UserType.HIGH_SCHOOL}>
+                                <FormattedMessage
+                                    id="user_type.high_school"
+                                    defaultMessage="High school"
+                                />
+                            </option>
+                            <option value={UserType.HIGH_SCHOOL_GRADUATE}>
+                                <FormattedMessage
+                                    id="user_type.high_school_graduate"
+                                    defaultMessage="High school graduate"
+                                />
+                            </option>
+                            <option value={UserType.MID_SCHOOL}>
+                                <FormattedMessage
+                                    id="user_type.mid_school"
+                                    defaultMessage="Middle school"
+                                />
+                            </option>
+                            <option value={UserType.COLLEGE}>
+                                <FormattedMessage id="user_type.college" defaultMessage="College" />
+                            </option>
+                            <option value={UserType.PHD}>
+                                <FormattedMessage id="user_type.phd" defaultMessage="PhD" />
+                            </option>
+                            <option value={UserType.NONE_OF_THE_ABOVE}>
+                                <FormattedMessage
+                                    id="user_type.none_of_the_above"
+                                    defaultMessage="None of the above"
+                                />
+                            </option>
                         </select>
-                        {this.props.moderator ? ', Moderator' : ', kein Moderator'}
+                        {', '}
+                        {this.props.moderator ? (
+                            <FormattedMessage id="moderator" defaultMessage="Moderator" />
+                        ) : (
+                            <FormattedMessage id="moderator.not" defaultMessage="not a moderator" />
+                        )}
                     </div>
                     <div className="userLanguage">
                         <FormattedMessage id="user_language" defaultMessage="User language" />:
@@ -182,9 +249,12 @@ class AppSettings extends Component<IAppSettingsComponentProps> {
                         />
                     </div>
                     <div className="pendingDeletion">
-                        {this.props.pending_deletion
-                            ? 'ACHTUNG: Konto ist zum löschen vorgemerkt'
-                            : ''}
+                        {this.props.pending_deletion ? (
+                            <FormattedMessage
+                                id="account.pending_deletion"
+                                defaultMessage="WARNING: Account is marked for deletion"
+                            />
+                        ) : null}
                     </div>
                 </div>
                 <button
@@ -196,7 +266,7 @@ class AppSettings extends Component<IAppSettingsComponentProps> {
                         window.history.back();
                     }}
                 >
-                    Schließen
+                    <FormattedMessage id="close" defaultMessage="Close" />
                 </button>
             </div>
         );

@@ -1,6 +1,7 @@
 import classnames from 'classnames';
 import type { ReactElement } from 'react';
 import { PureComponent } from 'react';
+import { FormattedMessage } from 'react-intl';
 
 import type { IChannel } from '../interfaces/IChannel';
 
@@ -27,16 +28,27 @@ export class ChannelListItem extends PureComponent<{
                 <div className="channel-list-item_title">@{channel.channel}</div>
                 <div className="channel-list-item_info">
                     {channel.sponsored ? (
-                        <div className="channel-list-item_info-sponsored"> (Sponsored)</div>
+                        <div className="channel-list-item_info-sponsored">
+                            {' '}
+                            (<FormattedMessage id="channel.sponsored" defaultMessage="Sponsored" />)
+                        </div>
                     ) : undefined}
                     {channel.followers ? (
                         <div className="channel-list-item_info-followers">
-                            {channel.followers} Followers
+                            <FormattedMessage
+                                id="channel.followers"
+                                defaultMessage="{count, plural, one {# follower} other {# followers}}"
+                                values={{ count: channel.followers }}
+                            />
                         </div>
                     ) : undefined}
                     {channel.country_followers ? (
                         <div className="channel-list-item_info-country-followers">
-                            {channel.country_followers} Country wide
+                            <FormattedMessage
+                                id="channel.country_followers"
+                                defaultMessage="{count, number} countrywide"
+                                values={{ count: channel.country_followers }}
+                            />
                         </div>
                     ) : undefined}
                 </div>

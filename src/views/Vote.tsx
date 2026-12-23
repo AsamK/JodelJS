@@ -1,6 +1,7 @@
 import classnames from 'classnames';
-import type { MouseEvent, ReactElement } from 'react';
-import { Component } from 'react';
+import type { MouseEvent } from 'react';
+import { useState } from 'react';
+import { useIntl } from 'react-intl';
 
 import type { VoteType } from '../enums/VoteType';
 
@@ -13,44 +14,35 @@ export interface IVoteProps {
     downvote: (e: MouseEvent<HTMLElement>) => void;
 }
 
-interface IVoteState {
-    justDownVoted: boolean;
-    justUpVoted: boolean;
-}
+const Vote = ({ vote_count, voted, upvote, downvote }: IVoteProps) => {
+    const intl = useIntl();
+    const [justUpVoted, setJustUpVoted] = useState(false);
+    const [justDownVoted, setJustDownVoted] = useState(false);
+    return (
+        <div className="post-vote">
+            <div
+                className={classnames('post-vote_up-vote', 'post-vote_' + voted, {
+                    'post-vote_just-voted': justUpVoted,
+                })}
+                title={intl.formatMessage({ defaultMessage: 'Upvote', id: 'vote.up' })}
+                onClick={e => {
+                    setJustUpVoted(true);
+                    upvote(e);
+                }}
+            />
+            <div className="post-vote_count">{vote_count}</div>
+            <div
+                className={classnames('post-vote_down-vote', 'post-vote_' + voted, {
+                    'post-vote_just-voted': justDownVoted,
+                })}
+                title={intl.formatMessage({ defaultMessage: 'Downvote', id: 'vote.down' })}
+                onClick={e => {
+                    setJustDownVoted(true);
+                    downvote(e);
+                }}
+            />
+        </div>
+    );
+};
 
-export default class Vote extends Component<IVoteProps, IVoteState> {
-    public state = {
-        justDownVoted: false,
-        justUpVoted: false,
-    };
-
-    public render(): ReactElement | null {
-        const { vote_count, voted, upvote, downvote } = this.props;
-        const { justUpVoted, justDownVoted } = this.state;
-        return (
-            <div className="post-vote">
-                <div
-                    className={classnames('post-vote_up-vote', 'post-vote_' + voted, {
-                        'post-vote_just-voted': justUpVoted,
-                    })}
-                    title="Up"
-                    onClick={e => {
-                        this.setState({ justUpVoted: true });
-                        upvote(e);
-                    }}
-                />
-                <div className="post-vote_count">{vote_count}</div>
-                <div
-                    className={classnames('post-vote_down-vote', 'post-vote_' + voted, {
-                        'post-vote_just-voted': justDownVoted,
-                    })}
-                    title="Down"
-                    onClick={e => {
-                        this.setState({ justDownVoted: true });
-                        downvote(e);
-                    }}
-                />
-            </div>
-        );
-    }
-}
+export default Vote;

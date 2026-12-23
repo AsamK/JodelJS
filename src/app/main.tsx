@@ -31,6 +31,7 @@ import type { IViewStateStore } from '../redux/reducers/viewState';
 import { App } from '../views/App';
 
 import { JodelApi } from './api';
+import { loadIntl } from './intl';
 import { listenForNotificationClicks, updateSystemNotifications } from './notifications';
 
 let persistedStateAccount: IAccountStore | undefined;
@@ -82,6 +83,8 @@ const store = createStore<IJodelAppStore, IJodelAction, { dispatch: JodelThunkDi
 const api = new JodelApi(store);
 extraThunkArgument.api = api;
 
+const loadedIntl = loadIntl(navigator.language);
+
 const onNotificationClick = (postId: string) => {
     store.dispatch(selectPostFromNotification(postId));
 };
@@ -111,9 +114,15 @@ store.subscribe(
                 }
             }
             if (previousState.entities.notifications !== state.entities.notifications) {
-                updateSystemNotifications(state.entities.notifications, onNotificationClick).catch(
-                    e => console.error('Failed to show notifications', e),
-                );
+                loadedIntl
+                    .then(intl =>
+                        updateSystemNotifications(
+                            intl,
+                            state.entities.notifications,
+                            onNotificationClick,
+                        ),
+                    )
+                    .catch(e => console.error('Failed to show notifications', e));
             }
 
             previousState = state;
@@ -154,24 +163,6 @@ window.onpopstate = (event: PopStateEvent) => {
     store.dispatch(replaceViewState(event.state as IViewStateStore));
 };
 
-const translationLocale = navigator.language;
-const translationLanguage = translationLocale.substring(0, 2);
-
-let translationMessages: Promise<{ [key: string]: string }>;
-switch (translationLanguage) {
-    case 'de':
-        translationMessages = import('../translations/de').then(m => m.default);
-        break;
-    case 'en':
-    default:
-        translationMessages = Promise.resolve({});
-        break;
-}
-
-translationMessages
-    .catch(() => ({}))
-    .then(messages => {
-        createRoot(document.getElementById('content')!).render(
-            <App locale={translationLocale} messages={messages} store={store} />,
-        );
-    });
+void loadedIntl.then(intl => {
+    createRoot(document.getElementById('content')!).render(<App intl={intl} store={store} />);
+});

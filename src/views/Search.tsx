@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 import { Component } from 'react';
+import { FormattedMessage } from 'react-intl';
 import { connect } from 'react-redux';
 
 import type { JodelThunkDispatch } from '../interfaces/JodelThunkAction';
@@ -44,7 +45,9 @@ class SearchComponent extends Component<ISearchComponentProps, ISearchComponentS
                         value={this.state.searchText}
                         onChange={e => this.setState({ searchText: e.target.value })}
                     />
-                    <button type="submit">Suchen</button>
+                    <button type="submit">
+                        <FormattedMessage id="search" defaultMessage="Search" />
+                    </button>
                 </form>
                 <div className="suggestedHashtags">
                     {this.props.suggestedHashtags.map(hashtag => (

@@ -1,6 +1,7 @@
 import classnames from 'classnames';
 import type { MouseEvent, ReactElement } from 'react';
 import { PureComponent } from 'react';
+import { FormattedMessage } from 'react-intl';
 import { connect } from 'react-redux';
 
 import { PostOwn } from '../enums/PostOwn';
@@ -146,7 +147,7 @@ export class PostComponent extends PureComponent<IPostComponentProps> {
                             this.props.deletePost();
                         }}
                     >
-                        delete
+                        <FormattedMessage id="delete" defaultMessage="Delete" />
                     </a>
                 ) : (
                     ''

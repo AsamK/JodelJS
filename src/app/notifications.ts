@@ -1,3 +1,5 @@
+import type { IntlShape } from 'react-intl';
+
 import type { INotification } from '../interfaces/INotification';
 import type { INotificationClickMessage } from '../interfaces/INotificationClickMessage';
 import { getNotificationDescription } from '../utils/notification.utils';
@@ -21,6 +23,7 @@ export function requestNotificationPermission(): void {
 
 /** Show system notifications for new entries and close those that have been read */
 export async function updateSystemNotifications(
+    intl: IntlShape,
     notifications: readonly INotification[],
     onClick: (postId: string) => void,
 ): Promise<void> {
@@ -48,7 +51,7 @@ export async function updateSystemNotifications(
 
         await Promise.all(
             newNotifications.map(n =>
-                registration.showNotification(getNotificationDescription(n), {
+                registration.showNotification(getNotificationDescription(intl, n), {
                     body: n.message,
                     data: { postId: n.post_id },
                     tag: n.notification_id,
@@ -63,7 +66,7 @@ export async function updateSystemNotifications(
         pageNotifications.delete(id);
     });
     newNotifications.forEach(n => {
-        const notification = new Notification(getNotificationDescription(n), {
+        const notification = new Notification(getNotificationDescription(intl, n), {
             body: n.message,
             tag: n.notification_id,
         });

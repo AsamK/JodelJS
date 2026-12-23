@@ -1,4 +1,5 @@
 import classnames from 'classnames';
+import { useIntl } from 'react-intl';
 
 import type { INotification } from '../interfaces/INotification';
 import { getNotificationDescription } from '../utils/notification.utils';
@@ -12,6 +13,7 @@ interface INotificationListItemProps {
 }
 
 export const NotificationListItem = ({ notification, selectPost }: INotificationListItemProps) => {
+    const intl = useIntl();
     return (
         <div
             className={classnames('notification-list-item', { unread: !notification.read })}
@@ -22,7 +24,7 @@ export const NotificationListItem = ({ notification, selectPost }: INotification
         >
             <div className="type">{notification.type}</div>
             <div className="details">
-                <div className="info-text">{getNotificationDescription(notification)}</div>
+                <div className="info-text">{getNotificationDescription(intl, notification)}</div>
                 <div className="message">{notification.message}</div>
             </div>
             <Time time={notification.last_interaction} />

@@ -1,4 +1,5 @@
 import classnames from 'classnames';
+import { FormattedMessage } from 'react-intl';
 
 import { ToastType } from '../enums/ToastType';
 import type { IToast } from '../interfaces/IToast';
@@ -20,7 +21,9 @@ export const Toast = ({ toast, onClick }: IToastProps) => {
             })}
             onClick={() => onClick(toast.id)}
         >
-            <div className="toast-message">{toast.message}</div>
+            <div className="toast-message">
+                <FormattedMessage {...toast.message} />
+            </div>
         </div>
     );
 };

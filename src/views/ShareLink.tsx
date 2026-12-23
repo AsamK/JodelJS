@@ -1,4 +1,5 @@
 import type { ReactElement } from 'react';
+import { FormattedMessage } from 'react-intl';
 import { connect } from 'react-redux';
 
 import type { IJodelAppStore } from '../redux/reducers';
@@ -30,11 +31,13 @@ function ShareLink({ link }: IShareLinkProps): ReactElement | null {
                 <input className="linkDisplay" readOnly value={link} />
                 {!('share' in navigator) ? null : (
                     <button className="shareButton" onClick={() => shareLink(link)}>
-                        Share
+                        <FormattedMessage id="share" defaultMessage="Share" />
                     </button>
                 )}
             </div>
-            <button onClick={onClose}>Close</button>
+            <button onClick={onClose}>
+                <FormattedMessage id="close" defaultMessage="Close" />
+            </button>
         </div>
     );
 }

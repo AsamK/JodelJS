@@ -62,7 +62,14 @@ export class SelectLocation extends PureComponent<ISelectLocationProps> {
                             />
                             :{' '}
                             {!location ? (
-                                '(Unbekannt)'
+                                <>
+                                    (
+                                    <FormattedMessage
+                                        id="location_unknown"
+                                        defaultMessage="Unknown"
+                                    />
+                                    )
+                                </>
                             ) : (
                                 <>
                                     <FormattedNumber value={location.latitude}></FormattedNumber>,{' '}

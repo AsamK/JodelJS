@@ -1,11 +1,12 @@
 import type { ToastType } from '../../enums/ToastType';
 import type { IJodelAction } from '../../interfaces/IJodelAction';
+import type { IToastMessage } from '../../interfaces/IToast';
 
 import { HIDE_TOAST, SHOW_TOAST } from './action.consts';
 
 let nextToastId = 0;
 
-export function showToast(message: string, type: ToastType): IJodelAction {
+export function showToast(message: IToastMessage, type: ToastType): IJodelAction {
     return {
         payload: {
             toast: {

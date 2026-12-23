@@ -67,25 +67,53 @@ function handleNetworkErrors(
     error: unknown,
 ): void {
     if (!error || typeof error !== 'object' || !('status' in error)) {
-        dispatch(showToast('Kein Internet Zugriff oder Server down.', ToastType.WARNING));
+        dispatch(
+            showToast(
+                { defaultMessage: 'No internet access or server down.', id: 'error.offline' },
+                ToastType.WARNING,
+            ),
+        );
         console.error('No internet access or server down…,', error);
         return;
     }
     const err = error as IResponseError;
     if (err.status === 401) {
-        dispatch(showToast('Zugriff verweigert, token ist abgelaufen.', ToastType.ERROR));
+        dispatch(
+            showToast(
+                { defaultMessage: 'Access denied, token has expired.', id: 'error.token_expired' },
+                ToastType.ERROR,
+            ),
+        );
         console.error('Permission denied');
         dispatch(setPermissionDenied(true));
     } else if (err.status === 403 && err.description === 'parent_post_disabled_replies') {
-        dispatch(showToast('Antworten sind für diesen Jodel deaktiviert.', ToastType.ERROR));
+        dispatch(
+            showToast(
+                {
+                    defaultMessage: 'Replies are disabled for this Jodel.',
+                    id: 'error.replies_disabled',
+                },
+                ToastType.ERROR,
+            ),
+        );
     } else if (err.status === 403 && err.description === 'parent_post_channel_not_followed') {
-        dispatch(showToast('Zum Antworten musst du dem Kanal des Jodels folgen.', ToastType.ERROR));
+        dispatch(
+            showToast(
+                {
+                    defaultMessage: 'You need to follow the channel of this Jodel to reply.',
+                    id: 'error.channel_not_followed',
+                },
+                ToastType.ERROR,
+            ),
+        );
     } else if (err.status === 477) {
         dispatch(
             showToast(
-                `Zugriff verweigert, Jodel Geheimnis ist veraltet: ${
-                    err.description ?? 'unknown error'
-                }`,
+                {
+                    defaultMessage: 'Access denied, Jodel secret is outdated: {description}',
+                    id: 'error.secret_outdated',
+                    values: { description: err.description ?? 'unknown error' },
+                },
                 ToastType.ERROR,
             ),
         );
@@ -98,9 +126,11 @@ function handleNetworkErrors(
         dispatch(verify());
         dispatch(
             showToast(
-                `Zugriff verweigert, Konto nicht verifiziert: ${
-                    err.description ?? 'unknown error'
-                }`,
+                {
+                    defaultMessage: 'Access denied, account not verified: {description}',
+                    id: 'error.not_verified',
+                    values: { description: err.description ?? 'unknown error' },
+                },
                 ToastType.ERROR,
             ),
         );
@@ -113,7 +143,15 @@ function handleNetworkErrors(
     } else {
         dispatch(
             showToast(
-                `Fehler: ${err.status} ${err.message} ${err.description ?? 'unknown error'}.`,
+                {
+                    defaultMessage: 'Error: {status} {message} {description}.',
+                    id: 'error.request',
+                    values: {
+                        description: err.description ?? 'unknown error',
+                        message: err.message,
+                        status: err.status,
+                    },
+                },
                 ToastType.ERROR,
             ),
         );
@@ -761,7 +799,13 @@ export function setDeviceUid(
         const loc = locationSelector(getState());
         if (!loc) {
             dispatch(
-                showToast('Standort nicht bekannt. Registrierung nicht möglich.', ToastType.ERROR),
+                showToast(
+                    {
+                        defaultMessage: 'Location unknown. Registration not possible.',
+                        id: 'error.location_unknown',
+                    },
+                    ToastType.ERROR,
+                ),
             );
             return;
         }

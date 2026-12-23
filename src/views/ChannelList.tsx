@@ -1,5 +1,6 @@
-import type { ChangeEvent, ReactElement } from 'react';
+import type { ReactElement } from 'react';
 import { Component, createRef } from 'react';
+import { FormattedMessage } from 'react-intl';
 import { connect } from 'react-redux';
 
 import type { IChannel } from '../interfaces/IChannel';
@@ -14,6 +15,7 @@ import {
 } from '../redux/selectors/channels';
 
 import './ChannelList.scss';
+import { ChannelFilter } from './ChannelFilter';
 import { ChannelListItem } from './ChannelListItem';
 
 interface IChannelListComponentProps {
@@ -77,11 +79,11 @@ export class ChannelListComponent extends Component<
               });
         return (
             <div className="channel-list" ref={this.scrollable}>
-                <div className="channel-list_header">Kanäle(beta)</div>
+                <div className="channel-list_header">
+                    <FormattedMessage id="channels" defaultMessage="Channels" />
+                </div>
                 <div className="channel-list_filter">
-                    <input
-                        type="text"
-                        placeholder="Channel filtern"
+                    <ChannelFilter
                         value={this.state.channelFilter}
                         onChange={this.onFilterChange}
                     />
@@ -97,21 +99,21 @@ export class ChannelListComponent extends Component<
                 {channelNodes}
                 {recommendedChannelNodes.length === 0 ? null : (
                     <div className="channel-list_recommended">
-                        Vorschläge
+                        <FormattedMessage id="channels.recommended" defaultMessage="Recommended" />
                         <div className="channel-count">{recommendedChannels.length}</div>
                     </div>
                 )}
                 {recommendedChannelNodes}
                 {localChannels.length === 0 ? null : (
                     <div className="channel-list_local" onClick={this.onToggleLocalChannels}>
-                        Lokale
+                        <FormattedMessage id="channels.local" defaultMessage="Local" />
                         <div className="channel-count">{localChannels.length}</div>
                     </div>
                 )}
                 {localChannelNodes}
                 {countryChannels.length === 0 ? null : (
                     <div className="channel-list_country" onClick={this.onToggleCountryChannels}>
-                        Landesweit
+                        <FormattedMessage id="channels.country" defaultMessage="Countrywide" />
                         <div className="channel-count">{countryChannels.length}</div>
                     </div>
                 )}
@@ -141,8 +143,8 @@ export class ChannelListComponent extends Component<
         );
     }
 
-    private onFilterChange = (e: ChangeEvent<HTMLInputElement>) => {
-        this.setState({ channelFilter: e.target.value });
+    private onFilterChange = (channelFilter: string) => {
+        this.setState({ channelFilter });
     };
 
     private onToggleLocalChannels = () => {

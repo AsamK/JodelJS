@@ -44,7 +44,12 @@ const FirstStart: FC = () => {
                 />
             </h1>
             {firebaseToken ? (
-                <span>Successfully verified an email address for registration.</span>
+                <span>
+                    <FormattedMessage
+                        id="email.verified"
+                        defaultMessage="Successfully verified an email address for registration."
+                    />
+                </span>
             ) : (
                 <EmailVerification onToken={setFirebaseToken} />
             )}

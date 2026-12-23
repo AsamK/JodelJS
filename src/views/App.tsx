@@ -1,19 +1,19 @@
-import { IntlProvider } from 'react-intl';
+import type { IntlShape } from 'react-intl';
+import { RawIntlProvider } from 'react-intl';
 import { Provider } from 'react-redux';
 import type { Store } from 'redux';
 
 import { Jodel } from './Jodel';
 
 interface IAppProps {
-    locale: string;
-    messages: { [key: string]: string };
+    intl: IntlShape;
     store: Store;
 }
 
-export const App = ({ locale, messages, store }: IAppProps) => (
-    <IntlProvider locale={locale} messages={messages}>
+export const App = ({ intl, store }: IAppProps) => (
+    <RawIntlProvider value={intl}>
         <Provider store={store}>
             <Jodel />
         </Provider>
-    </IntlProvider>
+    </RawIntlProvider>
 );

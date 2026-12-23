@@ -1,6 +1,7 @@
 import classnames from 'classnames';
 import type { ChangeEvent, FormEvent, ReactElement } from 'react';
 import { PureComponent } from 'react';
+import { FormattedMessage } from 'react-intl';
 import { connect } from 'react-redux';
 
 import type { Color } from '../enums/Color';
@@ -52,9 +53,17 @@ export class AddPostComponent extends PureComponent<
 
         return (
             <div className={classnames('add-post', { visible })}>
-                {ancestor === undefined
-                    ? 'Neuen Jodel schreiben' + (channel != null ? ' (Kanal: ' + channel + ')' : '')
-                    : 'Jodel Kommentar schreiben'}
+                {ancestor !== undefined ? (
+                    <FormattedMessage id="add_post.comment" defaultMessage="Write a comment" />
+                ) : channel != null ? (
+                    <FormattedMessage
+                        id="add_post.new_in_channel"
+                        defaultMessage="Write a new Jodel (channel: {channel})"
+                        values={{ channel }}
+                    />
+                ) : (
+                    <FormattedMessage id="add_post.new" defaultMessage="Write a new Jodel" />
+                )}
                 :
                 <form onSubmit={this.handleAddPost}>
                     <textarea
@@ -65,9 +74,13 @@ export class AddPostComponent extends PureComponent<
                             sessionStorage.setItem('messageDraft', event.target.value);
                         }}
                     />
-                    Noch {MAX_POST_CHARS - this.state.message.length} Zeichen
+                    <FormattedMessage
+                        id="add_post.remaining"
+                        defaultMessage="{count, plural, one {# character} other {# characters}} left"
+                        values={{ count: MAX_POST_CHARS - this.state.message.length }}
+                    />
                     <div className="image">
-                        Bild Jodeln:
+                        <FormattedMessage id="add_post.image" defaultMessage="Post a picture" />:
                         <input type="file" accept="image/*" onChange={this.handleChangeImage} />
                         {this.state.imageUrl && this.state.image ? (
                             <img src={this.state.imageUrl} alt={this.state.image.name} />
@@ -85,7 +98,9 @@ export class AddPostComponent extends PureComponent<
                     ) : (
                         ''
                     )}
-                    <button type="submit">Senden</button>
+                    <button type="submit">
+                        <FormattedMessage id="send" defaultMessage="Send" />
+                    </button>
                     <button
                         onClick={e => {
                             e.preventDefault();
@@ -95,7 +110,7 @@ export class AddPostComponent extends PureComponent<
                             );
                         }}
                     >
-                        Abbrechen
+                        <FormattedMessage id="cancel" defaultMessage="Cancel" />
                     </button>
                 </form>
             </div>

@@ -1,4 +1,5 @@
 import type { MouseEvent } from 'react';
+import { FormattedMessage } from 'react-intl';
 
 export interface IBackButtonProps {
     onClick: (e: MouseEvent<HTMLElement>) => void;
@@ -7,7 +8,7 @@ export interface IBackButtonProps {
 const BackButton = ({ onClick }: IBackButtonProps) => {
     return (
         <div className="backButton" onClick={onClick}>
-            Zurück
+            <FormattedMessage id="back" defaultMessage="Back" />
         </div>
     );
 };

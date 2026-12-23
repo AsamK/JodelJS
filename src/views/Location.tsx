@@ -1,6 +1,7 @@
 import classnames from 'classnames';
 import type { ReactElement } from 'react';
 import { Component } from 'react';
+import { FormattedMessage } from 'react-intl';
 
 export interface ILocationProps {
     distance: number;
@@ -13,7 +14,13 @@ export default class Location extends Component<ILocationProps> {
         const { distance, location, fromHome } = this.props;
         return (
             <div className="location">
-                <div className="distance">{distance}km weg</div>
+                <div className="distance">
+                    <FormattedMessage
+                        id="distance"
+                        defaultMessage="{distance} km away"
+                        values={{ distance }}
+                    />
+                </div>
                 <div className={classnames('locationName', { fromHome })}>{location}</div>
             </div>
         );

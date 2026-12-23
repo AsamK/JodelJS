@@ -3,8 +3,9 @@ import type { MouseEvent } from 'react';
 import { useState } from 'react';
 import { useIntl } from 'react-intl';
 
-import type { VoteType } from '../enums/VoteType';
+import { VoteType } from '../enums/VoteType';
 
+import { PlainButton } from './PlainButton';
 import './Vote.scss';
 
 export interface IVoteProps {
@@ -20,7 +21,8 @@ const Vote = ({ vote_count, voted, upvote, downvote }: IVoteProps) => {
     const [justDownVoted, setJustDownVoted] = useState(false);
     return (
         <div className="post-vote">
-            <div
+            <PlainButton
+                aria-pressed={voted === VoteType.UP}
                 className={classnames('post-vote_up-vote', 'post-vote_' + voted, {
                     'post-vote_just-voted': justUpVoted,
                 })}
@@ -31,7 +33,8 @@ const Vote = ({ vote_count, voted, upvote, downvote }: IVoteProps) => {
                 }}
             />
             <div className="post-vote_count">{vote_count}</div>
-            <div
+            <PlainButton
+                aria-pressed={voted === VoteType.DOWN}
                 className={classnames('post-vote_down-vote', 'post-vote_' + voted, {
                     'post-vote_just-voted': justDownVoted,
                 })}

@@ -34,8 +34,8 @@ export function Time({ time }: ITimeProps) {
     }, [updateInterval]);
 
     return (
-        <div className="post-time" title={time}>
+        <time className="post-time" dateTime={time} title={time}>
             {age}
-        </div>
+        </time>
     );
 }

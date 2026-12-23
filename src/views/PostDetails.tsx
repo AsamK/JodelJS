@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
+import { useIntl } from 'react-intl';
 
 import { fetchMoreComments } from '../redux/actions';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
@@ -12,12 +13,9 @@ import PostList from './PostList';
 import ScrollToBottomButton from './ScrollToBottomButton';
 import { useLoadMoreOnScroll } from './useLoadMoreOnScroll';
 
-const onPostClick = () => {
-    // Do nothing
-};
-
 export default function PostDetails() {
     const dispatch = useAppDispatch();
+    const intl = useIntl();
     const post = useAppSelector(selectedPostSelector);
     const postChildren = useAppSelector(selectedPostChildrenSelector);
     const locationKnown = useAppSelector(isLocationKnownSelector);
@@ -44,9 +42,19 @@ export default function PostDetails() {
 
     return (
         <div className="postDetails" ref={scrollable} onScroll={onScroll}>
-            <Post post={post} onPostClick={onPostClick} />
-            <PostList parentPost={post} posts={childPosts} onPostClick={onPostClick} />
-            {locationKnown ? <AddButton onClick={() => dispatch(setAddPostVisible(true))} /> : ''}
+            <Post post={post} />
+            <PostList parentPost={post} posts={childPosts} />
+            {locationKnown ? (
+                <AddButton
+                    label={intl.formatMessage({
+                        defaultMessage: 'Write a comment',
+                        id: 'add_post.comment',
+                    })}
+                    onClick={() => dispatch(setAddPostVisible(true))}
+                />
+            ) : (
+                ''
+            )}
             <ScrollToBottomButton onClick={scrollToBottom} />
         </div>
     );

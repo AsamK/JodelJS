@@ -1,4 +1,4 @@
-import classnames from 'classnames';
+import { FormattedMessage } from 'react-intl';
 
 import { followChannel } from '../redux/actions';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
@@ -9,6 +9,7 @@ import {
 } from '../redux/selectors/channels';
 
 import BackButton from './BackButton';
+import { PlainButton } from './PlainButton';
 
 export const ChannelTopBar = () => {
     const dispatch = useAppDispatch();
@@ -21,10 +22,16 @@ export const ChannelTopBar = () => {
             <div className="title">@{channel}</div>
             <div className="follow">
                 {followerCount > 0 ? followerCount : null}
-                <div
-                    className={classnames('followButton', { isFollowing })}
+                <PlainButton
+                    className="followButton"
                     onClick={() => dispatch(followChannel(channel, !isFollowing))}
-                ></div>
+                >
+                    {isFollowing ? (
+                        <FormattedMessage id="channel.unfollow" defaultMessage="Unfollow" />
+                    ) : (
+                        <FormattedMessage id="channel.follow" defaultMessage="Follow" />
+                    )}
+                </PlainButton>
             </div>
         </div>
     );

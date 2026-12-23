@@ -16,6 +16,8 @@ export default function MapMarker({ location, onMarkerMoved }: IMapMarkerProps):
     const [locationMarker] = useState(() =>
         marker([latitude, longitude], {
             draggable: true,
+            // Can't be moved by keyboard, the location inputs are used instead
+            keyboard: false,
             icon: divIcon({
                 className: 'map-marker-icon',
                 iconAnchor: [12, 41],

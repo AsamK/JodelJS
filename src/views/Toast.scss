@@ -8,8 +8,10 @@
     position: absolute;
     right: 0;
     top: 0;
+    width: calc(100% - 40px);
 
     &-message {
+        display: block;
         padding: 10px;
     }
 

@@ -1,9 +1,10 @@
-import { FormattedMessage } from 'react-intl';
+import { FormattedMessage, useIntl } from 'react-intl';
 
 import Settings from '../app/settings';
 import type { IApiSticky } from '../interfaces/IApiSticky';
 
 import Message from './Message';
+import { PlainButton } from './PlainButton';
 
 export interface IStickyProps {
     sticky: IApiSticky;
@@ -22,12 +23,20 @@ export function Sticky({
     switchToChannel,
     switchToHashtag,
 }: IStickyProps) {
+    const intl = useIntl();
     const stickyLink = sticky.link;
     const stickyButtons = sticky.buttons;
     const color = sticky.linked_post_color?.replace(/^#/, '') || Settings.POST_COLORS[0];
     return (
         <div className="sticky" style={{ backgroundColor: '#' + color }}>
-            <button type="button" onClick={onCloseClick}>
+            <button
+                type="button"
+                aria-label={intl.formatMessage({
+                    defaultMessage: 'Close',
+                    id: 'close',
+                })}
+                onClick={onCloseClick}
+            >
                 X
             </button>
             <Message
@@ -42,9 +51,9 @@ export function Sticky({
                 }}
             />
             {stickyLink ? (
-                <a className="stickLink" onClick={() => onLinkClick(stickyLink)}>
+                <PlainButton className="stickLink" onClick={() => onLinkClick(stickyLink)}>
                     <FormattedMessage id="sticky.linked_post" defaultMessage="Linked post" />
-                </a>
+                </PlainButton>
             ) : undefined}
             {stickyButtons ? (
                 <div className="stickButtons">

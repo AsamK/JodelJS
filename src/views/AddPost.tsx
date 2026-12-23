@@ -1,6 +1,6 @@
 import classnames from 'classnames';
 import type { ChangeEvent, FormEvent } from 'react';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { FormattedMessage } from 'react-intl';
 
 import type { Color } from '../enums/Color';
@@ -19,6 +19,7 @@ const MAX_POST_CHARS = 230;
 
 export default function AddPost() {
     const dispatch = useAppDispatch();
+    const messageId = useId();
     const ancestor = useAppSelector(selectedPostIdSelector) ?? undefined;
     const channel = useAppSelector(addPostChannelSelector);
     const visible = useAppSelector(addPostVisibleSelector);
@@ -64,21 +65,24 @@ export default function AddPost() {
     };
 
     return (
-        <div className={classnames('add-post', { visible })}>
-            {ancestor !== undefined ? (
-                <FormattedMessage id="add_post.comment" defaultMessage="Write a comment" />
-            ) : channel != null ? (
-                <FormattedMessage
-                    id="add_post.new_in_channel"
-                    defaultMessage="Write a new Jodel (channel: {channel})"
-                    values={{ channel }}
-                />
-            ) : (
-                <FormattedMessage id="add_post.new" defaultMessage="Write a new Jodel" />
-            )}
-            :
+        <main className={classnames('add-post', { visible })}>
+            <label htmlFor={messageId}>
+                {ancestor !== undefined ? (
+                    <FormattedMessage id="add_post.comment" defaultMessage="Write a comment" />
+                ) : channel != null ? (
+                    <FormattedMessage
+                        id="add_post.new_in_channel"
+                        defaultMessage="Write a new Jodel (channel: {channel})"
+                        values={{ channel }}
+                    />
+                ) : (
+                    <FormattedMessage id="add_post.new" defaultMessage="Write a new Jodel" />
+                )}
+                :
+            </label>
             <form onSubmit={handleAddPost}>
                 <textarea
+                    id={messageId}
                     maxLength={MAX_POST_CHARS}
                     value={message}
                     onChange={event => {
@@ -92,8 +96,10 @@ export default function AddPost() {
                     values={{ count: MAX_POST_CHARS - message.length }}
                 />
                 <div className="image">
-                    <FormattedMessage id="add_post.image" defaultMessage="Post a picture" />:
-                    <input type="file" accept="image/*" onChange={handleChangeImage} />
+                    <label>
+                        <FormattedMessage id="add_post.image" defaultMessage="Post a picture" />:
+                        <input type="file" accept="image/*" onChange={handleChangeImage} />
+                    </label>
                     {image ? <img src={image.url} alt={image.file.name} /> : ''}
                 </div>
                 {ancestor === undefined ? <ColorPicker color={color} onChange={setColor} /> : ''}
@@ -110,6 +116,6 @@ export default function AddPost() {
                     <FormattedMessage id="cancel" defaultMessage="Cancel" />
                 </button>
             </form>
-        </div>
+        </main>
     );
 }

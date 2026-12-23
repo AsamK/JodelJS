@@ -81,7 +81,7 @@ export default function AppSettings() {
     };
 
     return (
-        <div className="appSettings">
+        <main className="appSettings">
             <h2>
                 <FormattedMessage id="settings" defaultMessage="Settings" />
             </h2>
@@ -177,56 +177,61 @@ export default function AppSettings() {
                     Features: {config?.experiments.flatMap(e => e.features).join(', ')}
                 </div>
                 <div className="userType">
-                    <FormattedMessage id="user_type" defaultMessage="User type" />:
-                    <select
-                        value={config?.user_type || undefined}
-                        disabled={!config?.can_change_type}
-                        onChange={e => dispatch(updateUserType(e.target.value as UserType))}
-                    >
-                        <option value={undefined}>-</option>
-                        <option value={UserType.STUDENT}>
-                            <FormattedMessage id="user_type.student" defaultMessage="Student" />
-                        </option>
-                        <option value={UserType.APPRENTICE}>
-                            <FormattedMessage
-                                id="user_type.apprentice"
-                                defaultMessage="Apprentice"
-                            />
-                        </option>
-                        <option value={UserType.EMPLOYEE}>
-                            <FormattedMessage id="user_type.employee" defaultMessage="Employee" />
-                        </option>
-                        <option value={UserType.HIGH_SCHOOL}>
-                            <FormattedMessage
-                                id="user_type.high_school"
-                                defaultMessage="High school"
-                            />
-                        </option>
-                        <option value={UserType.HIGH_SCHOOL_GRADUATE}>
-                            <FormattedMessage
-                                id="user_type.high_school_graduate"
-                                defaultMessage="High school graduate"
-                            />
-                        </option>
-                        <option value={UserType.MID_SCHOOL}>
-                            <FormattedMessage
-                                id="user_type.mid_school"
-                                defaultMessage="Middle school"
-                            />
-                        </option>
-                        <option value={UserType.COLLEGE}>
-                            <FormattedMessage id="user_type.college" defaultMessage="College" />
-                        </option>
-                        <option value={UserType.PHD}>
-                            <FormattedMessage id="user_type.phd" defaultMessage="PhD" />
-                        </option>
-                        <option value={UserType.NONE_OF_THE_ABOVE}>
-                            <FormattedMessage
-                                id="user_type.none_of_the_above"
-                                defaultMessage="None of the above"
-                            />
-                        </option>
-                    </select>
+                    <label>
+                        <FormattedMessage id="user_type" defaultMessage="User type" />:
+                        <select
+                            value={config?.user_type || undefined}
+                            disabled={!config?.can_change_type}
+                            onChange={e => dispatch(updateUserType(e.target.value as UserType))}
+                        >
+                            <option value={undefined}>-</option>
+                            <option value={UserType.STUDENT}>
+                                <FormattedMessage id="user_type.student" defaultMessage="Student" />
+                            </option>
+                            <option value={UserType.APPRENTICE}>
+                                <FormattedMessage
+                                    id="user_type.apprentice"
+                                    defaultMessage="Apprentice"
+                                />
+                            </option>
+                            <option value={UserType.EMPLOYEE}>
+                                <FormattedMessage
+                                    id="user_type.employee"
+                                    defaultMessage="Employee"
+                                />
+                            </option>
+                            <option value={UserType.HIGH_SCHOOL}>
+                                <FormattedMessage
+                                    id="user_type.high_school"
+                                    defaultMessage="High school"
+                                />
+                            </option>
+                            <option value={UserType.HIGH_SCHOOL_GRADUATE}>
+                                <FormattedMessage
+                                    id="user_type.high_school_graduate"
+                                    defaultMessage="High school graduate"
+                                />
+                            </option>
+                            <option value={UserType.MID_SCHOOL}>
+                                <FormattedMessage
+                                    id="user_type.mid_school"
+                                    defaultMessage="Middle school"
+                                />
+                            </option>
+                            <option value={UserType.COLLEGE}>
+                                <FormattedMessage id="user_type.college" defaultMessage="College" />
+                            </option>
+                            <option value={UserType.PHD}>
+                                <FormattedMessage id="user_type.phd" defaultMessage="PhD" />
+                            </option>
+                            <option value={UserType.NONE_OF_THE_ABOVE}>
+                                <FormattedMessage
+                                    id="user_type.none_of_the_above"
+                                    defaultMessage="None of the above"
+                                />
+                            </option>
+                        </select>
+                    </label>
                     {', '}
                     {config?.moderator ? (
                         <FormattedMessage id="moderator" defaultMessage="Moderator" />
@@ -235,16 +240,18 @@ export default function AppSettings() {
                     )}
                 </div>
                 <div className="userLanguage">
-                    <FormattedMessage id="user_language" defaultMessage="User language" />:
-                    <input
-                        value={userLanguage || undefined}
-                        onChange={e => {
-                            setUserLanguageInput(e.target.value);
-                            if (e.target.value.length === 5) {
-                                dispatch(setUserLanguage(e.target.value));
-                            }
-                        }}
-                    />
+                    <label>
+                        <FormattedMessage id="user_language" defaultMessage="User language" />:
+                        <input
+                            value={userLanguage || undefined}
+                            onChange={e => {
+                                setUserLanguageInput(e.target.value);
+                                if (e.target.value.length === 5) {
+                                    dispatch(setUserLanguage(e.target.value));
+                                }
+                            }}
+                        />
+                    </label>
                 </div>
                 <div className="pendingDeletion">
                     {config?.pending_deletion ? (
@@ -266,6 +273,6 @@ export default function AppSettings() {
             >
                 <FormattedMessage id="close" defaultMessage="Close" />
             </button>
-        </div>
+        </main>
     );
 }

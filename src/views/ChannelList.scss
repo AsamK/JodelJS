@@ -41,7 +41,9 @@
 
 .channel-list_local,
 .channel-list_country {
+    box-sizing: border-box;
     cursor: pointer;
+    width: 100%;
 
     &:hover {
         background: #eee;

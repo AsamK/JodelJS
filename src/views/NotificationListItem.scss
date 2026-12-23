@@ -1,9 +1,11 @@
 .notification-list-item {
     background-color: white;
+    box-sizing: border-box;
     cursor: pointer;
     display: flex;
     margin-bottom: 1px;
     padding: 10px 0;
+    width: 100%;
 
     &.unread .details {
         font-weight: bolder;

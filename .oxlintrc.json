@@ -1,6 +1,6 @@
 {
     "$schema": "./node_modules/oxlint/configuration_schema.json",
-    "plugins": ["typescript", "import", "react"],
+    "plugins": ["typescript", "import", "react", "jsx-a11y"],
     "categories": {
         "correctness": "off"
     },
@@ -138,6 +138,16 @@
         "react/purity": "error",
         "react/set-state-in-render": "error",
         "react/unsupported-syntax": "warn",
+        "jsx-a11y/alt-text": "error",
+        "jsx-a11y/anchor-is-valid": "error",
+        "jsx-a11y/aria-props": "error",
+        "jsx-a11y/aria-role": "error",
+        "jsx-a11y/click-events-have-key-events": "error",
+        "jsx-a11y/control-has-associated-label": "error",
+        "jsx-a11y/label-has-associated-control": "error",
+        "jsx-a11y/role-has-required-aria-props": "error",
+        "jsx-a11y/role-supports-aria-props": "error",
+        "jsx-a11y/tabindex-no-positive": "error",
         "eqeqeq": ["warn", "smart"],
         "guard-for-in": "warn",
         "no-bitwise": "warn",

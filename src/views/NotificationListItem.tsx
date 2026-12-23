@@ -4,6 +4,7 @@ import { useIntl } from 'react-intl';
 import type { INotification } from '../interfaces/INotification';
 import { getNotificationDescription } from '../utils/notification.utils';
 
+import { PlainButton } from './PlainButton';
 import './NotificationListItem.scss';
 import { Time } from './Time';
 
@@ -15,18 +16,18 @@ interface INotificationListItemProps {
 export const NotificationListItem = ({ notification, selectPost }: INotificationListItemProps) => {
     const intl = useIntl();
     return (
-        <div
+        <PlainButton
             className={classnames('notification-list-item', { unread: !notification.read })}
             onClick={() => {
                 selectPost(notification.post_id);
             }}
         >
-            <div className="type">{notification.type}</div>
-            <div className="details">
-                <div className="info-text">{getNotificationDescription(intl, notification)}</div>
-                <div className="message">{notification.message}</div>
-            </div>
+            <span className="type">{notification.type}</span>
+            <span className="details">
+                <span className="info-text">{getNotificationDescription(intl, notification)}</span>
+                <span className="message">{notification.message}</span>
+            </span>
             <Time time={notification.last_interaction} />
-        </div>
+        </PlainButton>
     );
 };

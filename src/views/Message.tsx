@@ -1,5 +1,7 @@
 import type { MouseEvent } from 'react';
 
+import { PlainButton } from './PlainButton';
+
 export interface IMessageProps {
     message: string;
     link?: { url: string; title?: string };
@@ -23,24 +25,24 @@ export default function Message({ message, link, onAtClick, onHashtagClick }: IM
             if (regResult[2] === '@') {
                 const channel = regResult[3] ?? '';
                 messageParts.push(
-                    <a
+                    <PlainButton
                         key={linkReg.lastIndex}
                         className="channel-link"
                         onClick={e => onAtClick(e, channel)}
                     >
                         @{channel}
-                    </a>,
+                    </PlainButton>,
                 );
             } else if (regResult[2] === '#') {
                 const hashtag = regResult[3] ?? '';
                 messageParts.push(
-                    <a
+                    <PlainButton
                         key={linkReg.lastIndex}
                         className="hashtag"
                         onClick={e => onHashtagClick(e, hashtag)}
                     >
                         #{hashtag}
-                    </a>,
+                    </PlainButton>,
                 );
             }
         } else if (regResult[4] !== undefined) {

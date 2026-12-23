@@ -1,4 +1,5 @@
 import { useCallback, useLayoutEffect, useRef } from 'react';
+import { useIntl } from 'react-intl';
 
 import { PostListSortType } from '../enums/PostListSortType';
 import type { IPost } from '../interfaces/IPost';
@@ -22,6 +23,7 @@ let lastScrollSection: string | undefined;
 
 export function PostListContainer() {
     const dispatch = useAppDispatch();
+    const intl = useIntl();
     const posts = useAppSelector(selectedSectionSortPostsSelector);
     const section = useAppSelector(selectedSectionSelector);
     const sortType = useAppSelector(selectedSortTypeSelector);
@@ -66,7 +68,17 @@ export function PostListContainer() {
                 onLoadMore={() => dispatch(fetchMorePosts())}
                 ref={scrollable}
             />
-            {locationKnown ? <AddButton onClick={() => dispatch(setAddPostVisible(true))} /> : ''}
+            {locationKnown ? (
+                <AddButton
+                    label={intl.formatMessage({
+                        defaultMessage: 'Write a new Jodel',
+                        id: 'add_post.new',
+                    })}
+                    onClick={() => dispatch(setAddPostVisible(true))}
+                />
+            ) : (
+                ''
+            )}
             <div className="sortTypes">
                 <SortTypeLink sortType={PostListSortType.RECENT} />
                 <SortTypeLink sortType={PostListSortType.DISCUSSED} />

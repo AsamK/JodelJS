@@ -11,9 +11,10 @@ import {
     recommendedChannelsSelector,
 } from '../redux/selectors/channels';
 
-import './ChannelList.scss';
 import { ChannelFilter } from './ChannelFilter';
+import './ChannelList.scss';
 import { ChannelListItem } from './ChannelListItem';
+import { PlainButton } from './PlainButton';
 
 let lastScrollPosition = 0;
 
@@ -57,7 +58,7 @@ export default function ChannelList() {
             ));
 
     return (
-        <div className="channel-list" ref={scrollable}>
+        <main className="channel-list" ref={scrollable}>
             <div className="channel-list_header">
                 <FormattedMessage id="channels" defaultMessage="Channels" />
             </div>
@@ -81,25 +82,27 @@ export default function ChannelList() {
             )}
             {renderChannels(recommendedChannels, true)}
             {localChannels.length === 0 ? null : (
-                <div
+                <PlainButton
                     className="channel-list_local"
+                    aria-expanded={showLocalChannels}
                     onClick={() => setShowLocalChannels(!showLocalChannels)}
                 >
                     <FormattedMessage id="channels.local" defaultMessage="Local" />
-                    <div className="channel-count">{localChannels.length}</div>
-                </div>
+                    <span className="channel-count">{localChannels.length}</span>
+                </PlainButton>
             )}
             {showLocalChannels ? renderChannels(localChannels, false) : null}
             {countryChannels.length === 0 ? null : (
-                <div
+                <PlainButton
                     className="channel-list_country"
+                    aria-expanded={showCountryChannels}
                     onClick={() => setShowCountryChannels(!showCountryChannels)}
                 >
                     <FormattedMessage id="channels.country" defaultMessage="Countrywide" />
-                    <div className="channel-count">{countryChannels.length}</div>
-                </div>
+                    <span className="channel-count">{countryChannels.length}</span>
+                </PlainButton>
             )}
             {showCountryChannels ? renderChannels(countryChannels, false) : null}
-        </div>
+        </main>
     );
 }

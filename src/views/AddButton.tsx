@@ -1,13 +1,13 @@
-import type { MouseEvent } from 'react';
-
 import './AddButton.scss';
+import { PlainButton } from './PlainButton';
 
 export interface IAddButtonProps {
-    onClick: (e: MouseEvent<HTMLElement>) => void;
+    label: string;
+    onClick: () => void;
 }
 
-const AddButton = ({ onClick }: IAddButtonProps) => {
-    return <div className="add-button" onClick={onClick}></div>;
-};
+const AddButton = ({ label, onClick }: IAddButtonProps) => (
+    <PlainButton className="add-button" aria-label={label} title={label} onClick={onClick} />
+);
 
 export default AddButton;

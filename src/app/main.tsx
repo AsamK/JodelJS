@@ -85,5 +85,7 @@ window.onpopstate = (event: PopStateEvent) => {
 };
 
 void loadedIntl.then(intl => {
+    // The other languages use the english texts
+    document.documentElement.lang = intl.locale.startsWith('de') ? 'de' : 'en';
     createRoot(document.getElementById('content')!).render(<App intl={intl} store={store} />);
 });

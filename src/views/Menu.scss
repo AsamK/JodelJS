@@ -2,8 +2,11 @@
 @use '../../style/settings' as *;
 
 .menu {
-    cursor: pointer;
     flex: none;
+}
+
+.menu_button {
+    display: block;
     height: math.div($top-bar-height, 3);
     padding: math.div($top-bar-height, 3) 0.6em;
 
@@ -32,6 +35,7 @@
     box-shadow: $menu-shadow;
     left: 0;
     list-style-type: none;
+    margin-top: 0;
     padding: 0;
     position: absolute;
     z-index: $z-index-menu-layer;
@@ -39,7 +43,9 @@
 
 .menu_entry {
     > * {
-        height: 2em;
+        box-sizing: border-box;
+        height: 4em;
         padding: 1em 1.3em 1em 1em;
+        width: 100%;
     }
 }

@@ -5,6 +5,8 @@ import { switchPostSection } from '../redux/actions';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { selectedSectionSelector } from '../redux/selectors/view';
 
+import { PlainButton } from './PlainButton';
+
 interface ISectionLinkProps {
     section: string;
 }
@@ -31,11 +33,12 @@ export const SectionLink = ({ section }: ISectionLinkProps) => {
             break;
     }
     return (
-        <div
+        <PlainButton
+            aria-current={active}
             className={classnames('sectionLink', section.toLowerCase(), { active })}
             onClick={() => dispatch(switchPostSection(section))}
         >
             {name}
-        </div>
+        </PlainButton>
     );
 };

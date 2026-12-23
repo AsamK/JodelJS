@@ -4,6 +4,7 @@ import { FormattedMessage, FormattedNumber } from 'react-intl';
 
 import type { IGeoCoordinates } from '../interfaces/ILocation';
 
+import { PlainButton } from './PlainButton';
 import './SelectLocation.scss';
 
 const USE_BROWSER_LOCATION = 'USE_BROWSER_LOCATION';
@@ -105,9 +106,9 @@ export function SelectLocation({
                             </>
                         )}
                     </p>
-                    <a onClick={onLocationRequested}>
+                    <PlainButton className="link-button" onClick={onLocationRequested}>
                         <FormattedMessage id="location_refresh" defaultMessage="Refresh location" />
-                    </a>
+                    </PlainButton>
                 </div>
             ) : (
                 <div className="select-location_manual">

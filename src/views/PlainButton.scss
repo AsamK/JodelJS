@@ -1,0 +1,19 @@
+// Without specificity, so that the class of the specific button always wins
+:where(.plain-button) {
+    background: none;
+    border: 0;
+    box-sizing: content-box;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    letter-spacing: inherit;
+    padding: 0;
+    text-align: inherit;
+}
+
+// Two colors to be visible on all backgrounds
+:where(.plain-button):focus-visible {
+    box-shadow: inset 0 0 0 4px #fff;
+    outline: 2px solid #000;
+    outline-offset: -2px;
+}

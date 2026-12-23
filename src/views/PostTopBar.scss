@@ -24,10 +24,6 @@
     cursor: pointer;
     display: inline-block;
     padding: 1em;
-
-    &::before {
-        content: 'Share';
-    }
 }
 
 .oj-filter {
@@ -38,10 +34,6 @@
     cursor: pointer;
     display: inline-block;
     padding: 0.94em;
-
-    &::before {
-        content: 'OJ';
-    }
 
     &.oj-filtered {
         background-color: #ccc;
@@ -56,12 +48,4 @@
     cursor: pointer;
     display: inline-block;
     padding: 1em;
-
-    &::before {
-        content: 'Pin';
-    }
-
-    &.pinned::before {
-        content: 'Unpin';
-    }
 }

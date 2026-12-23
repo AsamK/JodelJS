@@ -8,7 +8,7 @@ import { useLoadMoreOnScroll } from './useLoadMoreOnScroll';
 export interface IPostListProps {
     posts: IPost[];
     parentPost?: IPost;
-    onPostClick: (post: IPost) => void;
+    onPostClick?: (post: IPost) => void;
     onLoadMore?: () => void;
     ref?: Ref<HTMLDivElement>;
 }

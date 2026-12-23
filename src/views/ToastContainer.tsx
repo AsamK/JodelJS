@@ -9,7 +9,7 @@ export const ToastContainer = () => {
     const dispatch = useAppDispatch();
     const toasts = useAppSelector(toastsSelector);
     return (
-        <div className="toast-container">
+        <div className="toast-container" aria-live="polite">
             {toasts.map(toast => (
                 <Toast
                     key={toast.id}

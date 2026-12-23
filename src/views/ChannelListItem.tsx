@@ -4,6 +4,7 @@ import { FormattedMessage } from 'react-intl';
 
 import type { IChannel } from '../interfaces/IChannel';
 
+import { PlainButton } from './PlainButton';
 import './ChannelListItem.scss';
 
 interface IChannelListItemProps {
@@ -18,43 +19,43 @@ export const ChannelListItem = memo(function ChannelListItem({
     showImage,
 }: IChannelListItemProps) {
     return (
-        <div
+        <PlainButton
             className={classnames('channel-list-item', { unread: channel.unread })}
             onClick={() => onChannelClick(channel.channel)}
         >
             {showImage && channel.image_url ? (
-                <div
+                <span
                     className="channel-list-item_picture"
                     style={{ backgroundImage: 'url(https:' + channel.image_url + ')' }}
                 />
             ) : undefined}
-            <div className="channel-list-item_title">@{channel.channel}</div>
-            <div className="channel-list-item_info">
+            <span className="channel-list-item_title">@{channel.channel}</span>
+            <span className="channel-list-item_info">
                 {channel.sponsored ? (
-                    <div className="channel-list-item_info-sponsored">
+                    <span className="channel-list-item_info-sponsored">
                         {' '}
                         (<FormattedMessage id="channel.sponsored" defaultMessage="Sponsored" />)
-                    </div>
+                    </span>
                 ) : undefined}
                 {channel.followers ? (
-                    <div className="channel-list-item_info-followers">
+                    <span className="channel-list-item_info-followers">
                         <FormattedMessage
                             id="channel.followers"
                             defaultMessage="{count, plural, one {# follower} other {# followers}}"
                             values={{ count: channel.followers }}
                         />
-                    </div>
+                    </span>
                 ) : undefined}
                 {channel.country_followers ? (
-                    <div className="channel-list-item_info-country-followers">
+                    <span className="channel-list-item_info-country-followers">
                         <FormattedMessage
                             id="channel.country_followers"
                             defaultMessage="{count, number} countrywide"
                             values={{ count: channel.country_followers }}
                         />
-                    </div>
+                    </span>
                 ) : undefined}
-            </div>
-        </div>
+            </span>
+        </PlainButton>
     );
 });

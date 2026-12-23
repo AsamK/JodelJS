@@ -9,6 +9,7 @@ import { deviceUidSelector, locationSelector } from '../redux/selectors/app';
 import { setUseBrowserLocation, storeLocation } from '../redux/slices/settings';
 
 import { EmailVerification } from './EmailVerification';
+import { PlainButton } from './PlainButton';
 import { SelectDeviceUid } from './SelectDeviceUid';
 import { SelectLocation } from './SelectLocation';
 
@@ -26,7 +27,7 @@ export default function FirstStart() {
     };
 
     return (
-        <div className="firstStart">
+        <main className="firstStart">
             <h1>
                 <FormattedMessage
                     id="welcome_title"
@@ -100,12 +101,12 @@ export default function FirstStart() {
                                     }
                                 />
                             </div>
-                            <a onClick={triggerUpdateLocation}>
+                            <PlainButton className="link-button" onClick={triggerUpdateLocation}>
                                 <FormattedMessage
                                     id="location_error_retry"
                                     defaultMessage="Retry location request"
                                 />
-                            </a>
+                            </PlainButton>
                         </div>
                     ) : (
                         ''
@@ -115,6 +116,6 @@ export default function FirstStart() {
                     <FormattedMessage id="jodel_register" defaultMessage="Start Jodeling" />
                 </button>
             </form>
-        </div>
+        </main>
     );
 }

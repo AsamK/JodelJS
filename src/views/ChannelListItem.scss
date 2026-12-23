@@ -1,11 +1,13 @@
 .channel-list-item {
     background: #fff;
+    box-sizing: border-box;
     color: #333;
     cursor: pointer;
     display: flex;
     justify-items: center;
     margin-bottom: 1px;
     padding: 1em;
+    width: 100%;
 
     &.unread {
         font-weight: bold;
@@ -31,6 +33,12 @@
 .channel-list-item_info {
     flex: 0 1 auto;
     margin-left: 0.5em;
+}
+
+.channel-list-item_info-sponsored,
+.channel-list-item_info-followers,
+.channel-list-item_info-country-followers {
+    display: block;
 }
 
 .channel-list-item_info-followers,

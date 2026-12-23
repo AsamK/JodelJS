@@ -4,6 +4,7 @@ import { FormattedMessage } from 'react-intl';
 import { ToastType } from '../enums/ToastType';
 import type { IToast } from '../interfaces/IToast';
 
+import { PlainButton } from './PlainButton';
 import './Toast.scss';
 
 export interface IToastProps {
@@ -13,7 +14,7 @@ export interface IToastProps {
 
 export const Toast = ({ toast, onClick }: IToastProps) => {
     return (
-        <div
+        <PlainButton
             className={classnames('toast', {
                 'toast-error': toast.type === ToastType.ERROR,
                 'toast-info': toast.type === ToastType.INFO,
@@ -21,9 +22,9 @@ export const Toast = ({ toast, onClick }: IToastProps) => {
             })}
             onClick={() => onClick(toast.id)}
         >
-            <div className="toast-message">
+            <span className="toast-message">
                 <FormattedMessage {...toast.message} />
-            </div>
-        </div>
+            </span>
+        </PlainButton>
     );
 };

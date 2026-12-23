@@ -1,4 +1,4 @@
-import { FormattedMessage } from 'react-intl';
+import { FormattedMessage, useIntl } from 'react-intl';
 
 import { useAppSelector } from '../redux/hooks';
 import { shareLinkSelector } from '../redux/selectors/view';
@@ -17,13 +17,22 @@ function onClose(): void {
 
 export function ShareLink() {
     const link = useAppSelector(shareLinkSelector);
+    const intl = useIntl();
     if (!link) {
         return null;
     }
     return (
         <div className="shareLink">
             <div className="link">
-                <input className="linkDisplay" readOnly value={link} />
+                <input
+                    className="linkDisplay"
+                    aria-label={intl.formatMessage({
+                        defaultMessage: 'Link to the Jodel',
+                        id: 'share.link',
+                    })}
+                    readOnly
+                    value={link}
+                />
                 {!('share' in navigator) ? null : (
                     <button className="shareButton" onClick={() => shareLink(link)}>
                         <FormattedMessage id="share" defaultMessage="Share" />

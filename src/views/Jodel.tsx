@@ -86,19 +86,19 @@ export function Jodel() {
         content = <LazyChannelList />;
     } else if (selectedPostId != null) {
         content = (
-            <div className="detail">
+            <main className="detail">
                 <PostTopBar />
                 <PostDetails />
-            </div>
+            </main>
         );
     } else {
         content = (
-            <div className="list">
+            <main className="list">
                 <ChannelTopBar />
                 <HashtagTopBar />
                 <SearchTopBar />
                 <PostListContainer />
-            </div>
+            </main>
         );
     }
     let overlay = null;

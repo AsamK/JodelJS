@@ -1,10 +1,24 @@
-import type { MouseEvent } from 'react';
+import { useIntl } from 'react-intl';
+
+import { PlainButton } from './PlainButton';
 
 export interface IButtonProps {
-    onClick: (e: MouseEvent<HTMLElement>) => void;
+    onClick: () => void;
 }
 
-const ScrollToBottomButton = ({ onClick }: IButtonProps) => (
-    <div className="scrollToBottomButton" onClick={onClick}></div>
-);
+const ScrollToBottomButton = ({ onClick }: IButtonProps) => {
+    const intl = useIntl();
+    const label = intl.formatMessage({
+        defaultMessage: 'Scroll to the bottom',
+        id: 'scroll_to_bottom',
+    });
+    return (
+        <PlainButton
+            className="scrollToBottomButton"
+            aria-label={label}
+            title={label}
+            onClick={onClick}
+        />
+    );
+};
 export default ScrollToBottomButton;

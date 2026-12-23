@@ -11,7 +11,7 @@ export default function NotificationList() {
     const dispatch = useAppDispatch();
     const notifications = useAppSelector(notificationsSelector);
     return (
-        <div className="notification-list">
+        <main className="notification-list">
             {notifications.length === 0 ? (
                 <FormattedMessage id="notifications.empty" defaultMessage="No notifications yet" />
             ) : (
@@ -23,6 +23,6 @@ export default function NotificationList() {
                     ></NotificationListItem>
                 ))
             )}
-        </div>
+        </main>
     );
 }

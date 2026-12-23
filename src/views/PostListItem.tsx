@@ -8,7 +8,7 @@ import { Post } from './Post';
 interface IPostListItemProps {
     post: IPost;
     parentPostId?: string;
-    onPostClick: (post: IPost) => void;
+    onPostClick?: (post: IPost) => void;
 }
 
 function getAuthor(post: IPost, parentPostId: string | undefined): string | undefined {
@@ -30,7 +30,7 @@ export const PostListItem = memo(function PostListItem({
         <Post
             post={post}
             parentPostId={parentPostId}
-            onPostClick={() => onPostClick(post)}
+            onPostClick={onPostClick && (() => onPostClick(post))}
             author={getAuthor(post, parentPostId)}
         />
     );

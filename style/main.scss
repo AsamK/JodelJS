@@ -104,14 +104,6 @@ body,
     cursor: pointer;
     display: inline-block;
     padding: 1em;
-
-    &::before {
-        content: 'Follow';
-    }
-
-    &.isFollowing::before {
-        content: 'Unfollow';
-    }
 }
 
 .postListContainer {
@@ -181,13 +173,18 @@ body,
     position: relative;
 
     .postPicture {
-        background-size: cover;
         clear: both;
-        filter: blur(5px);
         float: left;
         height: 100px;
         margin: 0.2em;
         width: 85%;
+    }
+
+    .postPicture_image {
+        background-size: cover;
+        display: block;
+        filter: blur(5px);
+        height: 100%;
     }
 
     .postMessage {
@@ -204,6 +201,11 @@ body,
         font-size: 0.8em;
         text-align: center;
         width: 30%;
+
+        // Without comments only visible to those, who need the button to open the post
+        &.empty:not(:focus-visible) {
+            opacity: 0;
+        }
     }
 
     .location {
@@ -332,6 +334,7 @@ body,
         text-align: right;
 
         .subText {
+            display: block;
             font-size: 0.5em;
         }
     }
@@ -371,10 +374,20 @@ body,
     margin-bottom: 0.5em;
 }
 
-.locationError {
-    a {
-        cursor: pointer;
-        text-decoration: underline;
+.link-button {
+    text-decoration: underline;
+}
+
+// The default focus style would cover the content of these
+.childInfo,
+.hashtag,
+.channel-link,
+.postPicture,
+.sticky-link {
+    &:focus-visible {
+        box-shadow: 0 0 0 2px #fff;
+        outline: 2px solid #000;
+        outline-offset: 2px;
     }
 }
 

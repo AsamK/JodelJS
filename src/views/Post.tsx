@@ -1,7 +1,7 @@
 import classnames from 'classnames';
 import type { MouseEvent } from 'react';
 import { memo, useRef } from 'react';
-import { FormattedMessage } from 'react-intl';
+import { FormattedMessage, useIntl } from 'react-intl';
 
 import { PostOwn } from '../enums/PostOwn';
 import { VoteType } from '../enums/VoteType';
@@ -21,6 +21,7 @@ import { isOjReply } from '../utils/post.utils';
 import ChildInfo from './ChildInfo';
 import Location from './Location';
 import Message from './Message';
+import { PlainButton } from './PlainButton';
 import { Time } from './Time';
 import Vote from './Vote';
 
@@ -28,11 +29,13 @@ export interface IPostProps {
     post: IPost;
     parentPostId?: string;
     author?: string;
-    onPostClick: () => void;
+    /** Undefined, if the post is already open */
+    onPostClick?: () => void;
 }
 
 export const Post = memo(function Post({ post, author, parentPostId, onPostClick }: IPostProps) {
     const dispatch = useAppDispatch();
+    const intl = useIntl();
     const postId = post.post_id;
     const pressTimer = useRef<number>(undefined);
 
@@ -56,6 +59,7 @@ export const Post = memo(function Post({ post, author, parentPostId, onPostClick
     };
 
     return (
+        // oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- the comments button does the same
         <div
             className={classnames('post', {
                 collapse: post.collapse,
@@ -65,23 +69,35 @@ export const Post = memo(function Post({ post, author, parentPostId, onPostClick
             onClick={onPostClick}
         >
             {post.channel ? (
-                <div
-                    className="channel-link"
-                    onClick={e => {
-                        if (!post.channel) {
-                            return;
-                        }
-                        e.stopPropagation();
-                        switchToChannel(post.channel);
-                    }}
-                >
-                    {post.channel}
+                <div>
+                    <PlainButton
+                        className="channel-link"
+                        onClick={e => {
+                            if (!post.channel) {
+                                return;
+                            }
+                            e.stopPropagation();
+                            switchToChannel(post.channel);
+                        }}
+                    >
+                        {post.channel}
+                    </PlainButton>
                 </div>
             ) : null}
             {post.thumbnail_url ? (
-                <div
+                <PlainButton
                     className="postPicture"
-                    style={{ backgroundImage: 'url(https:' + post.thumbnail_url + ')' }}
+                    aria-label={intl.formatMessage({
+                        defaultMessage: 'Show picture',
+                        id: 'picture.show',
+                    })}
+                    onClick={e => {
+                        // Without mouse or touch, those open the post with a short click
+                        if (e.detail === 0) {
+                            e.stopPropagation();
+                            selectPicture();
+                        }
+                    }}
                     onMouseUp={() => {
                         clearTimeout(pressTimer.current);
                     }}
@@ -94,7 +110,12 @@ export const Post = memo(function Post({ post, author, parentPostId, onPostClick
                         clearTimeout(pressTimer.current);
                         pressTimer.current = window.setTimeout(selectPicture, 300);
                     }}
-                />
+                >
+                    <span
+                        className="postPicture_image"
+                        style={{ backgroundImage: 'url(https:' + post.thumbnail_url + ')' }}
+                    />
+                </PlainButton>
             ) : (
                 <Message
                     message={post.message}
@@ -116,7 +137,10 @@ export const Post = memo(function Post({ post, author, parentPostId, onPostClick
                 downvote={downvote}
             />
             <Time time={post.created_at} />
-            <ChildInfo child_count={post.child_count ? post.child_count : 0} />
+            <ChildInfo
+                child_count={post.child_count ? post.child_count : 0}
+                onClick={onPostClick}
+            />
             <Location
                 location={post.location.name}
                 distance={post.distance}
@@ -132,18 +156,19 @@ export const Post = memo(function Post({ post, author, parentPostId, onPostClick
                 )}
             </div>
             {post.post_own === PostOwn.OWN ? (
-                <a
+                <PlainButton
                     onClick={e => {
                         e.stopPropagation();
                         dispatch(deletePost(postId));
                     }}
                 >
                     <FormattedMessage id="delete" defaultMessage="Delete" />
-                </a>
+                </PlainButton>
             ) : (
                 ''
             )}
             {!post.poll_options?.length ? null : (
+                // oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- only keeps the post closed
                 <div style={{ clear: 'both' }} onClick={e => e.stopPropagation()}>
                     {post.poll_options.map((option, i) => (
                         <label key={i}>

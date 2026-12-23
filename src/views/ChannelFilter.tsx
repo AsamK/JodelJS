@@ -7,13 +7,15 @@ interface IChannelFilterProps {
 
 export const ChannelFilter = ({ value, onChange }: IChannelFilterProps) => {
     const intl = useIntl();
+    const label = intl.formatMessage({
+        defaultMessage: 'Filter channels',
+        id: 'channels.filter',
+    });
     return (
         <input
             type="text"
-            placeholder={intl.formatMessage({
-                defaultMessage: 'Filter channels',
-                id: 'channels.filter',
-            })}
+            aria-label={label}
+            placeholder={label}
             value={value}
             onChange={e => onChange(e.target.value)}
         />

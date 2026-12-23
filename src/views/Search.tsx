@@ -1,16 +1,19 @@
 import { useState } from 'react';
-import { FormattedMessage } from 'react-intl';
+import { FormattedMessage, useIntl } from 'react-intl';
 
 import { switchPostSection } from '../redux/actions';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
 
+import { PlainButton } from './PlainButton';
+
 export default function Search() {
     const dispatch = useAppDispatch();
+    const intl = useIntl();
     const suggestedChannels = useAppSelector(state => state.account.suggestedChannels);
     const suggestedHashtags = useAppSelector(state => state.account.suggestedHashtags);
     const [searchText, setSearchText] = useState('');
     return (
-        <div className="searchContainer">
+        <main className="searchContainer">
             <form
                 className="searchBox"
                 onSubmit={e => {
@@ -23,6 +26,10 @@ export default function Search() {
             >
                 <input
                     type="text"
+                    aria-label={intl.formatMessage({
+                        defaultMessage: 'Search',
+                        id: 'search',
+                    })}
                     value={searchText}
                     onChange={e => setSearchText(e.target.value)}
                 />
@@ -32,26 +39,28 @@ export default function Search() {
             </form>
             <div className="suggestedHashtags">
                 {suggestedHashtags.map(hashtag => (
-                    <div
-                        key={hashtag}
-                        className="hashtag"
-                        onClick={() => dispatch(switchPostSection('hashtag:' + hashtag))}
-                    >
-                        #{hashtag}
+                    <div key={hashtag}>
+                        <PlainButton
+                            className="hashtag"
+                            onClick={() => dispatch(switchPostSection('hashtag:' + hashtag))}
+                        >
+                            #{hashtag}
+                        </PlainButton>
                     </div>
                 ))}
             </div>
             <div className="suggestedChannels">
                 {suggestedChannels.map(channel => (
-                    <div
-                        key={channel}
-                        className="channel-link"
-                        onClick={() => dispatch(switchPostSection('channel:' + channel))}
-                    >
-                        @{channel}
+                    <div key={channel}>
+                        <PlainButton
+                            className="channel-link"
+                            onClick={() => dispatch(switchPostSection('channel:' + channel))}
+                        >
+                            @{channel}
+                        </PlainButton>
                     </div>
                 ))}
             </div>
-        </div>
+        </main>
     );
 }

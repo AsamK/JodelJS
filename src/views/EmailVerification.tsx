@@ -15,8 +15,8 @@ export const EmailVerification: FC<{ onToken: (token: FirebaseTokenResponse) => 
         <div>
             <label>
                 <FormattedMessage id="email" defaultMessage="Email" />:
+                <input type="text" value={email} onChange={e => setEmail(e.target.value)} />
             </label>
-            <input type="text" value={email} onChange={e => setEmail(e.target.value)} />
             <button
                 onClick={() =>
                     requestEmailVerification(email).then(() => setVerificationRequested(true))
@@ -32,12 +32,12 @@ export const EmailVerification: FC<{ onToken: (token: FirebaseTokenResponse) => 
                             defaultMessage="Link from verification email"
                         />
                         :
+                        <input
+                            type="text"
+                            value={emailLink}
+                            onChange={e => setEmailLink(e.target.value)}
+                        />
                     </label>
-                    <input
-                        type="text"
-                        value={emailLink}
-                        onChange={e => setEmailLink(e.target.value)}
-                    />
                     <button onClick={() => generateFirebaseToken(email, emailLink).then(onToken)}>
                         <FormattedMessage id="email.confirm" defaultMessage="Confirm email" />
                     </button>

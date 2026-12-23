@@ -1,15 +1,16 @@
-import type { MouseEvent } from 'react';
 import { FormattedMessage } from 'react-intl';
 
+import { PlainButton } from './PlainButton';
+
 export interface IBackButtonProps {
-    onClick: (e: MouseEvent<HTMLElement>) => void;
+    onClick: () => void;
 }
 
 const BackButton = ({ onClick }: IBackButtonProps) => {
     return (
-        <div className="backButton" onClick={onClick}>
+        <PlainButton className="backButton" onClick={onClick}>
             <FormattedMessage id="back" defaultMessage="Back" />
-        </div>
+        </PlainButton>
     );
 };
 

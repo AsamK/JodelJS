@@ -1,6 +1,7 @@
 import '../style/reset.scss';
 import '../style/main.scss';
 import './app/main';
+import { requestReload } from './app/reload';
 
 if (import.meta.env.PROD) {
     let serviceWorkerRegistered = false;
@@ -20,7 +21,7 @@ if (import.meta.env.PROD) {
                         newSW?.addEventListener('statechange', () => {
                             if (newSW?.state === 'installed') {
                                 console.info('[SW] Reloading to update');
-                                window.location.reload();
+                                requestReload();
                             }
                         });
                     });

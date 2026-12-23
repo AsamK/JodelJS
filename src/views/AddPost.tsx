@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import { useId, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
+import { blockReload, useBlockReload } from '../app/reload';
 import type { Color } from '../enums/Color';
 import { ToastType } from '../enums/ToastType';
 import { addPost } from '../redux/actions';
@@ -20,13 +21,23 @@ import { PicturePreview } from './PicturePreview';
 const MAX_PICTURE_WIDTH = 640;
 const MAX_POST_CHARS = 230;
 
-/** Like the draft of the message, but too large for the session storage */
+const loadMessageDraft = () => sessionStorage.getItem('messageDraft') ?? '';
+/** Too large for the session storage */
 let pictureDraft: File | undefined;
+let unblockDraft: (() => void) | undefined;
 
-/** Does nothing, if the user already selected another picture */
-function clearPictureDraft(picture: File | undefined): void {
-    if (pictureDraft === picture) {
-        pictureDraft = undefined;
+const hasContent = (message: string, picture: File | undefined) =>
+    message.trim() !== '' || picture !== undefined;
+
+/** The draft is kept after closing the form, until the post was sent or the user cancels it */
+function saveDraft(message: string, picture: File | undefined): void {
+    sessionStorage.setItem('messageDraft', message);
+    pictureDraft = picture;
+    if (hasContent(message, picture)) {
+        unblockDraft ??= blockReload();
+    } else {
+        unblockDraft?.();
+        unblockDraft = undefined;
     }
 }
 
@@ -37,31 +48,23 @@ export default function AddPost() {
     const ancestor = useAppSelector(selectedPostIdSelector) ?? undefined;
     const channel = useAppSelector(addPostChannelSelector);
     const visible = useAppSelector(addPostVisibleSelector);
-    const [message, setMessage] = useState(() => sessionStorage.getItem('messageDraft') ?? '');
+    const [message, setMessage] = useState(loadMessageDraft);
     const [picture, setPicture] = useState(pictureDraft);
     const pictureInput = useRef<HTMLInputElement>(null);
     const [color, setColor] = useState<Color>();
 
+    useBlockReload(hasContent(message, picture));
+
     const guidelinesLanguage = intl.locale.startsWith('de') ? 'de' : 'en';
     const guidelinesUrl = `https://support.jodel.com/${guidelinesLanguage}/articles/83058`;
 
-    const changePicture = (newPicture: File | undefined) => {
+    const changeDraft = (newMessage: string, newPicture: File | undefined) => {
+        setMessage(newMessage);
         setPicture(newPicture);
-        pictureDraft = newPicture;
-    };
-
-    const removePicture = () => {
-        changePicture(undefined);
-        if (pictureInput.current) {
+        saveDraft(newMessage, newPicture);
+        if (!newPicture && pictureInput.current) {
             pictureInput.current.value = '';
         }
-    };
-
-    const resetForm = (form: HTMLFormElement) => {
-        setMessage('');
-        changePicture(undefined);
-        form.reset();
-        sessionStorage.removeItem('messageDraft');
     };
 
     const sendPost = async () => {
@@ -71,7 +74,9 @@ export default function AddPost() {
                 encodedImage = await toBase64(await resizePicture(picture, MAX_PICTURE_WIDTH));
             } catch (e) {
                 console.error('Failed to read the picture', e);
-                clearPictureDraft(picture);
+                if (pictureDraft === picture) {
+                    saveDraft(loadMessageDraft(), undefined);
+                }
                 dispatch(
                     showToast(
                         {
@@ -87,20 +92,19 @@ export default function AddPost() {
         }
         const isSent = await dispatch(addPost(message, encodedImage, channel, ancestor, color));
         // Keep the draft, if sending failed or the user already started to write another post
-        if (isSent) {
-            if (sessionStorage.getItem('messageDraft') === message) {
-                sessionStorage.removeItem('messageDraft');
-            }
-            clearPictureDraft(picture);
+        if (isSent && loadMessageDraft() === message && pictureDraft === picture) {
+            saveDraft('', undefined);
         }
     };
 
     const handleAddPost = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        if (message.trim() === '' && !picture) {
+        if (!hasContent(message, picture)) {
             return;
         }
-        void sendPost();
+        // Also needed for text that was restored after a reload
+        saveDraft(message, picture);
+        void sendPost().finally(blockReload());
         window.history.back();
     };
 
@@ -127,10 +131,7 @@ export default function AddPost() {
                     id={messageId}
                     maxLength={MAX_POST_CHARS}
                     value={message}
-                    onChange={event => {
-                        setMessage(event.target.value);
-                        sessionStorage.setItem('messageDraft', event.target.value);
-                    }}
+                    onChange={event => changeDraft(event.target.value, picture)}
                 />
                 <FormattedMessage
                     id="add_post.remaining"
@@ -143,14 +144,14 @@ export default function AddPost() {
                         <input
                             type="file"
                             accept="image/*"
-                            onChange={event => changePicture(event.target.files?.[0])}
+                            onChange={event => changeDraft(message, event.target.files?.[0])}
                             ref={pictureInput}
                         />
                     </label>
                     {picture ? (
                         <>
                             <PicturePreview picture={picture} />
-                            <button type="button" onClick={removePicture}>
+                            <button type="button" onClick={() => changeDraft(message, undefined)}>
                                 <FormattedMessage
                                     id="add_post.remove_image"
                                     defaultMessage="Remove picture"
@@ -177,10 +178,10 @@ export default function AddPost() {
                     <FormattedMessage id="send" defaultMessage="Send" />
                 </button>
                 <button
-                    onClick={e => {
-                        e.preventDefault();
+                    type="button"
+                    onClick={() => {
+                        changeDraft('', undefined);
                         window.history.back();
-                        resetForm(e.currentTarget.form!);
                     }}
                 >
                     <FormattedMessage id="cancel" defaultMessage="Cancel" />

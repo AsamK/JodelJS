@@ -4,12 +4,14 @@ import { useId, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
 import type { Color } from '../enums/Color';
-import { addPost, switchPostSection } from '../redux/actions';
+import { ToastType } from '../enums/ToastType';
+import { addPost } from '../redux/actions';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { addPostChannelSelector } from '../redux/selectors/app';
 import { selectedPostIdSelector } from '../redux/selectors/posts';
 import { addPostVisibleSelector } from '../redux/selectors/view';
-import { resizePicture } from '../utils/picture.utils';
+import { showToast } from '../redux/slices/toasts';
+import { resizePicture, toBase64 } from '../utils/picture.utils';
 
 import './AddPost.scss';
 import ColorPicker from './ColorPicker';
@@ -46,16 +48,30 @@ export default function AddPost() {
         sessionStorage.removeItem('messageDraft');
     };
 
-    const sendPost = async (form: HTMLFormElement) => {
+    const sendPost = async () => {
         let encodedImage: string | undefined;
         if (image) {
-            const dataUrl = await resizePicture(image.file, MAX_PICTURE_WIDTH);
-            encodedImage = dataUrl.substring(dataUrl.indexOf(',') + 1);
+            try {
+                encodedImage = await toBase64(await resizePicture(image.file, MAX_PICTURE_WIDTH));
+            } catch (e) {
+                console.error('Failed to read the picture', e);
+                dispatch(
+                    showToast(
+                        {
+                            defaultMessage:
+                                'The picture could not be read. Your text has been kept as a draft.',
+                            id: 'error.picture_unreadable',
+                        },
+                        ToastType.ERROR,
+                    ),
+                );
+                return;
+            }
         }
-        const section = await dispatch(addPost(message, encodedImage, channel, ancestor, color));
-        resetForm(form);
-        if (section != null) {
-            dispatch(switchPostSection(section));
+        const isSent = await dispatch(addPost(message, encodedImage, channel, ancestor, color));
+        // Keep the draft, if sending failed or the user already started to write another post
+        if (isSent && sessionStorage.getItem('messageDraft') === message) {
+            sessionStorage.removeItem('messageDraft');
         }
     };
 
@@ -64,7 +80,7 @@ export default function AddPost() {
         if (message.trim() === '' && !image) {
             return;
         }
-        void sendPost(event.currentTarget);
+        void sendPost();
         window.history.back();
     };
 

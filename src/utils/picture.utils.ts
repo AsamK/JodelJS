@@ -1,72 +1,32 @@
-function convertImageUrlToImage(url: string): Promise<HTMLImageElement> {
-    return new Promise((resolve, reject) => {
-        if (!url) {
-            reject('Error: Given picture url is empty');
-            return;
+/** Make a picture smaller, if it's wider than allowed. Fails, if the browser can't decode it. */
+export async function resizePicture(picture: Blob, maxWidth: number): Promise<Blob> {
+    const bitmap = await createImageBitmap(picture);
+    try {
+        if (bitmap.width <= maxWidth) {
+            return picture;
         }
 
-        const image = new Image();
-        image.onload = () => {
-            resolve(image);
-        };
-        image.onerror = (ev: unknown) => reject(ev);
-        image.src = url;
-    });
+        const height = Math.max(1, Math.round((bitmap.height / bitmap.width) * maxWidth));
+        const canvas = new OffscreenCanvas(maxWidth, height);
+        const context = canvas.getContext('2d');
+        if (!context) {
+            throw new Error('Failed to get canvas context');
+        }
+        context.drawImage(bitmap, 0, 0, maxWidth, height);
+        return await canvas.convertToBlob({ quality: 0.9, type: 'image/jpeg' });
+    } finally {
+        bitmap.close();
+    }
 }
 
-function convertBlobToDataUrl(blob: Blob): Promise<string> {
+export function toBase64(blob: Blob): Promise<string> {
     return new Promise((resolve, reject) => {
         const fileReader = new FileReader();
         fileReader.onload = () => {
-            if (fileReader.result) {
-                resolve(fileReader.result as string);
-            } else {
-                reject('Failed to read file');
-            }
+            const dataUrl = fileReader.result as string;
+            resolve(dataUrl.substring(dataUrl.indexOf(',') + 1));
         };
+        fileReader.onerror = () => reject(fileReader.error ?? new Error('Failed to read file'));
         fileReader.readAsDataURL(blob);
-    });
-}
-
-function resizeImage(image: HTMLImageElement, newWidth: number, newHeight: number): Promise<Blob> {
-    return new Promise((resolve, reject) => {
-        const canvas = document.createElement('canvas');
-
-        canvas.width = newWidth;
-        canvas.height = newHeight;
-
-        const context = canvas.getContext('2d');
-        if (!context) {
-            reject('Failed to get canvas context');
-            return;
-        }
-        context.drawImage(image, 0, 0, newWidth, newHeight);
-        canvas.toBlob(
-            im => {
-                if (!im) {
-                    reject('Failed to create blob from canvas');
-                    return;
-                }
-                resolve(im);
-            },
-            'image/jpeg',
-            0.9,
-        );
-    });
-}
-
-export function resizePicture(blob: Blob, maxWidth: number): Promise<string> {
-    return convertBlobToDataUrl(blob).then(url => resizePictureUrl(url, maxWidth));
-}
-
-export function resizePictureUrl(imageUrl: string, maxWidth: number): Promise<string> {
-    return convertImageUrlToImage(imageUrl).then(image => {
-        if (image.naturalWidth <= maxWidth) {
-            return Promise.resolve(imageUrl);
-        }
-
-        const width = maxWidth;
-        const height = (image.naturalHeight / image.naturalWidth) * width;
-        return resizeImage(image, width, height).then(blob => convertBlobToDataUrl(blob));
     });
 }

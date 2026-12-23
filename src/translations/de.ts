@@ -44,6 +44,8 @@ export default {
     'error.location_unknown': 'Standort nicht bekannt. Registrierung nicht möglich.',
     'error.not_verified': 'Zugriff verweigert, Konto nicht verifiziert: {description}',
     'error.offline': 'Kein Internet Zugriff oder Server down.',
+    'error.picture_unreadable':
+        'Das Bild konnte nicht gelesen werden. Dein Text wurde als Entwurf behalten.',
     'error.replies_disabled': 'Antworten sind für diesen Jodel deaktiviert.',
     'error.request': 'Fehler: {status} {message} {description}.',
     'error.secret_outdated': 'Zugriff verweigert, Jodel Geheimnis ist veraltet: {description}',

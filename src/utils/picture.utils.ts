@@ -19,14 +19,6 @@ export async function resizePicture(picture: Blob, maxWidth: number): Promise<Bl
     }
 }
 
-export function toBase64(blob: Blob): Promise<string> {
-    return new Promise((resolve, reject) => {
-        const fileReader = new FileReader();
-        fileReader.onload = () => {
-            const dataUrl = fileReader.result as string;
-            resolve(dataUrl.substring(dataUrl.indexOf(',') + 1));
-        };
-        fileReader.onerror = () => reject(fileReader.error ?? new Error('Failed to read file'));
-        fileReader.readAsDataURL(blob);
-    });
+export async function toBase64(blob: Blob): Promise<string> {
+    return new Uint8Array(await blob.arrayBuffer()).toBase64();
 }

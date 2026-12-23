@@ -35,7 +35,6 @@ import {
     isRefreshingTokenSelector,
     locationSelector,
 } from '../redux/selectors/app';
-import { toHex } from '../utils/bytes.utils';
 import { toFormUrlencoded } from '../utils/utils';
 
 import { ApiError } from './ApiError';
@@ -867,7 +866,7 @@ export class JodelApi {
             ['sign'],
         );
         const signature = await crypto.subtle.sign('HMAC', key, encodedMessage);
-        return toHex(signature).toUpperCase();
+        return new Uint8Array(signature).toHex().toUpperCase();
     }
 
     private async jodelRequestWithAuth(

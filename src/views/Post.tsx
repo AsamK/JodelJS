@@ -1,6 +1,6 @@
 import classnames from 'classnames';
 import type { MouseEvent } from 'react';
-import { memo, useRef } from 'react';
+import { memo } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
 import { PostOwn } from '../enums/PostOwn';
@@ -24,6 +24,7 @@ import Location from './Location';
 import Message from './Message';
 import { PlainButton } from './PlainButton';
 import { Time } from './Time';
+import { useLongPress } from './useLongPress';
 import Vote from './Vote';
 
 export interface IPostProps {
@@ -38,11 +39,11 @@ export const Post = memo(function Post({ post, author, parentPostId, onPostClick
     const dispatch = useAppDispatch();
     const intl = useIntl();
     const postId = post.post_id;
-    const pressTimer = useRef<number>(undefined);
 
     const switchToChannel = (channel: string) => dispatch(switchPostSection(`channel:${channel}`));
     const switchToHashtag = (hashtag: string) => dispatch(switchPostSection(`hashtag:${hashtag}`));
     const selectPicture = () => dispatch(setSelectedPicture(postId));
+    const longPressHandlers = useLongPress(selectPicture);
 
     const upvote = (e: MouseEvent<HTMLElement>) => {
         e.stopPropagation();
@@ -99,18 +100,7 @@ export const Post = memo(function Post({ post, author, parentPostId, onPostClick
                             selectPicture();
                         }
                     }}
-                    onMouseUp={() => {
-                        clearTimeout(pressTimer.current);
-                    }}
-                    onContextMenu={e => {
-                        e.preventDefault();
-                        clearTimeout(pressTimer.current);
-                        selectPicture();
-                    }}
-                    onMouseDown={() => {
-                        clearTimeout(pressTimer.current);
-                        pressTimer.current = window.setTimeout(selectPicture, 300);
-                    }}
+                    {...longPressHandlers}
                 >
                     <img
                         className="postPicture_image"

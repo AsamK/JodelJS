@@ -49,6 +49,15 @@ function convertApiReplyPostToReplyPost(replies: IApiPostReplyPost[]): string[] 
     return replies.map(child => child.post_id).filter(c => (seen[c] ? false : (seen[c] = true)));
 }
 
+function updateExistingPost(
+    state: { readonly [key: string]: IPost },
+    postId: string,
+    changes: Partial<IPost>,
+): typeof state {
+    const post = state[postId];
+    return post ? { ...state, [postId]: { ...post, ...changes } } : state;
+}
+
 function posts(state: { readonly [key: string]: IPost } = {}, action: IJodelAction): typeof state {
     switch (action.type) {
         case RECEIVE_POSTS: {
@@ -69,32 +78,20 @@ function posts(state: { readonly [key: string]: IPost } = {}, action: IJodelActi
             return { ...state, ...newState };
         }
         case PINNED_POST:
-            return {
-                ...state,
-                [action.payload.postId]: {
-                    ...state[action.payload.postId],
-                    pin_count: action.payload.pinCount,
-                    pinned: action.payload.pinned,
-                },
-            };
+            return updateExistingPost(state, action.payload.postId, {
+                pin_count: action.payload.pinCount,
+                pinned: action.payload.pinned,
+            });
         case VOTED_POST:
-            return {
-                ...state,
-                [action.payload.postId]: {
-                    ...state[action.payload.postId],
-                    vote_count: action.payload.voteCount,
-                    voted: action.payload.voted,
-                },
-            };
+            return updateExistingPost(state, action.payload.postId, {
+                vote_count: action.payload.voteCount,
+                voted: action.payload.voted,
+            });
         case VOTED_POLL:
-            return {
-                ...state,
-                [action.payload.postId]: {
-                    ...state[action.payload.postId],
-                    poll_vote: action.payload.option,
-                    poll_votes: action.payload.votes,
-                },
-            };
+            return updateExistingPost(state, action.payload.postId, {
+                poll_vote: action.payload.option,
+                poll_votes: action.payload.votes,
+            });
         case RECEIVE_POST: {
             const childrenEntities: { [key: string]: IPost } = {};
             const post = action.payload.post;

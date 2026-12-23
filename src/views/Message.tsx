@@ -24,7 +24,7 @@ export default class Message extends Component<IMessageProps> {
             if (regResult[1] !== undefined) {
                 messageParts.push(regResult[1]);
                 if (regResult[2] === '@') {
-                    const channel = regResult[3];
+                    const channel = regResult[3] ?? '';
                     messageParts.push(
                         <a
                             key={linkReg.lastIndex}
@@ -35,7 +35,7 @@ export default class Message extends Component<IMessageProps> {
                         </a>,
                     );
                 } else if (regResult[2] === '#') {
-                    const hashtag = regResult[3];
+                    const hashtag = regResult[3] ?? '';
                     messageParts.push(
                         <a
                             key={linkReg.lastIndex}
@@ -48,8 +48,8 @@ export default class Message extends Component<IMessageProps> {
                 }
             } else if (regResult[4] !== undefined) {
                 messageParts.push(regResult[4]);
-                const linkLabel = regResult[5];
-                const linkTarget = regResult[6];
+                const linkLabel = regResult[5] ?? '';
+                const linkTarget = regResult[6] ?? '';
                 messageParts.push(
                     <a
                         className="sticky-link"

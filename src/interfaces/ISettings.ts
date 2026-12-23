@@ -10,5 +10,5 @@ export interface ISettings {
     EMAIL_REQUEST_HELPER_URL: string;
     EMAIL_CONFIRM_HELPER_URL: string;
     KEY: string;
-    POST_COLORS: Color[];
+    POST_COLORS: [Color, ...Color[]];
 }

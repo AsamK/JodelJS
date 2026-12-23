@@ -1,20 +1,5 @@
-function getRandomInt(min: number, max: number): number {
-    min = Math.ceil(min);
-    max = Math.floor(max);
-    return Math.floor(Math.random() * (max - min)) + min;
-}
-
 export function randomValueHex(byteCount: number): string {
-    let rawBytes = new Uint8Array(byteCount);
-    try {
-        rawBytes = crypto.getRandomValues(rawBytes);
-    } catch (e) {
-        // Old browser, insecure but works
-        for (let i = 0; i < byteCount; ++i) {
-            rawBytes[i] = getRandomInt(0, 256);
-        }
-    }
-    return toHex(rawBytes.buffer);
+    return toHex(crypto.getRandomValues(new Uint8Array(byteCount)).buffer);
 }
 
 export function toHex(a: ArrayBuffer): string {

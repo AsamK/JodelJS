@@ -185,9 +185,8 @@ window.onpopstate = (event: PopStateEvent) => {
     store.dispatch(replaceViewState(event.state as IViewStateStore));
 };
 
-const translationLocale: string =
-    navigator.language || (navigator as unknown as { userLanguage: string }).userLanguage;
-const translationLanguage = translationLocale ? translationLocale.substring(0, 2) : 'en';
+const translationLocale = navigator.language;
+const translationLanguage = translationLocale.substring(0, 2);
 
 let translationMessages: Promise<{ [key: string]: string }>;
 switch (translationLanguage) {

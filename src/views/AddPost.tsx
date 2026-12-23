@@ -106,16 +106,12 @@ export class AddPostComponent extends PureComponent<
         if (this.state.imageUrl) {
             window.URL.revokeObjectURL(this.state.imageUrl);
         }
-        const input: HTMLInputElement = event.target;
-        if (!input.files || input.files.length === 0) {
+        const image = event.target.files?.[0];
+        if (!image) {
             this.setState({ image: undefined, imageUrl: undefined });
             return;
         }
-        this.setState({ image: input.files[0] });
-        if ('URL' in window && 'createObjectURL' in window.URL) {
-            const url = window.URL.createObjectURL(input.files[0]);
-            this.setState({ imageUrl: url });
-        }
+        this.setState({ image, imageUrl: window.URL.createObjectURL(image) });
     };
 
     private resetForm = (form: HTMLFormElement) => {
@@ -136,7 +132,7 @@ export class AddPostComponent extends PureComponent<
         const form = event.target;
         if (this.state.image) {
             resizePicture(this.state.image, MAX_PICTURE_WIDTH).then(dataUrl => {
-                const encodedImage = dataUrl.substr(dataUrl.indexOf(',') + 1);
+                const encodedImage = dataUrl.substring(dataUrl.indexOf(',') + 1);
                 this.sendAddPost(
                     this.state.message,
                     encodedImage,

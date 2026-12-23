@@ -3,17 +3,12 @@
 .add-post {
     background-color: #eee;
     bottom: 0;
-    display: none;
     left: 0;
     position: fixed;
     right: 0;
     text-align: center;
     top: 0;
     z-index: $z-index-overlay;
-
-    &.visible {
-        display: block;
-    }
 
     h1 {
         font-size: 1em;

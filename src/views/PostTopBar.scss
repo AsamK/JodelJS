@@ -5,7 +5,7 @@
     box-shadow: $bar-shadow;
     display: flex;
     flex: none;
-    height: $post-top-bar-height;
+    height: var(--post-top-bar-height);
     justify-content: space-between;
     width: 100%;
     z-index: $z-index-sub-layer;

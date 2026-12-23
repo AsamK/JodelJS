@@ -1,4 +1,3 @@
-import classnames from 'classnames';
 import type { SubmitEvent } from 'react';
 import { useId, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
@@ -10,7 +9,6 @@ import { addPost } from '../redux/actions';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { addPostChannelSelector } from '../redux/selectors/app';
 import { selectedPostIdSelector } from '../redux/selectors/posts';
-import { addPostVisibleSelector } from '../redux/selectors/view';
 import { showToast } from '../redux/slices/toasts';
 import { resizePicture, toBase64 } from '../utils/picture.utils';
 
@@ -47,7 +45,6 @@ export default function AddPost() {
     const messageId = useId();
     const ancestor = useAppSelector(selectedPostIdSelector) ?? undefined;
     const channel = useAppSelector(addPostChannelSelector);
-    const visible = useAppSelector(addPostVisibleSelector);
     const [message, setMessage] = useState(loadMessageDraft);
     const [picture, setPicture] = useState(pictureDraft);
     const pictureInput = useRef<HTMLInputElement>(null);
@@ -109,7 +106,7 @@ export default function AddPost() {
     };
 
     return (
-        <main className={classnames('add-post', { visible })}>
+        <main className="add-post">
             <h1>
                 <label htmlFor={messageId}>
                     {ancestor !== undefined ? (

@@ -1,7 +1,13 @@
-@use 'sass:math';
 @use 'settings' as *;
 
 // General
+
+:root {
+    --bottom-bar-height: 3em;
+    --channel-top-bar-height: 3em;
+    --post-top-bar-height: 3em;
+    --top-bar-height: 3em;
+}
 
 html {
     font-family: sans-serif;
@@ -75,7 +81,7 @@ body,
     overflow-y: scroll;
     position: absolute;
     right: 0;
-    top: $top-bar-height;
+    top: var(--top-bar-height);
     z-index: $z-index-sub-layer;
 }
 
@@ -94,7 +100,7 @@ body,
     box-shadow: $bar-shadow;
     display: flex;
     flex: none;
-    height: $channel-top-bar-height;
+    height: var(--channel-top-bar-height);
     width: 100%;
     z-index: $z-index-sub-layer;
 
@@ -156,7 +162,7 @@ body,
         background: no-repeat center;
         cursor: pointer;
         flex: auto;
-        height: $bottom-bar-height;
+        height: var(--bottom-bar-height);
 
         &.active {
             background-color: #ccc;
@@ -164,17 +170,17 @@ body,
 
         &.recent {
             background-image: url('../img/clock.svg');
-            background-size: $bottom-bar-height * 0.5;
+            background-size: calc(var(--bottom-bar-height) * 0.5);
         }
 
         &.discussed {
             background-image: url('../img/comments.svg');
-            background-size: $bottom-bar-height * 0.5;
+            background-size: calc(var(--bottom-bar-height) * 0.5);
         }
 
         &.popular {
             background-image: url('../img/popular.svg');
-            background-size: $bottom-bar-height * 0.5;
+            background-size: calc(var(--bottom-bar-height) * 0.5);
         }
     }
 }
@@ -361,7 +367,7 @@ body,
     box-shadow: $bar-shadow;
     display: flex;
     flex: none;
-    height: $top-bar-height;
+    height: var(--top-bar-height);
     width: 100%;
     z-index: $z-index-top-layer;
 
@@ -385,9 +391,9 @@ body,
         > * {
             cursor: pointer;
             flex: none;
-            height: math.div($top-bar-height, 3);
+            height: calc(var(--top-bar-height) / 3);
             overflow: hidden;
-            padding: math.div($top-bar-height, 3) 0.6em;
+            padding: calc(var(--top-bar-height) / 3) 0.6em;
             text-overflow: ellipsis;
             white-space: nowrap;
 
@@ -459,7 +465,7 @@ body,
     padding: 1em;
     position: absolute;
     right: 0;
-    top: $top-bar-height;
+    top: var(--top-bar-height);
     z-index: $z-index-sub-layer;
 
     h1 {

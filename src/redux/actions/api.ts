@@ -23,6 +23,7 @@ import { channelIdSelector } from '../selectors/channels';
 import { postSelector } from '../selectors/posts';
 import {
     denyPermission,
+    endTokenRefresh,
     setConfig,
     setCountryChannels,
     setFollowedChannels,
@@ -57,9 +58,28 @@ interface IResponseError {
     status: number;
 }
 
+class ChannelNotFoundError extends Error {
+    public constructor(public readonly channel: string) {
+        super(`Channel not found: ${channel}`);
+    }
+}
+
 /** Show the error of a request to the user */
 function handleNetworkError(error: unknown): JodelThunkAction {
     return dispatch => {
+        if (error instanceof ChannelNotFoundError) {
+            dispatch(
+                showToast(
+                    {
+                        defaultMessage: 'Channel not found: {channel}',
+                        id: 'error.channel_not_found',
+                        values: { channel: error.channel },
+                    },
+                    ToastType.ERROR,
+                ),
+            );
+            return;
+        }
         if (!error || typeof error !== 'object' || !('status' in error)) {
             dispatch(
                 showToast(
@@ -243,12 +263,7 @@ async function resolveChannelId(
 ): Promise<string> {
     const id = channelIdSelector(state, name) ?? (await api.apiSearchChannel(name))?._id;
     if (!id) {
-        const error: IResponseError = {
-            description: name,
-            message: 'Kanal nicht gefunden',
-            status: 404,
-        };
-        throw error;
+        throw new ChannelNotFoundError(name);
     }
     return id;
 }
@@ -594,40 +609,45 @@ export function setDeviceUid(
     registrationType: RegistrationType = 'signup',
 ): JodelThunkAction {
     return withErrorHandling(async (dispatch, getState, { api }) => {
-        const loc = locationSelector(getState());
-        if (!loc) {
-            dispatch(
-                showToast(
-                    {
-                        defaultMessage: 'Location unknown. Registration not possible.',
-                        id: 'error.location_unknown',
-                    },
-                    ToastType.ERROR,
-                ),
+        try {
+            const loc = locationSelector(getState());
+            if (!loc) {
+                dispatch(
+                    showToast(
+                        {
+                            defaultMessage: 'Location unknown. Registration not possible.',
+                            id: 'error.location_unknown',
+                        },
+                        ToastType.ERROR,
+                    ),
+                );
+                return;
+            }
+            const res = await api.apiGetAccessToken(
+                deviceUid,
+                firebaseUid,
+                firebaseJWT,
+                registrationType,
+                loc.latitude,
+                loc.longitude,
+                loc.city,
+                loc.country,
             );
-            return;
+            dispatch(setUserIds({ deviceUid, firebaseUid: firebaseUid ?? null }));
+            dispatch(
+                setToken({
+                    access: res.access_token,
+                    distinctId: res.distinct_id,
+                    expirationDate: res.expiration_date,
+                    refresh: res.refresh_token,
+                    type: res.token_type ?? TokenType.BEARER,
+                }),
+            );
+            dispatch(switchPostSection(SectionEnum.LOCATION));
+        } finally {
+            // The registration also replaces a token that couldn't be refreshed
+            dispatch(endTokenRefresh());
         }
-        const res = await api.apiGetAccessToken(
-            deviceUid,
-            firebaseUid,
-            firebaseJWT,
-            registrationType,
-            loc.latitude,
-            loc.longitude,
-            loc.city,
-            loc.country,
-        );
-        dispatch(setUserIds({ deviceUid, firebaseUid: firebaseUid ?? null }));
-        dispatch(
-            setToken({
-                access: res.access_token,
-                distinctId: res.distinct_id,
-                expirationDate: res.expiration_date,
-                refresh: res.refresh_token,
-                type: res.token_type ?? TokenType.BEARER,
-            }),
-        );
-        dispatch(switchPostSection(SectionEnum.LOCATION));
     });
 }
 
@@ -655,6 +675,8 @@ export function refreshAccessToken(): JodelThunkAction {
             if (deviceUid && (status === 401 || status === 500)) {
                 console.warn('Failed to refresh token, registering...');
                 dispatch(setDeviceUid(deviceUid, firebaseUid ?? undefined, undefined, 'expired'));
+            } else {
+                dispatch(endTokenRefresh());
             }
             throw err;
         }

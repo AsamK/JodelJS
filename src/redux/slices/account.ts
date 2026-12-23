@@ -78,6 +78,10 @@ const accountSlice = createSlice({
                 state.permissionDenied = true;
             }
         },
+        /** Without a new token the requests continue to use the old one */
+        endTokenRefresh(state) {
+            state.refreshingToken = false;
+        },
         setConfig(state, action: PayloadAction<IApiConfig>) {
             state.config = action.payload;
         },
@@ -131,6 +135,7 @@ const accountSlice = createSlice({
 
 export const {
     denyPermission,
+    endTokenRefresh,
     setConfig,
     setCountryChannels,
     setFollowedChannels,

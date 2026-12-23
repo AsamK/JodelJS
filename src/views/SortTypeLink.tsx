@@ -1,9 +1,16 @@
 import classnames from 'classnames';
+import { defineMessages, useIntl } from 'react-intl';
 
 import { PostListSortType } from '../enums/PostListSortType';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { selectedSortTypeSelector } from '../redux/selectors/view';
 import { setPostListSortType } from '../redux/slices/viewState';
+
+const titles = defineMessages({
+    [PostListSortType.DISCUSSED]: { defaultMessage: 'Most commented', id: 'sort.discussed' },
+    [PostListSortType.POPULAR]: { defaultMessage: 'Loudest', id: 'sort.popular' },
+    [PostListSortType.RECENT]: { defaultMessage: 'Newest', id: 'sort.recent' },
+});
 
 interface ISortTypeLinkProps {
     sortType: PostListSortType;
@@ -11,18 +18,13 @@ interface ISortTypeLinkProps {
 
 export const SortTypeLink = ({ sortType }: ISortTypeLinkProps) => {
     const dispatch = useAppDispatch();
+    const intl = useIntl();
     const active = sortType === useAppSelector(selectedSortTypeSelector);
     return (
         <div
             className={classnames('sortType', sortType.toLowerCase(), { active })}
             onClick={() => dispatch(setPostListSortType(sortType))}
-            title={
-                sortType === PostListSortType.RECENT
-                    ? 'Neueste'
-                    : sortType === PostListSortType.DISCUSSED
-                      ? 'Meist kommentierte'
-                      : 'Lauteste'
-            }
+            title={intl.formatMessage(titles[sortType])}
         />
     );
 };

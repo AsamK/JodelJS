@@ -4,7 +4,7 @@ async function getErrorDescription(res: Response): Promise<string | undefined> {
     const body = await res.text().catch(() => '');
     try {
         return (JSON.parse(body) as { error?: string } | null)?.error;
-    } catch (e) {
+    } catch {
         return body || undefined;
     }
 }

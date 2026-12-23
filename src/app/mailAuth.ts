@@ -12,7 +12,6 @@ export async function requestEmailVerification(email: string) {
         body: JSON.stringify(payload),
         headers,
         method: 'POST',
-        mode: 'cors',
     });
 
     if (!res.ok) {
@@ -38,7 +37,6 @@ export async function generateFirebaseToken(
         body: JSON.stringify(payload),
         headers,
         method: 'POST',
-        mode: 'cors',
     });
 
     if (res.ok) {

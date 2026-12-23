@@ -62,7 +62,7 @@ function toChannelQuery(channel: IChannelRef): { channel?: string; channel_id?: 
 async function parseOptionalJson<T>(res: Response): Promise<T | undefined> {
     try {
         return (await res.json()) as T;
-    } catch (e) {
+    } catch {
         return undefined;
     }
 }
@@ -82,7 +82,6 @@ export class JodelApi {
         const res = await fetch(Settings.GCM_ACCOUNT_HELPER_URL, {
             headers,
             method: 'GET',
-            mode: 'cors',
         });
         const body = (await res.json()) as IApiGcmAccount | { error: IApiGcmAccount };
         if ('error' in body) {
@@ -105,7 +104,6 @@ export class JodelApi {
             body: JSON.stringify(androidAccount),
             headers,
             method: 'POST',
-            mode: 'cors',
         });
         return (await res.json()) as IApiGcmVerification;
     }
@@ -949,7 +947,6 @@ export class JodelApi {
             body: dataString,
             headers,
             method,
-            mode: 'cors',
         });
 
         if (res.ok) {

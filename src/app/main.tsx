@@ -60,7 +60,7 @@ const account = store.getState().account;
 if (!account.token || !account.token.access) {
     store.dispatch(denyPermission());
 } else {
-    const now = new Date().getTime() / 1000;
+    const now = Date.now() / 1000;
     const timeToExpire = 60 * 60 * 24 * 4;
     if (account.permissionDenied || now > account.token.expirationDate - timeToExpire) {
         store.dispatch(refreshAccessToken());
@@ -81,9 +81,9 @@ if (history.state === null) {
     restoreViewState(history.state as IViewStateStore);
 }
 
-window.onpopstate = (event: PopStateEvent) => {
+window.addEventListener('popstate', event => {
     restoreViewState(event.state as IViewStateStore);
-};
+});
 
 void loadedIntl.then(intl => {
     // The other languages use the english texts

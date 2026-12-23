@@ -1,18 +1,27 @@
 import { useEffect } from 'react';
 
 let activeBlockers = 0;
-let isReloadPending = false;
+let pendingAction: (() => void) | undefined;
 
-function reloadIfPossible(): void {
-    if (isReloadPending && activeBlockers === 0) {
-        window.location.reload();
+function runPendingAction(): void {
+    if (pendingAction && activeBlockers === 0) {
+        const action = pendingAction;
+        pendingAction = undefined;
+        action();
     }
 }
 
-/** Reload the page, but wait until nothing blocks it anymore */
-export function requestReload(): void {
-    isReloadPending = true;
-    reloadIfPossible();
+/**
+ * Run something that reloads the page or prepares that, but wait until nothing blocks it anymore.
+ * Replaces an action that is still waiting.
+ */
+export function runWhenUnblocked(action: () => void): void {
+    pendingAction = action;
+    runPendingAction();
+}
+
+export function reload(): void {
+    window.location.reload();
 }
 
 /**
@@ -31,7 +40,7 @@ export function blockReload(confirmLeave = true): () => void {
     return () => {
         listener.abort();
         activeBlockers--;
-        reloadIfPossible();
+        runPendingAction();
     };
 }
 

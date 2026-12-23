@@ -32,6 +32,12 @@ importers:
       react-redux:
         specifier: ~9.3.2
         version: 9.3.2(@types/react@19.3.4)(react@19.3.1)(redux@5.0.1)
+      workbox-precaching:
+        specifier: ~7.4.1
+        version: 7.4.1
+      workbox-routing:
+        specifier: ~7.4.1
+        version: 7.4.1
     devDependencies:
       '@types/leaflet':
         specifier: ~1.9.23

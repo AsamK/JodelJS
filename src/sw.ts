@@ -1,66 +1,39 @@
 /// <reference lib="webworker" />
 
+import type { PrecacheEntry } from 'workbox-precaching';
+import { createHandlerBoundToURL, precacheAndRoute } from 'workbox-precaching';
+import { NavigationRoute, registerRoute } from 'workbox-routing';
+
 import type { INotificationClickMessage } from './interfaces/INotificationClickMessage';
-
-type ManifestEntry = {
-    url: string;
-    /** Null, if the url already contains a hash */
-    revision: string | null;
-};
-
-/** Map from url to revision */
-type Metadata = Map<string, string | null>;
+import type { ISkipWaitingMessage } from './interfaces/ISkipWaitingMessage';
 
 declare const self: ServiceWorkerGlobalScope & {
     /** Replaced with the list of assets by the build */
-    readonly __WB_MANIFEST: ManifestEntry[];
+    readonly __WB_MANIFEST: PrecacheEntry[];
 };
 
-const INJECTED_MANIFEST = self.__WB_MANIFEST;
-const CACHE_NAME = 'jodel-cache-v1';
-const META_ENTRY = '__meta-data__';
-const NAVIGATE_TARGET = '.';
+/** Used by previous versions, that didn't use workbox */
+const LEGACY_CACHE_NAME = 'jodel-cache-v1';
 
-const MANIFEST = INJECTED_MANIFEST.map(entry => ({
-    ...entry,
-    url: new URL(entry.url, location.toString()).toString(),
-}));
-
-const metadataMap = manifestToMap(MANIFEST);
+// The installation fails, if one of the assets can't be loaded. Then the previous version is still
+// used and the browser tries again with the next update check.
+precacheAndRoute(self.__WB_MANIFEST);
+registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html')));
 
 self.addEventListener('install', event => {
-    self.skipWaiting();
-    event.waitUntil(
-        precache().catch(e => console.error('SW precache failed: ' + JSON.stringify(e))),
-    );
+    event.waitUntil(skipWaitingForLegacyPages());
 });
 
 self.addEventListener('activate', event => {
-    event.waitUntil(
-        caches
-            .keys()
-            .then(cacheNames =>
-                Promise.all(
-                    cacheNames
-                        .filter(cacheName => cacheName !== CACHE_NAME)
-                        .map(cacheName => caches.delete(cacheName)),
-                ),
-            )
-            .then(() => self.clients.claim()),
-    );
+    event.waitUntil(caches.delete(LEGACY_CACHE_NAME).then(() => self.clients.claim()));
 });
 
-self.addEventListener('fetch', event => {
-    if (event.request.method !== 'GET') {
-        return;
-    }
-
-    if (metadataMap.has(event.request.url)) {
-        event.respondWith(fromCacheFallbackNetwork(event.request));
-    }
-
-    if (event.request.mode === 'navigate') {
-        event.respondWith(fromCacheFallbackNetwork(NAVIGATE_TARGET));
+// The assets of the previous version are deleted during the activation, so the new version waits
+// until the page doesn't need them anymore, see src/app/serviceWorker.ts
+self.addEventListener('message', event => {
+    const message = event.data as ISkipWaitingMessage | undefined;
+    if (message?.type === 'skipWaiting') {
+        event.waitUntil(self.skipWaiting());
     }
 });
 
@@ -70,84 +43,16 @@ self.addEventListener('notificationclick', event => {
     event.waitUntil(openPost(postId));
 });
 
+/** The pages of those versions reload without asking a waiting service worker to take over */
+async function skipWaitingForLegacyPages(): Promise<void> {
+    if (await caches.has(LEGACY_CACHE_NAME)) {
+        await self.skipWaiting();
+    }
+}
+
 async function openPost(postId: string): Promise<void> {
     const [openClient] = await self.clients.matchAll({ type: 'window' });
-    const client = openClient
-        ? await openClient.focus()
-        : await self.clients.openWindow(NAVIGATE_TARGET);
+    const client = openClient ? await openClient.focus() : await self.clients.openWindow('.');
     const message: INotificationClickMessage = { type: 'notificationClick', postId };
     client?.postMessage(message);
-}
-
-async function precache(): Promise<void> {
-    const cache = await caches.open(CACHE_NAME);
-
-    let oldMetadata: Metadata;
-    try {
-        oldMetadata = manifestToMap(await getCurrentMetadata());
-    } catch (e) {
-        console.warn('[SW] Invalid cache metadata', e);
-        oldMetadata = new Map<string, string | null>();
-    }
-
-    const waitFor = [];
-    // Add navigate target
-    waitFor.push(cache.add(NAVIGATE_TARGET));
-
-    // Add new assets
-    for (const entry of MANIFEST) {
-        if (entry.revision === oldMetadata.get(entry.url)) {
-            continue;
-        }
-        waitFor.push(cache.add(entry.url));
-    }
-
-    // Cleanup old assets
-    for (const oldEntryUrl of oldMetadata.keys()) {
-        if (metadataMap.has(oldEntryUrl)) {
-            continue;
-        }
-
-        waitFor.push(
-            cache.delete(oldEntryUrl).then(() => {
-                /*ignore*/
-            }),
-        );
-    }
-
-    await Promise.all(waitFor);
-    await storeCurrentMetadata(MANIFEST);
-}
-
-async function fromCacheFallbackNetwork(request: RequestInfo): Promise<Response> {
-    const cache = await caches.open(CACHE_NAME);
-    // The precached files are static, but servers may send e.g. "Vary: Origin", which would
-    // prevent matching the requests of script/link tags with crossorigin attribute
-    const response = await cache.match(request, { ignoreVary: true });
-
-    return response || fetch(request);
-}
-
-async function getCurrentMetadata(): Promise<ManifestEntry[]> {
-    const cache = await caches.open(CACHE_NAME);
-    const response = await cache.match(META_ENTRY);
-
-    if (!response) {
-        return [];
-    }
-
-    return (await response.json()) as ManifestEntry[];
-}
-
-async function storeCurrentMetadata(manifest: ManifestEntry[]): Promise<void> {
-    const cache = await caches.open(CACHE_NAME);
-    await cache.put(META_ENTRY, new Response(JSON.stringify(manifest)));
-}
-
-function manifestToMap(manifest: ManifestEntry[]): Metadata {
-    const map: Metadata = new Map();
-    for (const entry of manifest) {
-        map.set(entry.url, entry.revision);
-    }
-    return map;
 }

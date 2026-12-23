@@ -554,10 +554,11 @@ export function getKarma(): JodelThunkAction {
     });
 }
 
-export function getConfig(): JodelThunkAction {
+/** @param verifyAccount Whether to start the verification, if the account isn't verified yet */
+export function getConfig(verifyAccount = true): JodelThunkAction {
     return withErrorHandling(async (dispatch, _getState, { api }) => {
         const config = await api.apiGetConfig();
-        if (!config.verified) {
+        if (verifyAccount && !config.verified) {
             dispatch(verify());
         }
         dispatch(setConfig(config));
@@ -784,24 +785,34 @@ export function getSearchSuggestions(): JodelThunkAction {
 
 export function verify(): JodelThunkAction {
     return async (dispatch, _getState, { api }) => {
-        const gcmAndroidAccount = await api.getGcmAndroidAccount();
-        const token = gcmAndroidAccount.gcm_token;
-        const android_account = gcmAndroidAccount.android_account;
-
-        await api.apiSetPushToken(Settings.CLIENT_ID, token);
-
-        const gcmVerification = await api.receiveGcmPushVerification(android_account);
-        const verification = gcmVerification.verification;
-        if (!verification) {
-            console.warn('Failed to get gcm verification', gcmVerification);
-            return;
-        }
-
         try {
+            const { android_account, gcm_token } = await api.getGcmAndroidAccount();
+            await api.apiSetPushToken(Settings.CLIENT_ID, gcm_token);
+
+            const { error, verification } = await api.receiveGcmPushVerification(android_account);
+            if (!verification) {
+                throw new Error(`No verification received: ${error ?? 'unknown error'}`);
+            }
+
             await api.apiVerifyPush(verification.verification_code);
-            dispatch(getConfig());
+            // Don't start over, if the server still considers the account as not verified
+            dispatch(getConfig(false));
         } catch (err) {
-            dispatch(handleNetworkError(err));
+            console.error('Failed to verify the account', err);
+            if (getErrorStatus(err) === 401) {
+                dispatch(handleNetworkError(err));
+                return;
+            }
+            // The other errors aren't handled there, because that may start the verification again
+            dispatch(
+                showToast(
+                    {
+                        defaultMessage: 'The account could not be verified. Try again later.',
+                        id: 'error.verification_failed',
+                    },
+                    ToastType.WARNING,
+                ),
+            );
         }
     };
 }

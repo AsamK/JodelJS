@@ -55,6 +55,8 @@ export default {
     'error.secret_outdated': 'Zugriff verweigert, Jodel Geheimnis ist veraltet: {description}',
     'error.token_expired': 'Zugriff verweigert, Token ist abgelaufen.',
     'error.unexpected': 'Etwas ist schiefgelaufen. Lade die App neu, um es erneut zu versuchen.',
+    'error.verification_failed':
+        'Das Konto konnte nicht verifiziert werden. Versuche es später erneut.',
     features: 'Funktionen',
     feed_languages: 'Sprachen der Jodel im Feed',
     'feed_languages.other': 'Andere',

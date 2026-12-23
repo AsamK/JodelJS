@@ -1,6 +1,7 @@
 import NProgress from 'nprogress';
 import 'nprogress/nprogress.css';
-import React from 'react';
+import type { ReactElement } from 'react';
+import { PureComponent } from 'react';
 import { connect } from 'react-redux';
 
 import type { IJodelAppStore } from '../redux/reducers';
@@ -10,7 +11,7 @@ interface IProgressProps {
     isFetching: boolean;
 }
 
-class Progress extends React.PureComponent<IProgressProps> {
+class Progress extends PureComponent<IProgressProps> {
     private timer: number | null = null;
 
     public componentDidUpdate(prevProps: IProgressProps): void {
@@ -39,7 +40,7 @@ class Progress extends React.PureComponent<IProgressProps> {
         }
     }
 
-    public render(): React.ReactElement | null {
+    public render(): ReactElement | null {
         return null;
     }
 }

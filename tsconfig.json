@@ -10,7 +10,7 @@
         "moduleResolution": "bundler",
         "target": "es6",
         "lib": ["es2021", "dom"],
-        "jsx": "react",
+        "jsx": "react-jsx",
         "types": ["vite/client"]
     },
     "include": ["./src/**/*"],

@@ -1,5 +1,4 @@
 import classnames from 'classnames';
-import React from 'react';
 
 import { ToastType } from '../enums/ToastType';
 import type { IToast } from '../interfaces/IToast';

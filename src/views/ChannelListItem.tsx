@@ -1,16 +1,17 @@
 import classnames from 'classnames';
-import React from 'react';
+import type { ReactElement } from 'react';
+import { PureComponent } from 'react';
 
 import type { IChannel } from '../interfaces/IChannel';
 
 import './ChannelListItem.scss';
 
-export class ChannelListItem extends React.PureComponent<{
+export class ChannelListItem extends PureComponent<{
     channel: IChannel;
     onChannelClick: (channel: string) => void;
     showImage: boolean;
 }> {
-    public render(): React.ReactElement | null {
+    public render(): ReactElement | null {
         const { channel, showImage } = this.props;
         return (
             <div

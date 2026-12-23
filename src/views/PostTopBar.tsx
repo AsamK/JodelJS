@@ -1,5 +1,4 @@
 import classnames from 'classnames';
-import React from 'react';
 import { connect } from 'react-redux';
 
 import type { IPost } from '../interfaces/IPost';

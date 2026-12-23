@@ -1,5 +1,6 @@
 import classnames from 'classnames';
-import React from 'react';
+import type { MouseEvent, ReactElement } from 'react';
+import { Component } from 'react';
 
 import type { VoteType } from '../enums/VoteType';
 
@@ -8,8 +9,8 @@ import './Vote.scss';
 export interface IVoteProps {
     vote_count: number;
     voted: VoteType;
-    upvote: (e: React.MouseEvent<HTMLElement>) => void;
-    downvote: (e: React.MouseEvent<HTMLElement>) => void;
+    upvote: (e: MouseEvent<HTMLElement>) => void;
+    downvote: (e: MouseEvent<HTMLElement>) => void;
 }
 
 interface IVoteState {
@@ -17,13 +18,13 @@ interface IVoteState {
     justUpVoted: boolean;
 }
 
-export default class Vote extends React.Component<IVoteProps, IVoteState> {
+export default class Vote extends Component<IVoteProps, IVoteState> {
     public state = {
         justDownVoted: false,
         justUpVoted: false,
     };
 
-    public render(): React.ReactElement | null {
+    public render(): ReactElement | null {
         const { vote_count, voted, upvote, downvote } = this.props;
         const { justUpVoted, justDownVoted } = this.state;
         return (

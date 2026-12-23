@@ -1,5 +1,6 @@
 import classnames from 'classnames';
-import React from 'react';
+import type { ChangeEvent, FormEvent, ReactElement } from 'react';
+import { PureComponent } from 'react';
 import { connect } from 'react-redux';
 
 import type { Color } from '../enums/Color';
@@ -31,7 +32,7 @@ export interface IAddPostComponentState {
 const MAX_PICTURE_WIDTH = 640;
 const MAX_POST_CHARS = 230;
 
-export class AddPostComponent extends React.PureComponent<
+export class AddPostComponent extends PureComponent<
     IAddPostComponentProps,
     IAddPostComponentState
 > {
@@ -46,7 +47,7 @@ export class AddPostComponent extends React.PureComponent<
         };
     }
 
-    public render(): React.ReactElement | null {
+    public render(): ReactElement | null {
         const { channel, ancestor, visible } = this.props;
 
         return (
@@ -101,7 +102,7 @@ export class AddPostComponent extends React.PureComponent<
         );
     }
 
-    private handleChangeImage = (event: React.ChangeEvent<HTMLInputElement>) => {
+    private handleChangeImage = (event: ChangeEvent<HTMLInputElement>) => {
         if (this.state.imageUrl) {
             window.URL.revokeObjectURL(this.state.imageUrl);
         }
@@ -123,7 +124,7 @@ export class AddPostComponent extends React.PureComponent<
         sessionStorage.removeItem('messageDraft');
     };
 
-    private handleAddPost = (event: React.FormEvent<HTMLFormElement>) => {
+    private handleAddPost = (event: FormEvent<HTMLFormElement>) => {
         const { channel, ancestor } = this.props;
         event.preventDefault();
         if (

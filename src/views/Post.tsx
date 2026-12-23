@@ -1,5 +1,6 @@
 import classnames from 'classnames';
-import React from 'react';
+import type { MouseEvent, ReactElement } from 'react';
+import { PureComponent } from 'react';
 import { connect } from 'react-redux';
 
 import { PostOwn } from '../enums/PostOwn';
@@ -42,14 +43,14 @@ interface IPostComponentProps extends IPostProps {
     switchToChannel: (channel: string) => void;
 }
 
-export class PostComponent extends React.PureComponent<IPostComponentProps> {
+export class PostComponent extends PureComponent<IPostComponentProps> {
     private pressTimer: number | undefined;
 
     constructor(props: IPostComponentProps) {
         super(props);
     }
 
-    public render(): React.ReactElement | null {
+    public render(): ReactElement | null {
         const { post, author, parentPostId, onPostClick } = this.props;
         return (
             <div
@@ -170,7 +171,7 @@ export class PostComponent extends React.PureComponent<IPostComponentProps> {
         );
     }
 
-    private upvote = (e: React.MouseEvent<HTMLElement>) => {
+    private upvote = (e: MouseEvent<HTMLElement>) => {
         e.stopPropagation();
         const { post } = this.props;
         if (post.voted === 'up') {
@@ -181,7 +182,7 @@ export class PostComponent extends React.PureComponent<IPostComponentProps> {
         }
     };
 
-    private downvote = (e: React.MouseEvent<HTMLElement>) => {
+    private downvote = (e: MouseEvent<HTMLElement>) => {
         e.stopPropagation();
         this.props.downVote();
     };

@@ -7,7 +7,7 @@ export default defineConfig({
     base: './',
 
     plugins: [
-        react({ jsxRuntime: 'classic' }),
+        react(),
         // Only bundles src/sw.ts and injects the list of assets to precache.
         // The service worker is registered in src/index.ts and the manifest is in public/
         VitePWA({

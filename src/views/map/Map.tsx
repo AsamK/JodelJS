@@ -1,14 +1,15 @@
 import type { Map as LeafletMap } from 'leaflet';
 import { map, tileLayer } from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import React from 'react';
+import type { PropsWithChildren, ReactElement } from 'react';
+import { Component, createRef } from 'react';
 
 import type { IGeoCoordinates } from '../../interfaces/ILocation';
 
 import { LeafletMapContext } from './map-utils';
 import './Map.scss';
 
-interface IMapComponentProps extends React.PropsWithChildren {
+interface IMapComponentProps extends PropsWithChildren {
     location: IGeoCoordinates | null;
 }
 
@@ -16,12 +17,12 @@ interface IMapComponentState {
     map: LeafletMap | undefined;
 }
 
-export default class MapComponent extends React.Component<IMapComponentProps, IMapComponentState> {
+export default class MapComponent extends Component<IMapComponentProps, IMapComponentState> {
     public state: IMapComponentState = {
         map: undefined,
     };
 
-    private mapElement = React.createRef<HTMLDivElement>();
+    private mapElement = createRef<HTMLDivElement>();
 
     public componentDidMount(): void {
         const leafletMap = map(this.mapElement.current!);
@@ -48,7 +49,7 @@ export default class MapComponent extends React.Component<IMapComponentProps, IM
         });
     }
 
-    public render(): React.ReactElement | null {
+    public render(): ReactElement | null {
         return (
             <div className="map-root" ref={this.mapElement}>
                 <LeafletMapContext.Provider value={this.state.map}>

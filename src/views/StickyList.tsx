@@ -1,4 +1,5 @@
-import React from 'react';
+import type { ReactElement } from 'react';
+import { Component } from 'react';
 import { connect } from 'react-redux';
 
 import type { IApiSticky } from '../interfaces/IApiSticky';
@@ -19,12 +20,12 @@ export interface IStickyListProps {
     switchToChannel: (channel: string) => void;
 }
 
-class StickyListComponent extends React.Component<IStickyListProps> {
+class StickyListComponent extends Component<IStickyListProps> {
     constructor(props: IStickyListProps) {
         super(props);
     }
 
-    public render(): React.ReactElement | null {
+    public render(): ReactElement | null {
         const {
             stickies,
             clickStickyClose,

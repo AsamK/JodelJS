@@ -1,4 +1,5 @@
-import React from 'react';
+import type { ChangeEvent, ReactElement } from 'react';
+import { Component, createRef } from 'react';
 import { connect } from 'react-redux';
 
 import type { IChannel } from '../interfaces/IChannel';
@@ -29,7 +30,7 @@ interface IChannelListComponentState {
     showCountryChannels: boolean;
 }
 
-export class ChannelListComponent extends React.Component<
+export class ChannelListComponent extends Component<
     IChannelListComponentProps,
     IChannelListComponentState
 > {
@@ -41,7 +42,7 @@ export class ChannelListComponent extends React.Component<
         showLocalChannels: false,
     };
 
-    private scrollable = React.createRef<HTMLDivElement>();
+    private scrollable = createRef<HTMLDivElement>();
 
     public componentDidMount(): void {
         if (this.scrollable.current) {
@@ -55,7 +56,7 @@ export class ChannelListComponent extends React.Component<
         }
     }
 
-    public render(): React.ReactElement | null {
+    public render(): ReactElement | null {
         const { channels, recommendedChannels, localChannels, countryChannels, onChannelClick } =
             this.props;
         const channelNodes = channels.map(channel => {
@@ -123,7 +124,7 @@ export class ChannelListComponent extends React.Component<
         channel: IChannel,
         onChannelClick: (channel: string) => void,
         showImage: boolean,
-    ): React.ReactElement | null {
+    ): ReactElement | null {
         if (
             this.state.channelFilter &&
             !channel.channel.toLowerCase().includes(this.state.channelFilter.toLowerCase())
@@ -140,7 +141,7 @@ export class ChannelListComponent extends React.Component<
         );
     }
 
-    private onFilterChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    private onFilterChange = (e: ChangeEvent<HTMLInputElement>) => {
         this.setState({ channelFilter: e.target.value });
     };
 

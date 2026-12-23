@@ -1,4 +1,5 @@
-import React from 'react';
+import type { ReactElement } from 'react';
+import { PureComponent } from 'react';
 
 import Settings from '../app/settings';
 import type { Color } from '../enums/Color';
@@ -8,12 +9,12 @@ export interface IColorPickerProps {
     onChange: (color: Color) => void;
 }
 
-export default class ColorPicker extends React.PureComponent<IColorPickerProps> {
+export default class ColorPicker extends PureComponent<IColorPickerProps> {
     constructor(props: IColorPickerProps) {
         super(props);
     }
 
-    public render(): React.ReactElement | null {
+    public render(): ReactElement | null {
         const { color, onChange } = this.props;
         const colorNodes = Settings.POST_COLORS.map(c => {
             return (

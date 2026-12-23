@@ -1,7 +1,7 @@
-import React from 'react';
+import type { MouseEvent } from 'react';
 
 export interface IBackButtonProps {
-    onClick: (e: React.MouseEvent<HTMLElement>) => void;
+    onClick: (e: MouseEvent<HTMLElement>) => void;
 }
 
 const BackButton = ({ onClick }: IBackButtonProps) => {

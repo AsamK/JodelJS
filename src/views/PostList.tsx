@@ -1,4 +1,5 @@
-import React from 'react';
+import type { ReactElement } from 'react';
+import { createRef, PureComponent } from 'react';
 
 import type { IPost } from '../interfaces/IPost';
 
@@ -15,10 +16,10 @@ export interface IPostListProps {
     connectScrollTarget?: (element: HTMLElement) => void;
 }
 
-export default class PostList extends React.PureComponent<IPostListProps> {
+export default class PostList extends PureComponent<IPostListProps> {
     private scrollAtBottom = false;
 
-    private scrollable = React.createRef<HTMLDivElement>();
+    private scrollable = createRef<HTMLDivElement>();
 
     constructor(props: IPostListProps) {
         super(props);
@@ -52,7 +53,7 @@ export default class PostList extends React.PureComponent<IPostListProps> {
         }
     }
 
-    public render(): React.ReactElement | null {
+    public render(): ReactElement | null {
         const { posts, parentPost, onPostClick } = this.props;
         const postNodes = posts.map(post => (
             <PostListItem

@@ -2,9 +2,15 @@
 /* oxlint-disable @typescript-eslint/no-unsafe-assignment */
 /* oxlint-disable @typescript-eslint/no-explicit-any */
 import type { Map as LeafletMap } from 'leaflet';
-import React from 'react';
+import type {
+    ClassAttributes,
+    ComponentType,
+    ForwardRefRenderFunction,
+    PropsWithoutRef,
+} from 'react';
+import { createContext, forwardRef } from 'react';
 
-export const LeafletMapContext = React.createContext<LeafletMap | undefined>(undefined);
+export const LeafletMapContext = createContext<LeafletMap | undefined>(undefined);
 
 interface IWithMapProps {
     map: LeafletMap;
@@ -14,20 +20,20 @@ interface IWithMapProps {
  */
 type ObjectExclude<O, E> = { [K in Exclude<keyof O, keyof E>]: O[K] };
 
-type BaseComponentWrappedProps = IWithMapProps & React.ClassAttributes<any>;
+type BaseComponentWrappedProps = IWithMapProps & ClassAttributes<any>;
 // oxlint-disable-next-line @typescript-eslint/no-unused-vars
 type OuterComponentProps<P, C> = ObjectExclude<P, BaseComponentWrappedProps>;
 
 export const withLeafletMap =
     () =>
     <P extends BaseComponentWrappedProps>(
-        Component: React.ComponentType<P>,
-    ): React.ComponentType<
-        React.ClassAttributes<typeof Component> & OuterComponentProps<P, typeof Component>
+        Component: ComponentType<P>,
+    ): ComponentType<
+        ClassAttributes<typeof Component> & OuterComponentProps<P, typeof Component>
     > => {
-        const forwardRef: React.ForwardRefRenderFunction<
+        const renderWithMap: ForwardRefRenderFunction<
             typeof Component,
-            React.PropsWithoutRef<OuterComponentProps<P, typeof Component>>
+            PropsWithoutRef<OuterComponentProps<P, typeof Component>>
         > = (innerProps, ref) => {
             const ComponentAny = Component as any;
             return (
@@ -42,9 +48,9 @@ export const withLeafletMap =
         };
 
         const name = Component.displayName || Component.name;
-        forwardRef.displayName = `withLeafletMap(${name})`;
+        renderWithMap.displayName = `withLeafletMap(${name})`;
 
-        return React.forwardRef<typeof Component, OuterComponentProps<P, typeof Component>>(
-            forwardRef,
+        return forwardRef<typeof Component, OuterComponentProps<P, typeof Component>>(
+            renderWithMap,
         ) as any;
     };

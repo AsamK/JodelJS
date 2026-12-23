@@ -1,4 +1,5 @@
-import React from 'react';
+import type { ReactElement } from 'react';
+import { PureComponent } from 'react';
 import { connect } from 'react-redux';
 
 import type { INotification } from '../interfaces/INotification';
@@ -15,12 +16,12 @@ export interface INotificationListComponentProps {
     selectPost: (postId: string) => void;
 }
 
-class NotificationListComponent extends React.PureComponent<INotificationListComponentProps> {
+class NotificationListComponent extends PureComponent<INotificationListComponentProps> {
     public constructor(props: INotificationListComponentProps) {
         super(props);
     }
 
-    public render(): React.ReactElement | null {
+    public render(): ReactElement | null {
         const { notifications, selectPost } = this.props;
         return (
             <div className="notification-list">

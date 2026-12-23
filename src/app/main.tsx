@@ -1,4 +1,3 @@
-import React from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Middleware } from 'redux';
 import { applyMiddleware, compose, legacy_createStore as createStore } from 'redux';

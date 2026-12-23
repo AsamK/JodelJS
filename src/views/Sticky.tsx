@@ -1,4 +1,5 @@
-import React from 'react';
+import type { ReactElement } from 'react';
+import { PureComponent } from 'react';
 
 import Settings from '../app/settings';
 import type { IApiSticky } from '../interfaces/IApiSticky';
@@ -14,12 +15,12 @@ export interface IStickyProps {
     switchToChannel: (channel: string) => void;
 }
 
-export class Sticky extends React.PureComponent<IStickyProps> {
+export class Sticky extends PureComponent<IStickyProps> {
     constructor(props: IStickyProps) {
         super(props);
     }
 
-    public render(): React.ReactElement | null {
+    public render(): ReactElement | null {
         const {
             sticky,
             onCloseClick,

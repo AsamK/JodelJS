@@ -1,4 +1,5 @@
-import React from 'react';
+import type { MouseEvent, ReactElement } from 'react';
+import { Component, createRef } from 'react';
 import { connect } from 'react-redux';
 
 import type { IPost } from '../interfaces/IPost';
@@ -17,14 +18,14 @@ interface IPostDetailsPropsComponent {
     post: IPost | null;
     postChildren: IPost[] | null;
     locationKnown: boolean;
-    onAddClick: (e: React.MouseEvent<HTMLElement>) => void;
+    onAddClick: (e: MouseEvent<HTMLElement>) => void;
     onLoadMore: () => void;
 }
 
-export class PostDetailsComponent extends React.Component<IPostDetailsPropsComponent> {
+export class PostDetailsComponent extends Component<IPostDetailsPropsComponent> {
     private scrollAtBottom = false;
 
-    private scrollable = React.createRef<HTMLDivElement>();
+    private scrollable = createRef<HTMLDivElement>();
 
     constructor(props: IPostDetailsPropsComponent) {
         super(props);
@@ -55,7 +56,7 @@ export class PostDetailsComponent extends React.Component<IPostDetailsPropsCompo
         }
     }
 
-    public render(): React.ReactElement | null {
+    public render(): ReactElement | null {
         const { post, postChildren, locationKnown, onAddClick } = this.props;
         if (!post) {
             return null;

@@ -1,4 +1,5 @@
-import React from 'react';
+import type { ChangeEvent, ReactElement } from 'react';
+import { lazy, PureComponent, Suspense } from 'react';
 import { FormattedMessage, FormattedNumber } from 'react-intl';
 
 import type { IGeoCoordinates } from '../interfaces/ILocation';
@@ -8,7 +9,7 @@ import './SelectLocation.scss';
 const USE_BROWSER_LOCATION = 'USE_BROWSER_LOCATION';
 const MANUAL = 'MANUAL';
 
-const LazyMapComponent = React.lazy(() => import('./SelectLocationMap'));
+const LazyMapComponent = lazy(() => import('./SelectLocationMap'));
 
 export interface ISelectLocationProps {
     location: IGeoCoordinates | null;
@@ -17,12 +18,12 @@ export interface ISelectLocationProps {
     onLocationRequested: () => void;
 }
 
-export class SelectLocation extends React.PureComponent<ISelectLocationProps> {
+export class SelectLocation extends PureComponent<ISelectLocationProps> {
     constructor(props: ISelectLocationProps) {
         super(props);
     }
 
-    public render(): React.ReactElement | null {
+    public render(): ReactElement | null {
         const { location, useBrowserLocation, onLocationRequested } = this.props;
         return (
             <div className="select-location">
@@ -78,12 +79,12 @@ export class SelectLocation extends React.PureComponent<ISelectLocationProps> {
                     </div>
                 ) : (
                     <div className="select-location_manual">
-                        <React.Suspense fallback={<div>...</div>}>
+                        <Suspense fallback={<div>...</div>}>
                             <LazyMapComponent
                                 location={location}
                                 onLocationChanged={this.handleChangeLocation}
                             />
-                        </React.Suspense>
+                        </Suspense>
                         <label>
                             <FormattedMessage id="location_latitude" defaultMessage="Latitude" />:
                             <input
@@ -116,7 +117,7 @@ export class SelectLocation extends React.PureComponent<ISelectLocationProps> {
         this.props.onChange(this.props.useBrowserLocation, location);
     };
 
-    private handleChangeLatitude = (event: React.ChangeEvent<HTMLInputElement>) => {
+    private handleChangeLatitude = (event: ChangeEvent<HTMLInputElement>) => {
         const latitudeNumber = Number.parseFloat(event.target.value);
         if (isNaN(latitudeNumber) || latitudeNumber < -90 || latitudeNumber > 90) {
             return;
@@ -125,7 +126,7 @@ export class SelectLocation extends React.PureComponent<ISelectLocationProps> {
         this.props.onChange(this.props.useBrowserLocation, { latitude: latitudeNumber, longitude });
     };
 
-    private handleChangeLongitude = (event: React.ChangeEvent<HTMLInputElement>) => {
+    private handleChangeLongitude = (event: ChangeEvent<HTMLInputElement>) => {
         const longitudeNumber = Number.parseFloat(event.target.value.replace(',', '.'));
         if (isNaN(longitudeNumber) || longitudeNumber < -180 || longitudeNumber > 180) {
             return;
@@ -137,7 +138,7 @@ export class SelectLocation extends React.PureComponent<ISelectLocationProps> {
         });
     };
 
-    private handleChangeRadio = (event: React.ChangeEvent<HTMLInputElement>) => {
+    private handleChangeRadio = (event: ChangeEvent<HTMLInputElement>) => {
         switch (event.target.value) {
             case USE_BROWSER_LOCATION:
                 this.props.onChange(true, this.props.location);

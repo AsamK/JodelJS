@@ -1,5 +1,4 @@
 import classnames from 'classnames';
-import React from 'react';
 import { FormattedMessage } from 'react-intl';
 import { connect } from 'react-redux';
 

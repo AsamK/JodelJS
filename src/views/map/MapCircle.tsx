@@ -1,6 +1,7 @@
 import type { Circle, Map as LeafletMap } from 'leaflet';
 import { circle } from 'leaflet';
-import React from 'react';
+import type { ReactElement } from 'react';
+import { PureComponent } from 'react';
 
 import type { IGeoCoordinates } from '../../interfaces/ILocation';
 
@@ -12,7 +13,7 @@ interface IMapCircleProps {
     radius: number;
 }
 
-class MapCircleComponent extends React.PureComponent<IMapCircleProps> {
+class MapCircleComponent extends PureComponent<IMapCircleProps> {
     private circleShape: Circle | undefined;
 
     public componentDidMount(): void {
@@ -42,7 +43,7 @@ class MapCircleComponent extends React.PureComponent<IMapCircleProps> {
         this.circleShape!.remove();
     }
 
-    public render(): React.ReactElement | null {
+    public render(): ReactElement | null {
         return null;
     }
 }

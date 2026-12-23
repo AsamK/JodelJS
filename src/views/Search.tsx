@@ -1,4 +1,5 @@
-import React from 'react';
+import type { ReactElement } from 'react';
+import { Component } from 'react';
 import { connect } from 'react-redux';
 
 import type { JodelThunkDispatch } from '../interfaces/JodelThunkAction';
@@ -17,7 +18,7 @@ interface ISearchComponentState {
     searchText: string;
 }
 
-class SearchComponent extends React.Component<ISearchComponentProps, ISearchComponentState> {
+class SearchComponent extends Component<ISearchComponentProps, ISearchComponentState> {
     constructor(props: ISearchComponentProps) {
         super(props);
         this.state = {
@@ -25,7 +26,7 @@ class SearchComponent extends React.Component<ISearchComponentProps, ISearchComp
         };
     }
 
-    public render(): React.ReactElement | null {
+    public render(): ReactElement | null {
         return (
             <div className="searchContainer">
                 <form

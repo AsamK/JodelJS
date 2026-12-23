@@ -1,4 +1,4 @@
-import React from 'react';
+import { useEffect, useRef } from 'react';
 
 import type { IPost } from '../interfaces/IPost';
 
@@ -9,8 +9,8 @@ export interface IBigPictureProps {
 }
 
 const BigPicture = ({ post }: IBigPictureProps) => {
-    const imgRef = React.useRef<HTMLDivElement>(null);
-    React.useEffect(() => {
+    const imgRef = useRef<HTMLDivElement>(null);
+    useEffect(() => {
         imgRef.current?.requestFullscreen?.();
     }, []);
     return (

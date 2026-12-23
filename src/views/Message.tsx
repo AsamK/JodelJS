@@ -1,14 +1,15 @@
-import React from 'react';
+import type { MouseEvent, ReactElement } from 'react';
+import { Component } from 'react';
 
 export interface IMessageProps {
     message: string;
     link?: { url: string; title?: string };
-    onAtClick: (e: React.MouseEvent<HTMLElement>, channel: string) => void;
-    onHashtagClick: (e: React.MouseEvent<HTMLElement>, channel: string) => void;
+    onAtClick: (e: MouseEvent<HTMLElement>, channel: string) => void;
+    onHashtagClick: (e: MouseEvent<HTMLElement>, channel: string) => void;
 }
 
-export default class Message extends React.Component<IMessageProps> {
-    public render(): React.ReactElement | null {
+export default class Message extends Component<IMessageProps> {
+    public render(): ReactElement | null {
         const { message, link, onAtClick, onHashtagClick } = this.props;
         const linkReg = /([^#@]*)([@#])([^\s#@:;.,]*)|([^[]*)\[([^[\]]*)\]\(([^()]*)\)/gm;
         let previousIndex = 0;

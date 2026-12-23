@@ -1,5 +1,4 @@
 import classnames from 'classnames';
-import React from 'react';
 
 import type { INotification } from '../interfaces/INotification';
 import { getNotificationDescription } from '../utils/notification.utils';

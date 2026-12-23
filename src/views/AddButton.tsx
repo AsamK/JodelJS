@@ -1,9 +1,9 @@
-import React from 'react';
+import type { MouseEvent } from 'react';
 
 import './AddButton.scss';
 
 export interface IAddButtonProps {
-    onClick: (e: React.MouseEvent<HTMLElement>) => void;
+    onClick: (e: MouseEvent<HTMLElement>) => void;
 }
 
 const AddButton = ({ onClick }: IAddButtonProps) => {

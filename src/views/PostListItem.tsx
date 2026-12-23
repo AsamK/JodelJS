@@ -1,16 +1,17 @@
-import React from 'react';
+import type { ReactElement } from 'react';
+import { PureComponent } from 'react';
 
 import type { IPost } from '../interfaces/IPost';
 import { isOjReply } from '../utils/post.utils';
 
 import { Post } from './Post';
 
-export class PostListItem extends React.PureComponent<{
+export class PostListItem extends PureComponent<{
     post: IPost;
     parentPostId?: string;
     onPostClick: (post: IPost) => void;
 }> {
-    public render(): React.ReactElement | null {
+    public render(): ReactElement | null {
         const { post, parentPostId } = this.props;
 
         const author =

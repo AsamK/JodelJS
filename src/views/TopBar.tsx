@@ -1,4 +1,4 @@
-import React from 'react';
+import type { ReactElement } from 'react';
 import { FormattedMessage, FormattedNumber } from 'react-intl';
 import { connect } from 'react-redux';
 
@@ -20,7 +20,7 @@ function TopBarComponent({
     karma,
     onKarmaClick,
     onChannelsClick,
-}: ITopBarComponentProps): React.ReactElement | null {
+}: ITopBarComponentProps): ReactElement | null {
     return (
         <div className="topBar">
             <Menu />

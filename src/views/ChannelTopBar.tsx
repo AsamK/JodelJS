@@ -1,5 +1,4 @@
 import classnames from 'classnames';
-import React from 'react';
 import { connect } from 'react-redux';
 
 import type { JodelThunkDispatch } from '../interfaces/JodelThunkAction';

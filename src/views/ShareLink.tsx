@@ -1,4 +1,4 @@
-import * as React from 'react';
+import type { ReactElement } from 'react';
 import { connect } from 'react-redux';
 
 import type { IJodelAppStore } from '../redux/reducers';
@@ -20,7 +20,7 @@ function onClose(): void {
     window.history.back();
 }
 
-function ShareLink({ link }: IShareLinkProps): React.ReactElement | null {
+function ShareLink({ link }: IShareLinkProps): ReactElement | null {
     if (!link) {
         return null;
     }

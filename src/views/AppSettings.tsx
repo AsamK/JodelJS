@@ -1,4 +1,5 @@
-import React from 'react';
+import type { ReactElement } from 'react';
+import { Component } from 'react';
 import { FormattedDisplayName, FormattedMessage } from 'react-intl';
 import { connect } from 'react-redux';
 
@@ -59,7 +60,7 @@ interface IAppSettingsDispatchProps {
 
 type IAppSettingsComponentProps = IAppSettingsDispatchProps & IAppSettingsStateProps;
 
-class AppSettings extends React.Component<IAppSettingsComponentProps> {
+class AppSettings extends Component<IAppSettingsComponentProps> {
     public state = {
         user_language: '',
     };
@@ -68,7 +69,7 @@ class AppSettings extends React.Component<IAppSettingsComponentProps> {
         super(props);
     }
 
-    public render(): React.ReactElement | null {
+    public render(): ReactElement | null {
         return (
             <div className="appSettings">
                 <h2>Einstellungen</h2>
@@ -201,7 +202,7 @@ class AppSettings extends React.Component<IAppSettingsComponentProps> {
         );
     }
 
-    private renderFeedLanguage(language: string): React.ReactElement {
+    private renderFeedLanguage(language: string): ReactElement {
         const { feedLanguages } = this.props;
         const selected = feedLanguages.includes(language);
         return (

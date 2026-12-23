@@ -1,14 +1,15 @@
-import React from 'react';
+import type { FC } from 'react';
+import { useState } from 'react';
 
 import type { FirebaseTokenResponse } from '../app/mailAuth';
 import { generateFirebaseToken, requestEmailVerification } from '../app/mailAuth';
 
-export const EmailVerification: React.FC<{ onToken: (token: FirebaseTokenResponse) => void }> = ({
+export const EmailVerification: FC<{ onToken: (token: FirebaseTokenResponse) => void }> = ({
     onToken,
 }) => {
-    const [email, setEmail] = React.useState('');
-    const [emailLink, setEmailLink] = React.useState('');
-    const [verificationRequested, setVerificationRequested] = React.useState(false);
+    const [email, setEmail] = useState('');
+    const [emailLink, setEmailLink] = useState('');
+    const [verificationRequested, setVerificationRequested] = useState(false);
     return (
         <div>
             <label>Email:</label>

@@ -1,5 +1,6 @@
 import classnames from 'classnames';
-import React from 'react';
+import type { ReactElement } from 'react';
+import { Component } from 'react';
 import { FormattedMessage, FormattedNumber } from 'react-intl';
 import { connect } from 'react-redux';
 
@@ -22,7 +23,7 @@ interface IMenuComponentState {
     menuOpen: boolean;
 }
 
-class MenuComponent extends React.Component<IMenuComponentProps, IMenuComponentState> {
+class MenuComponent extends Component<IMenuComponentProps, IMenuComponentState> {
     constructor(props: IMenuComponentProps) {
         super(props);
         this.state = {
@@ -30,7 +31,7 @@ class MenuComponent extends React.Component<IMenuComponentProps, IMenuComponentS
         };
     }
 
-    public render(): React.ReactElement | null {
+    public render(): ReactElement | null {
         const {
             unreadNotifications,
             showNotificationsCallback,

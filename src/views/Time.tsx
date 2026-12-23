@@ -1,4 +1,5 @@
-import React from 'react';
+import type { ReactElement } from 'react';
+import { Component } from 'react';
 
 import './Time.scss';
 
@@ -6,7 +7,7 @@ export interface ITimeProps {
     time: string;
 }
 
-export class Time extends React.Component<ITimeProps> {
+export class Time extends Component<ITimeProps> {
     private timer?: number;
 
     public componentDidMount(): void {
@@ -20,7 +21,7 @@ export class Time extends React.Component<ITimeProps> {
         this.timer = undefined;
     }
 
-    public render(): React.ReactElement | null {
+    public render(): ReactElement | null {
         const { time } = this.props;
         let diff = new Date().valueOf() - new Date(time).valueOf();
         if (diff < 0) {

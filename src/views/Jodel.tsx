@@ -1,4 +1,5 @@
-import React from 'react';
+import type { ReactElement } from 'react';
+import { Component, lazy, Suspense } from 'react';
 import { connect } from 'react-redux';
 
 import type { IPost } from '../interfaces/IPost';
@@ -33,11 +34,11 @@ import ShareLink from './ShareLink';
 import { ToastContainer } from './ToastContainer';
 import { TopBar } from './TopBar';
 
-const LazyAddPost = React.lazy(() => import('./AddPost'));
-const LazyNotificationList = React.lazy(() => import('./NotificationList'));
-const LazySearch = React.lazy(() => import('./Search'));
-const LazyAppSettings = React.lazy(() => import('./AppSettings'));
-const LazyChannelList = React.lazy(() => import('./ChannelList'));
+const LazyAddPost = lazy(() => import('./AddPost'));
+const LazyNotificationList = lazy(() => import('./NotificationList'));
+const LazySearch = lazy(() => import('./Search'));
+const LazyAppSettings = lazy(() => import('./AppSettings'));
+const LazyChannelList = lazy(() => import('./ChannelList'));
 
 export interface IJodelProps {
     addPostVisible: boolean;
@@ -53,7 +54,7 @@ export interface IJodelProps {
     refresh: () => void;
 }
 
-class JodelComponent extends React.Component<IJodelProps> {
+class JodelComponent extends Component<IJodelProps> {
     private timer: number | undefined;
 
     public componentDidMount(): void {
@@ -66,7 +67,7 @@ class JodelComponent extends React.Component<IJodelProps> {
         }
     }
 
-    public render(): React.ReactElement | null {
+    public render(): ReactElement | null {
         if (!this.props.deviceUid) {
             return (
                 <div className="jodel">
@@ -116,7 +117,7 @@ class JodelComponent extends React.Component<IJodelProps> {
             <div className="jodel">
                 <TopBar />
                 <ToastContainer />
-                <React.Suspense fallback={<div>...</div>}>{content}</React.Suspense>
+                <Suspense fallback={<div>...</div>}>{content}</Suspense>
                 {overlay}
                 <ShareLink />
                 <Progress />

@@ -1,5 +1,6 @@
 import classnames from 'classnames';
-import React from 'react';
+import type { ReactElement } from 'react';
+import { Component } from 'react';
 
 export interface ILocationProps {
     distance: number;
@@ -7,8 +8,8 @@ export interface ILocationProps {
     fromHome: boolean;
 }
 
-export default class Location extends React.Component<ILocationProps> {
-    public render(): React.ReactElement | null {
+export default class Location extends Component<ILocationProps> {
+    public render(): ReactElement | null {
         const { distance, location, fromHome } = this.props;
         return (
             <div className="location">

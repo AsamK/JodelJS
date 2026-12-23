@@ -1,4 +1,5 @@
-import React from 'react';
+import type { FC } from 'react';
+import { useState } from 'react';
 import { FormattedMessage } from 'react-intl';
 import { useDispatch, useSelector } from 'react-redux';
 
@@ -19,7 +20,7 @@ import { EmailVerification } from './EmailVerification';
 import { SelectDeviceUid } from './SelectDeviceUid';
 import { SelectLocation } from './SelectLocation';
 
-const FirstStart: React.FC = () => {
+const FirstStart: FC = () => {
     const dispatch = useDispatch<JodelThunkDispatch>();
     const initialDeviceUid = useSelector(deviceUidSelector);
     const location = useSelector(locationSelector);
@@ -27,8 +28,8 @@ const FirstStart: React.FC = () => {
         (state: IJodelAppStore) => state.settings.useBrowserLocation,
     );
 
-    const [deviceUid, setInputDeviceUid] = React.useState(initialDeviceUid);
-    const [firebaseToken, setFirebaseToken] = React.useState<FirebaseTokenResponse | null>(null);
+    const [deviceUid, setInputDeviceUid] = useState(initialDeviceUid);
+    const [firebaseToken, setFirebaseToken] = useState<FirebaseTokenResponse | null>(null);
 
     const triggerUpdateLocation = () => {
         dispatch(updateLocation());

@@ -1,6 +1,7 @@
 import type { Map as LeafletMap, Marker } from 'leaflet';
 import { divIcon, marker } from 'leaflet';
-import React from 'react';
+import type { ReactElement } from 'react';
+import { PureComponent } from 'react';
 
 import type { IGeoCoordinates } from '../../interfaces/ILocation';
 
@@ -13,7 +14,7 @@ interface IMapMarkerProps {
     onMarkerMoved: (location: IGeoCoordinates) => void;
 }
 
-class MapMarkerComponent extends React.PureComponent<IMapMarkerProps> {
+class MapMarkerComponent extends PureComponent<IMapMarkerProps> {
     private locationMarker: Marker | undefined;
 
     public componentDidMount(): void {
@@ -52,7 +53,7 @@ class MapMarkerComponent extends React.PureComponent<IMapMarkerProps> {
         this.locationMarker!.remove();
     }
 
-    public render(): React.ReactElement | null {
+    public render(): ReactElement | null {
         return null;
     }
 }

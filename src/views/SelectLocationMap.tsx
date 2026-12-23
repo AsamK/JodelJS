@@ -1,5 +1,3 @@
-import React from 'react';
-
 import type { IGeoCoordinates } from '../interfaces/ILocation';
 
 import MapComponent from './map/Map';

@@ -1,4 +1,5 @@
-import React from 'react';
+import type { ChangeEvent, ReactElement } from 'react';
+import { PureComponent } from 'react';
 import { FormattedMessage } from 'react-intl';
 
 const CREATE_NEW = 'CREATE_NEW';
@@ -14,10 +15,7 @@ export interface ISelectDeviceUidState {
     radioState: string;
 }
 
-export class SelectDeviceUid extends React.PureComponent<
-    ISelectDeviceUidProps,
-    ISelectDeviceUidState
-> {
+export class SelectDeviceUid extends PureComponent<ISelectDeviceUidProps, ISelectDeviceUidState> {
     constructor(props: ISelectDeviceUidProps) {
         super(props);
         this.state = {
@@ -26,7 +24,7 @@ export class SelectDeviceUid extends React.PureComponent<
         };
     }
 
-    public render(): React.ReactElement | null {
+    public render(): ReactElement | null {
         return (
             <div className="selectDeviceUid">
                 <label>
@@ -81,12 +79,12 @@ export class SelectDeviceUid extends React.PureComponent<
         );
     }
 
-    private handleChangeText = (event: React.ChangeEvent<HTMLInputElement>) => {
+    private handleChangeText = (event: ChangeEvent<HTMLInputElement>) => {
         this.setState({ deviceUid: event.target.value });
         this.props.setDeviceUid(event.target.value);
     };
 
-    private handleChangeRadio = (event: React.ChangeEvent<HTMLInputElement>) => {
+    private handleChangeRadio = (event: ChangeEvent<HTMLInputElement>) => {
         switch (event.target.value) {
             case CREATE_NEW:
                 this.props.setDeviceUid(null);

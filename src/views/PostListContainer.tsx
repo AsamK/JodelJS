@@ -1,4 +1,5 @@
-import React from 'react';
+import type { MouseEvent, ReactElement } from 'react';
+import { PureComponent } from 'react';
 import { connect } from 'react-redux';
 
 import { PostListSortType } from '../enums/PostListSortType';
@@ -28,11 +29,11 @@ export interface IPostListContainerComponentProps extends IPostListContainerProp
     locationKnown: boolean;
     onPostClick: (post: IPost) => void;
     onLoadMore?: () => void;
-    onAddClick: (e: React.MouseEvent<HTMLElement>) => void;
+    onAddClick: (e: MouseEvent<HTMLElement>) => void;
     onRefresh: () => void; // TODO implement
 }
 
-class PostListContainerComponent extends React.PureComponent<IPostListContainerComponentProps> {
+class PostListContainerComponent extends PureComponent<IPostListContainerComponentProps> {
     private static lastScrollPosition = 0;
     private static lastScrollSection: string | undefined;
 
@@ -49,7 +50,7 @@ class PostListContainerComponent extends React.PureComponent<IPostListContainerC
         }
     }
 
-    public render(): React.ReactElement | null {
+    public render(): ReactElement | null {
         const {
             posts,
             section,

@@ -1,7 +1,7 @@
-import React from 'react';
+import type { MouseEvent } from 'react';
 
 export interface IButtonProps {
-    onClick: (e: React.MouseEvent<HTMLElement>) => void;
+    onClick: (e: MouseEvent<HTMLElement>) => void;
 }
 
 const ScrollToBottomButton = ({ onClick }: IButtonProps) => (

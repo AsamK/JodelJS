@@ -1,5 +1,4 @@
-import type { ReactElement } from 'react';
-import { Component, createRef } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { FormattedMessage } from 'react-intl';
 import { connect } from 'react-redux';
 
@@ -26,134 +25,89 @@ interface IChannelListComponentProps {
     onChannelClick: (channelName: string) => void;
 }
 
-interface IChannelListComponentState {
-    channelFilter: string;
-    showLocalChannels: boolean;
-    showCountryChannels: boolean;
-}
+let lastScrollPosition = 0;
 
-export class ChannelListComponent extends Component<
-    IChannelListComponentProps,
-    IChannelListComponentState
-> {
-    private static lastScrollPosition = 0;
+function ChannelListComponent({
+    channels,
+    recommendedChannels,
+    localChannels,
+    countryChannels,
+    onChannelClick,
+}: IChannelListComponentProps) {
+    const [channelFilter, setChannelFilter] = useState('');
+    const [showLocalChannels, setShowLocalChannels] = useState(false);
+    const [showCountryChannels, setShowCountryChannels] = useState(false);
+    const scrollable = useRef<HTMLDivElement>(null);
 
-    public state: IChannelListComponentState = {
-        channelFilter: '',
-        showCountryChannels: false,
-        showLocalChannels: false,
-    };
-
-    private scrollable = createRef<HTMLDivElement>();
-
-    public componentDidMount(): void {
-        if (this.scrollable.current) {
-            this.scrollable.current.scrollTop = ChannelListComponent.lastScrollPosition;
+    useLayoutEffect(() => {
+        const element = scrollable.current;
+        if (!element) {
+            return undefined;
         }
-    }
+        element.scrollTop = lastScrollPosition;
+        return () => {
+            lastScrollPosition = element.scrollTop;
+        };
+    }, []);
 
-    public componentWillUnmount(): void {
-        if (this.scrollable.current) {
-            ChannelListComponent.lastScrollPosition = this.scrollable.current.scrollTop;
-        }
-    }
+    const renderChannels = (channelsToRender: IChannel[], showImage: boolean) =>
+        channelsToRender
+            .filter(({ channel }) => channel.toLowerCase().includes(channelFilter.toLowerCase()))
+            .map(channel => (
+                <ChannelListItem
+                    key={channel.channel}
+                    channel={channel}
+                    onChannelClick={onChannelClick}
+                    showImage={showImage}
+                />
+            ));
 
-    public render(): ReactElement | null {
-        const { channels, recommendedChannels, localChannels, countryChannels, onChannelClick } =
-            this.props;
-        const channelNodes = channels.map(channel => {
-            return this.createChannelNode(channel, onChannelClick, true);
-        });
-        const recommendedChannelNodes = recommendedChannels.map(channel => {
-            return this.createChannelNode(channel, onChannelClick, true);
-        });
-        const localChannelNodes = !this.state.showLocalChannels
-            ? null
-            : localChannels.map(channel => {
-                  return this.createChannelNode(channel, onChannelClick, false);
-              });
-        const countryChannelNodes = !this.state.showCountryChannels
-            ? null
-            : countryChannels.map(channel => {
-                  return this.createChannelNode(channel, onChannelClick, false);
-              });
-        return (
-            <div className="channel-list" ref={this.scrollable}>
-                <div className="channel-list_header">
-                    <FormattedMessage id="channels" defaultMessage="Channels" />
-                </div>
-                <div className="channel-list_filter">
-                    <ChannelFilter
-                        value={this.state.channelFilter}
-                        onChange={this.onFilterChange}
-                    />
-                    {!this.state.channelFilter ? null : (
-                        <ChannelListItem
-                            key={this.state.channelFilter}
-                            channel={{ unread: false, channel: this.state.channelFilter }}
-                            onChannelClick={onChannelClick}
-                            showImage={false}
-                        />
-                    )}
-                </div>
-                {channelNodes}
-                {recommendedChannelNodes.length === 0 ? null : (
-                    <div className="channel-list_recommended">
-                        <FormattedMessage id="channels.recommended" defaultMessage="Recommended" />
-                        <div className="channel-count">{recommendedChannels.length}</div>
-                    </div>
-                )}
-                {recommendedChannelNodes}
-                {localChannels.length === 0 ? null : (
-                    <div className="channel-list_local" onClick={this.onToggleLocalChannels}>
-                        <FormattedMessage id="channels.local" defaultMessage="Local" />
-                        <div className="channel-count">{localChannels.length}</div>
-                    </div>
-                )}
-                {localChannelNodes}
-                {countryChannels.length === 0 ? null : (
-                    <div className="channel-list_country" onClick={this.onToggleCountryChannels}>
-                        <FormattedMessage id="channels.country" defaultMessage="Countrywide" />
-                        <div className="channel-count">{countryChannels.length}</div>
-                    </div>
-                )}
-                {countryChannelNodes}
+    return (
+        <div className="channel-list" ref={scrollable}>
+            <div className="channel-list_header">
+                <FormattedMessage id="channels" defaultMessage="Channels" />
             </div>
-        );
-    }
-
-    private createChannelNode(
-        channel: IChannel,
-        onChannelClick: (channel: string) => void,
-        showImage: boolean,
-    ): ReactElement | null {
-        if (
-            this.state.channelFilter &&
-            !channel.channel.toLowerCase().includes(this.state.channelFilter.toLowerCase())
-        ) {
-            return null;
-        }
-        return (
-            <ChannelListItem
-                key={channel.channel}
-                channel={channel}
-                onChannelClick={onChannelClick}
-                showImage={showImage}
-            />
-        );
-    }
-
-    private onFilterChange = (channelFilter: string) => {
-        this.setState({ channelFilter });
-    };
-
-    private onToggleLocalChannels = () => {
-        this.setState({ showLocalChannels: !this.state.showLocalChannels });
-    };
-
-    private onToggleCountryChannels = () => {
-        this.setState({ showCountryChannels: !this.state.showCountryChannels });
-    };
+            <div className="channel-list_filter">
+                <ChannelFilter value={channelFilter} onChange={setChannelFilter} />
+                {!channelFilter ? null : (
+                    <ChannelListItem
+                        key={channelFilter}
+                        channel={{ unread: false, channel: channelFilter }}
+                        onChannelClick={onChannelClick}
+                        showImage={false}
+                    />
+                )}
+            </div>
+            {renderChannels(channels, true)}
+            {recommendedChannels.length === 0 ? null : (
+                <div className="channel-list_recommended">
+                    <FormattedMessage id="channels.recommended" defaultMessage="Recommended" />
+                    <div className="channel-count">{recommendedChannels.length}</div>
+                </div>
+            )}
+            {renderChannels(recommendedChannels, true)}
+            {localChannels.length === 0 ? null : (
+                <div
+                    className="channel-list_local"
+                    onClick={() => setShowLocalChannels(!showLocalChannels)}
+                >
+                    <FormattedMessage id="channels.local" defaultMessage="Local" />
+                    <div className="channel-count">{localChannels.length}</div>
+                </div>
+            )}
+            {showLocalChannels ? renderChannels(localChannels, false) : null}
+            {countryChannels.length === 0 ? null : (
+                <div
+                    className="channel-list_country"
+                    onClick={() => setShowCountryChannels(!showCountryChannels)}
+                >
+                    <FormattedMessage id="channels.country" defaultMessage="Countrywide" />
+                    <div className="channel-count">{countryChannels.length}</div>
+                </div>
+            )}
+            {showCountryChannels ? renderChannels(countryChannels, false) : null}
+        </div>
+    );
 }
 
 const mapStateToProps = (state: IJodelAppStore) => {

@@ -1,5 +1,4 @@
-import type { ReactElement } from 'react';
-import { PureComponent } from 'react';
+import { FormattedMessage } from 'react-intl';
 import { connect } from 'react-redux';
 
 import type { INotification } from '../interfaces/INotification';
@@ -16,26 +15,22 @@ export interface INotificationListComponentProps {
     selectPost: (postId: string) => void;
 }
 
-class NotificationListComponent extends PureComponent<INotificationListComponentProps> {
-    public constructor(props: INotificationListComponentProps) {
-        super(props);
-    }
-
-    public render(): ReactElement | null {
-        const { notifications, selectPost } = this.props;
-        return (
-            <div className="notification-list">
-                {notifications.length === 0
-                    ? 'Noch keine Benachrichtigungen vorhanden'
-                    : notifications.map(n => (
-                          <NotificationListItem
-                              notification={n}
-                              selectPost={selectPost}
-                          ></NotificationListItem>
-                      ))}
-            </div>
-        );
-    }
+function NotificationListComponent({ notifications, selectPost }: INotificationListComponentProps) {
+    return (
+        <div className="notification-list">
+            {notifications.length === 0 ? (
+                <FormattedMessage id="notifications.empty" defaultMessage="No notifications yet" />
+            ) : (
+                notifications.map(n => (
+                    <NotificationListItem
+                        key={n.notification_id}
+                        notification={n}
+                        selectPost={selectPost}
+                    ></NotificationListItem>
+                ))
+            )}
+        </div>
+    );
 }
 
 const mapStateToProps = (state: IJodelAppStore) => {

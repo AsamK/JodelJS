@@ -1,5 +1,4 @@
-import type { ReactElement } from 'react';
-import { Component, lazy, Suspense } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { connect } from 'react-redux';
 
 import type { IPost } from '../interfaces/IPost';
@@ -54,83 +53,74 @@ export interface IJodelProps {
     refresh: () => void;
 }
 
-class JodelComponent extends Component<IJodelProps> {
-    private timer: number | undefined;
+const REFRESH_INTERVAL = 20000;
 
-    public componentDidMount(): void {
-        this.timer = window.setInterval(this.refresh, 20000);
-    }
+function JodelComponent(props: IJodelProps) {
+    const { isRegistered, refresh } = props;
 
-    public componentWillUnmount(): void {
-        if (this.timer) {
-            clearInterval(this.timer);
+    useEffect(() => {
+        if (!isRegistered) {
+            return undefined;
         }
-    }
+        const timer = setInterval(refresh, REFRESH_INTERVAL);
+        return () => clearInterval(timer);
+    }, [isRegistered, refresh]);
 
-    public render(): ReactElement | null {
-        if (!this.props.deviceUid) {
-            return (
-                <div className="jodel">
-                    <ToastContainer />
-                    <FirstStart />
-                </div>
-            );
-        } else if (!this.props.isConfigAvailable) {
-            return null;
-        }
-
-        let content;
-
-        if (this.props.addPostVisible) {
-            content = <LazyAddPost />;
-        } else if (this.props.notificationsVisible) {
-            content = <LazyNotificationList />;
-        } else if (this.props.searchVisible) {
-            content = <LazySearch />;
-        } else if (this.props.settingsVisible) {
-            content = <LazyAppSettings />;
-        } else if (this.props.channelListVisible) {
-            content = <LazyChannelList />;
-        } else if (this.props.selectedPostId != null) {
-            content = (
-                <div className="detail">
-                    <PostTopBar />
-                    <PostDetails />
-                </div>
-            );
-        } else {
-            content = (
-                <div className="list">
-                    <ChannelTopBar />
-                    <HashtagTopBar />
-                    <SearchTopBar />
-                    <PostListContainer />
-                </div>
-            );
-        }
-        let overlay = null;
-        if (this.props.selectedPicturePost) {
-            overlay = <BigPicture post={this.props.selectedPicturePost} />;
-        }
-
+    if (!props.deviceUid) {
         return (
             <div className="jodel">
-                <TopBar />
                 <ToastContainer />
-                <Suspense fallback={<div>...</div>}>{content}</Suspense>
-                {overlay}
-                <ShareLink />
-                <Progress />
+                <FirstStart />
+            </div>
+        );
+    } else if (!props.isConfigAvailable) {
+        return null;
+    }
+
+    let content;
+
+    if (props.addPostVisible) {
+        content = <LazyAddPost />;
+    } else if (props.notificationsVisible) {
+        content = <LazyNotificationList />;
+    } else if (props.searchVisible) {
+        content = <LazySearch />;
+    } else if (props.settingsVisible) {
+        content = <LazyAppSettings />;
+    } else if (props.channelListVisible) {
+        content = <LazyChannelList />;
+    } else if (props.selectedPostId != null) {
+        content = (
+            <div className="detail">
+                <PostTopBar />
+                <PostDetails />
+            </div>
+        );
+    } else {
+        content = (
+            <div className="list">
+                <ChannelTopBar />
+                <HashtagTopBar />
+                <SearchTopBar />
+                <PostListContainer />
             </div>
         );
     }
+    let overlay = null;
+    if (props.selectedPicturePost) {
+        overlay = <BigPicture post={props.selectedPicturePost} />;
+    }
 
-    private refresh = () => {
-        if (!this.props.isRegistered) {
-            return;
-        }
-        this.props.refresh();
-    };
+    return (
+        <div className="jodel">
+            <TopBar />
+            <ToastContainer />
+            <Suspense fallback={<div>...</div>}>{content}</Suspense>
+            {overlay}
+            <ShareLink />
+            <Progress />
+        </div>
+    );
 }
 
 const mapStateToProps = (state: IJodelAppStore) => {

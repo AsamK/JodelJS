@@ -1,78 +1,54 @@
 import type { Map as LeafletMap } from 'leaflet';
 import { map, tileLayer } from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import type { PropsWithChildren, ReactElement } from 'react';
-import { Component, createRef } from 'react';
+import type { PropsWithChildren } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { IGeoCoordinates } from '../../interfaces/ILocation';
 
 import { LeafletMapContext } from './map-utils';
 import './Map.scss';
 
-interface IMapComponentProps extends PropsWithChildren {
-    location: IGeoCoordinates | null;
+const INITIAL_ZOOM = 13;
+
+interface IMapProps extends PropsWithChildren {
+    location: IGeoCoordinates;
 }
 
-interface IMapComponentState {
-    map: LeafletMap | undefined;
-}
+export default function Map({ location, children }: IMapProps) {
+    const { latitude, longitude } = location;
+    const [leafletMap, setLeafletMap] = useState<LeafletMap>();
+    const centeredMap = useRef<LeafletMap>(undefined);
 
-export default class MapComponent extends Component<IMapComponentProps, IMapComponentState> {
-    public state: IMapComponentState = {
-        map: undefined,
-    };
-
-    private mapElement = createRef<HTMLDivElement>();
-
-    public componentDidMount(): void {
-        const leafletMap = map(this.mapElement.current!);
-        if (this.props.location) {
-            leafletMap.setView(
-                {
-                    lat: this.props.location.latitude,
-                    lng: this.props.location.longitude,
-                },
-                13,
-            );
-        }
-
-        const tiles = tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    const mapElement = useCallback((element: HTMLDivElement) => {
+        const newMap = map(element);
+        tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution:
                 '\xa9 <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>' +
                 ' contributors',
             maxZoom: 18,
-        });
-        tiles.addTo(leafletMap);
+        }).addTo(newMap);
+        setLeafletMap(newMap);
+        return () => {
+            newMap.remove();
+        };
+    }, []);
 
-        this.setState({
-            map: leafletMap,
-        });
-    }
-
-    public render(): ReactElement | null {
-        return (
-            <div className="map-root" ref={this.mapElement}>
-                <LeafletMapContext.Provider value={this.state.map}>
-                    {this.props.children}
-                </LeafletMapContext.Provider>
-            </div>
-        );
-    }
-
-    public componentDidUpdate(): void {
-        const leafletMap = this.state.map;
-        if (leafletMap && this.props.location) {
-            leafletMap.panTo({
-                lat: this.props.location.latitude,
-                lng: this.props.location.longitude,
-            });
+    useEffect(() => {
+        if (!leafletMap) {
+            return;
         }
-    }
-
-    public componentWillUnmount(): void {
-        const leafletMap = this.state.map;
-        if (leafletMap) {
-            leafletMap.remove();
+        if (centeredMap.current === leafletMap) {
+            leafletMap.panTo([latitude, longitude]);
+        } else {
+            leafletMap.setView([latitude, longitude], INITIAL_ZOOM);
+            centeredMap.current = leafletMap;
         }
-    }
+    }, [leafletMap, latitude, longitude]);
+
+    return (
+        <div className="map-root" ref={mapElement}>
+            <LeafletMapContext.Provider value={leafletMap}>{children}</LeafletMapContext.Provider>
+        </div>
+    );
 }

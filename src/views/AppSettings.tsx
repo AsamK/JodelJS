@@ -1,5 +1,4 @@
-import type { ReactElement } from 'react';
-import { Component } from 'react';
+import { useState } from 'react';
 import { FormattedDisplayName, FormattedMessage } from 'react-intl';
 import { connect } from 'react-redux';
 
@@ -60,220 +59,11 @@ interface IAppSettingsDispatchProps {
 
 type IAppSettingsComponentProps = IAppSettingsDispatchProps & IAppSettingsStateProps;
 
-class AppSettings extends Component<IAppSettingsComponentProps> {
-    public state = {
-        user_language: '',
-    };
+function AppSettings(props: IAppSettingsComponentProps) {
+    const [userLanguage, setUserLanguageInput] = useState('');
 
-    constructor(props: IAppSettingsComponentProps) {
-        super(props);
-    }
-
-    public render(): ReactElement | null {
-        return (
-            <div className="appSettings">
-                <h2>
-                    <FormattedMessage id="settings" defaultMessage="Settings" />
-                </h2>
-                <h3>Device UID:</h3>
-                <div className="block">
-                    <div className="deviceUid">{this.props.deviceUid}</div>
-                </div>
-                <h3>
-                    <FormattedMessage id="location" defaultMessage="Location" />:
-                </h3>
-                <div className="block">
-                    <SelectLocation
-                        useBrowserLocation={this.props.useBrowserLocation}
-                        location={this.props.location}
-                        onChange={this.locationChange}
-                        onLocationRequested={this.props.updateLocation}
-                    />
-                    <h4>
-                        <FormattedMessage id="home" defaultMessage="Hometown" />
-                    </h4>
-                    <div>
-                        {this.props.homeSet ? (
-                            <div>
-                                <label>
-                                    <input
-                                        type="checkbox"
-                                        className="homeLink"
-                                        onChange={() =>
-                                            this.props.showHome(!this.props.useHomeLocation)
-                                        }
-                                        checked={this.props.useHomeLocation}
-                                    ></input>
-                                    <FormattedMessage
-                                        id="home.use"
-                                        defaultMessage="Use hometown ({name})"
-                                        values={{ name: this.props.homeName }}
-                                    />
-                                </label>
-                                {this.props.homeClearAllowed ? (
-                                    <button onClick={() => this.props.deleteHome()}>
-                                        <FormattedMessage
-                                            id="home.delete"
-                                            defaultMessage="Delete hometown (only possible once)"
-                                        />
-                                    </button>
-                                ) : (
-                                    ''
-                                )}
-                            </div>
-                        ) : this.props.location ? (
-                            <button
-                                onClick={() => {
-                                    if (!this.props.location) {
-                                        return;
-                                    }
-                                    this.props.setHome(this.props.location);
-                                }}
-                            >
-                                <FormattedMessage
-                                    id="home.set"
-                                    defaultMessage="Set current location as hometown"
-                                />
-                            </button>
-                        ) : (
-                            ''
-                        )}
-                    </div>
-                </div>
-                {this.props.availableFeedLanguages.length === 0 ? null : (
-                    <>
-                        <h4>
-                            <FormattedMessage
-                                id="feed_languages"
-                                defaultMessage="Languages of the posts in the feed"
-                            />
-                        </h4>
-                        <div className="block">
-                            {this.props.availableFeedLanguages.map(language =>
-                                this.renderFeedLanguage(language),
-                            )}
-                        </div>
-                    </>
-                )}
-                <h3>
-                    <FormattedMessage id="account" defaultMessage="Account" />
-                </h3>
-                <div className="block">
-                    <div className="accountVerification">
-                        {this.props.verified ? (
-                            <FormattedMessage
-                                id="account.verified"
-                                defaultMessage="Account is verified"
-                            />
-                        ) : (
-                            <FormattedMessage
-                                id="account.not_verified"
-                                defaultMessage="Account is not verified"
-                            />
-                        )}
-                    </div>
-                    <div className="features">
-                        Features: {this.props.experiments.flatMap(e => e.features).join(', ')}
-                    </div>
-                    <div className="userType">
-                        <FormattedMessage id="user_type" defaultMessage="User type" />:
-                        <select
-                            value={this.props.user_type || undefined}
-                            disabled={!this.props.canChangeUserType}
-                            onChange={e => this.props.updateUserType(e.target.value as UserType)}
-                        >
-                            <option value={undefined}>-</option>
-                            <option value={UserType.STUDENT}>
-                                <FormattedMessage id="user_type.student" defaultMessage="Student" />
-                            </option>
-                            <option value={UserType.APPRENTICE}>
-                                <FormattedMessage
-                                    id="user_type.apprentice"
-                                    defaultMessage="Apprentice"
-                                />
-                            </option>
-                            <option value={UserType.EMPLOYEE}>
-                                <FormattedMessage
-                                    id="user_type.employee"
-                                    defaultMessage="Employee"
-                                />
-                            </option>
-                            <option value={UserType.HIGH_SCHOOL}>
-                                <FormattedMessage
-                                    id="user_type.high_school"
-                                    defaultMessage="High school"
-                                />
-                            </option>
-                            <option value={UserType.HIGH_SCHOOL_GRADUATE}>
-                                <FormattedMessage
-                                    id="user_type.high_school_graduate"
-                                    defaultMessage="High school graduate"
-                                />
-                            </option>
-                            <option value={UserType.MID_SCHOOL}>
-                                <FormattedMessage
-                                    id="user_type.mid_school"
-                                    defaultMessage="Middle school"
-                                />
-                            </option>
-                            <option value={UserType.COLLEGE}>
-                                <FormattedMessage id="user_type.college" defaultMessage="College" />
-                            </option>
-                            <option value={UserType.PHD}>
-                                <FormattedMessage id="user_type.phd" defaultMessage="PhD" />
-                            </option>
-                            <option value={UserType.NONE_OF_THE_ABOVE}>
-                                <FormattedMessage
-                                    id="user_type.none_of_the_above"
-                                    defaultMessage="None of the above"
-                                />
-                            </option>
-                        </select>
-                        {', '}
-                        {this.props.moderator ? (
-                            <FormattedMessage id="moderator" defaultMessage="Moderator" />
-                        ) : (
-                            <FormattedMessage id="moderator.not" defaultMessage="not a moderator" />
-                        )}
-                    </div>
-                    <div className="userLanguage">
-                        <FormattedMessage id="user_language" defaultMessage="User language" />:
-                        <input
-                            value={this.state.user_language || undefined}
-                            onChange={e => {
-                                this.setState({ user_language: e.target.value });
-                                if (e.target.value.length === 5) {
-                                    this.props.setUserLanguage(e.target.value);
-                                }
-                            }}
-                        />
-                    </div>
-                    <div className="pendingDeletion">
-                        {this.props.pending_deletion ? (
-                            <FormattedMessage
-                                id="account.pending_deletion"
-                                defaultMessage="WARNING: Account is marked for deletion"
-                            />
-                        ) : null}
-                    </div>
-                </div>
-                <button
-                    className="closeButton"
-                    onClick={() => {
-                        if (this.props.location) {
-                            this.props.setLocation(this.props.location);
-                        }
-                        window.history.back();
-                    }}
-                >
-                    <FormattedMessage id="close" defaultMessage="Close" />
-                </button>
-            </div>
-        );
-    }
-
-    private renderFeedLanguage(language: string): ReactElement {
-        const { feedLanguages } = this.props;
+    const renderFeedLanguage = (language: string) => {
+        const { feedLanguages } = props;
         const selected = feedLanguages.includes(language);
         return (
             <label key={language}>
@@ -282,7 +72,7 @@ class AppSettings extends Component<IAppSettingsComponentProps> {
                     checked={selected}
                     disabled={selected && feedLanguages.length === 1}
                     onChange={() =>
-                        this.props.setFeedLanguages(
+                        props.setFeedLanguages(
                             selected
                                 ? feedLanguages.filter(l => l !== language)
                                 : [...feedLanguages, language],
@@ -296,12 +86,12 @@ class AppSettings extends Component<IAppSettingsComponentProps> {
                 )}
             </label>
         );
-    }
+    };
 
-    private locationChange = (useBrowserLocation: boolean, location: IGeoCoordinates | null) => {
-        this.props.setUseBrowserLocation(useBrowserLocation);
-        if (useBrowserLocation && !this.props.useBrowserLocation) {
-            this.props.updateLocation();
+    const locationChange = (useBrowserLocation: boolean, location: IGeoCoordinates | null) => {
+        props.setUseBrowserLocation(useBrowserLocation);
+        if (useBrowserLocation && !props.useBrowserLocation) {
+            props.updateLocation();
         }
         if (!location) {
             if (useBrowserLocation || !Settings.DEFAULT_LOCATION) {
@@ -312,8 +102,202 @@ class AppSettings extends Component<IAppSettingsComponentProps> {
                 longitude: Settings.DEFAULT_LOCATION.longitude,
             };
         }
-        this.props.setLocation(location);
+        props.setLocation(location);
     };
+
+    return (
+        <div className="appSettings">
+            <h2>
+                <FormattedMessage id="settings" defaultMessage="Settings" />
+            </h2>
+            <h3>Device UID:</h3>
+            <div className="block">
+                <div className="deviceUid">{props.deviceUid}</div>
+            </div>
+            <h3>
+                <FormattedMessage id="location" defaultMessage="Location" />:
+            </h3>
+            <div className="block">
+                <SelectLocation
+                    useBrowserLocation={props.useBrowserLocation}
+                    location={props.location}
+                    onChange={locationChange}
+                    onLocationRequested={props.updateLocation}
+                />
+                <h4>
+                    <FormattedMessage id="home" defaultMessage="Hometown" />
+                </h4>
+                <div>
+                    {props.homeSet ? (
+                        <div>
+                            <label>
+                                <input
+                                    type="checkbox"
+                                    className="homeLink"
+                                    onChange={() => props.showHome(!props.useHomeLocation)}
+                                    checked={props.useHomeLocation}
+                                ></input>
+                                <FormattedMessage
+                                    id="home.use"
+                                    defaultMessage="Use hometown ({name})"
+                                    values={{ name: props.homeName }}
+                                />
+                            </label>
+                            {props.homeClearAllowed ? (
+                                <button onClick={() => props.deleteHome()}>
+                                    <FormattedMessage
+                                        id="home.delete"
+                                        defaultMessage="Delete hometown (only possible once)"
+                                    />
+                                </button>
+                            ) : (
+                                ''
+                            )}
+                        </div>
+                    ) : props.location ? (
+                        <button
+                            onClick={() => {
+                                if (!props.location) {
+                                    return;
+                                }
+                                props.setHome(props.location);
+                            }}
+                        >
+                            <FormattedMessage
+                                id="home.set"
+                                defaultMessage="Set current location as hometown"
+                            />
+                        </button>
+                    ) : (
+                        ''
+                    )}
+                </div>
+            </div>
+            {props.availableFeedLanguages.length === 0 ? null : (
+                <>
+                    <h4>
+                        <FormattedMessage
+                            id="feed_languages"
+                            defaultMessage="Languages of the posts in the feed"
+                        />
+                    </h4>
+                    <div className="block">
+                        {props.availableFeedLanguages.map(language => renderFeedLanguage(language))}
+                    </div>
+                </>
+            )}
+            <h3>
+                <FormattedMessage id="account" defaultMessage="Account" />
+            </h3>
+            <div className="block">
+                <div className="accountVerification">
+                    {props.verified ? (
+                        <FormattedMessage
+                            id="account.verified"
+                            defaultMessage="Account is verified"
+                        />
+                    ) : (
+                        <FormattedMessage
+                            id="account.not_verified"
+                            defaultMessage="Account is not verified"
+                        />
+                    )}
+                </div>
+                <div className="features">
+                    Features: {props.experiments.flatMap(e => e.features).join(', ')}
+                </div>
+                <div className="userType">
+                    <FormattedMessage id="user_type" defaultMessage="User type" />:
+                    <select
+                        value={props.user_type || undefined}
+                        disabled={!props.canChangeUserType}
+                        onChange={e => props.updateUserType(e.target.value as UserType)}
+                    >
+                        <option value={undefined}>-</option>
+                        <option value={UserType.STUDENT}>
+                            <FormattedMessage id="user_type.student" defaultMessage="Student" />
+                        </option>
+                        <option value={UserType.APPRENTICE}>
+                            <FormattedMessage
+                                id="user_type.apprentice"
+                                defaultMessage="Apprentice"
+                            />
+                        </option>
+                        <option value={UserType.EMPLOYEE}>
+                            <FormattedMessage id="user_type.employee" defaultMessage="Employee" />
+                        </option>
+                        <option value={UserType.HIGH_SCHOOL}>
+                            <FormattedMessage
+                                id="user_type.high_school"
+                                defaultMessage="High school"
+                            />
+                        </option>
+                        <option value={UserType.HIGH_SCHOOL_GRADUATE}>
+                            <FormattedMessage
+                                id="user_type.high_school_graduate"
+                                defaultMessage="High school graduate"
+                            />
+                        </option>
+                        <option value={UserType.MID_SCHOOL}>
+                            <FormattedMessage
+                                id="user_type.mid_school"
+                                defaultMessage="Middle school"
+                            />
+                        </option>
+                        <option value={UserType.COLLEGE}>
+                            <FormattedMessage id="user_type.college" defaultMessage="College" />
+                        </option>
+                        <option value={UserType.PHD}>
+                            <FormattedMessage id="user_type.phd" defaultMessage="PhD" />
+                        </option>
+                        <option value={UserType.NONE_OF_THE_ABOVE}>
+                            <FormattedMessage
+                                id="user_type.none_of_the_above"
+                                defaultMessage="None of the above"
+                            />
+                        </option>
+                    </select>
+                    {', '}
+                    {props.moderator ? (
+                        <FormattedMessage id="moderator" defaultMessage="Moderator" />
+                    ) : (
+                        <FormattedMessage id="moderator.not" defaultMessage="not a moderator" />
+                    )}
+                </div>
+                <div className="userLanguage">
+                    <FormattedMessage id="user_language" defaultMessage="User language" />:
+                    <input
+                        value={userLanguage || undefined}
+                        onChange={e => {
+                            setUserLanguageInput(e.target.value);
+                            if (e.target.value.length === 5) {
+                                props.setUserLanguage(e.target.value);
+                            }
+                        }}
+                    />
+                </div>
+                <div className="pendingDeletion">
+                    {props.pending_deletion ? (
+                        <FormattedMessage
+                            id="account.pending_deletion"
+                            defaultMessage="WARNING: Account is marked for deletion"
+                        />
+                    ) : null}
+                </div>
+            </div>
+            <button
+                className="closeButton"
+                onClick={() => {
+                    if (props.location) {
+                        props.setLocation(props.location);
+                    }
+                    window.history.back();
+                }}
+            >
+                <FormattedMessage id="close" defaultMessage="Close" />
+            </button>
+        </div>
+    );
 }
 
 const mapStateToProps = (state: IJodelAppStore): IAppSettingsStateProps => {

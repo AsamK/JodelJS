@@ -1,5 +1,4 @@
-import type { ReactElement } from 'react';
-import { Component } from 'react';
+import { useEffect, useState } from 'react';
 
 import './Time.scss';
 
@@ -7,58 +6,36 @@ export interface ITimeProps {
     time: string;
 }
 
-export class Time extends Component<ITimeProps> {
-    private timer?: number;
+const SECOND = 1000;
+const MINUTE = 60 * SECOND;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
 
-    public componentDidMount(): void {
-        this.timer = window.setInterval(this.tick, 1000);
+function getAge(diff: number): { age: string; updateInterval: number } {
+    if (diff >= DAY) {
+        return { age: `${Math.trunc(diff / DAY)}d`, updateInterval: HOUR };
+    } else if (diff >= HOUR) {
+        return { age: `${Math.trunc(diff / HOUR)}h`, updateInterval: 15 * MINUTE };
+    } else if (diff >= MINUTE) {
+        return { age: `${Math.trunc(diff / MINUTE)}min`, updateInterval: 15 * SECOND };
+    } else {
+        return { age: `${Math.trunc(diff / SECOND)}s`, updateInterval: SECOND };
     }
+}
 
-    public componentWillUnmount(): void {
-        if (this.timer) {
-            clearInterval(this.timer);
-        }
-        this.timer = undefined;
-    }
+export function Time({ time }: ITimeProps) {
+    const [now, setNow] = useState(() => Date.now());
+    // Future date shouldn't happen
+    const { age, updateInterval } = getAge(Math.max(0, now - new Date(time).getTime()));
 
-    public render(): ReactElement | null {
-        const { time } = this.props;
-        let diff = new Date().valueOf() - new Date(time).valueOf();
-        if (diff < 0) {
-            // Future date shouldn't happen
-            diff = 0;
-        }
-        let age;
-        let timerInterval;
-        const seconds = Math.trunc(diff / 1000);
-        const minutes = Math.trunc(seconds / 60);
-        const hours = Math.trunc(minutes / 60);
-        const days = Math.trunc(hours / 24);
-        if (days > 0) {
-            age = `${days}d`;
-            timerInterval = 1000 * 60 * 60;
-        } else if (hours > 0) {
-            age = `${hours}h`;
-            timerInterval = 1000 * 60 * 15;
-        } else if (minutes > 0) {
-            age = `${minutes}min`;
-            timerInterval = 1000 * 15;
-        } else {
-            age = `${seconds}s`;
-            timerInterval = 1000;
-        }
-        if (this.timer) {
-            clearInterval(this.timer);
-            this.timer = window.setInterval(this.tick, timerInterval);
-        }
-        return (
-            <div className="post-time" title={time}>
-                {age}
-            </div>
-        );
-    }
+    useEffect(() => {
+        const timer = setInterval(() => setNow(Date.now()), updateInterval);
+        return () => clearInterval(timer);
+    }, [updateInterval]);
 
-    private tick = () => {
-        this.forceUpdate();
-    };
+    return (
+        <div className="post-time" title={time}>
+            {age}
+        </div>
+    );
 }

@@ -1,5 +1,4 @@
-import type { ReactElement } from 'react';
-import { Component } from 'react';
+import { useState } from 'react';
 import { FormattedMessage } from 'react-intl';
 import { connect } from 'react-redux';
 
@@ -15,65 +14,55 @@ interface ISearchComponentProps {
     switchToHashtag: (hashtag: string) => void;
 }
 
-interface ISearchComponentState {
-    searchText: string;
-}
-
-class SearchComponent extends Component<ISearchComponentProps, ISearchComponentState> {
-    constructor(props: ISearchComponentProps) {
-        super(props);
-        this.state = {
-            searchText: '',
-        };
-    }
-
-    public render(): ReactElement | null {
-        return (
-            <div className="searchContainer">
-                <form
-                    className="searchBox"
-                    onSubmit={e => {
-                        e.preventDefault();
-                        const message = this.state.searchText.trim();
-                        if (message) {
-                            this.props.searchPosts(message);
-                        }
-                    }}
-                >
-                    <input
-                        type="text"
-                        value={this.state.searchText}
-                        onChange={e => this.setState({ searchText: e.target.value })}
-                    />
-                    <button type="submit">
-                        <FormattedMessage id="search" defaultMessage="Search" />
-                    </button>
-                </form>
-                <div className="suggestedHashtags">
-                    {this.props.suggestedHashtags.map(hashtag => (
-                        <div
-                            key={hashtag}
-                            className="hashtag"
-                            onClick={() => this.props.switchToHashtag(hashtag)}
-                        >
-                            #{hashtag}
-                        </div>
-                    ))}
-                </div>
-                <div className="suggestedChannels">
-                    {this.props.suggestedChannels.map(channel => (
-                        <div
-                            key={channel}
-                            className="channel-link"
-                            onClick={() => this.props.switchToChannel(channel)}
-                        >
-                            @{channel}
-                        </div>
-                    ))}
-                </div>
+function SearchComponent({
+    suggestedChannels,
+    suggestedHashtags,
+    searchPosts,
+    switchToChannel,
+    switchToHashtag,
+}: ISearchComponentProps) {
+    const [searchText, setSearchText] = useState('');
+    return (
+        <div className="searchContainer">
+            <form
+                className="searchBox"
+                onSubmit={e => {
+                    e.preventDefault();
+                    const message = searchText.trim();
+                    if (message) {
+                        searchPosts(message);
+                    }
+                }}
+            >
+                <input
+                    type="text"
+                    value={searchText}
+                    onChange={e => setSearchText(e.target.value)}
+                />
+                <button type="submit">
+                    <FormattedMessage id="search" defaultMessage="Search" />
+                </button>
+            </form>
+            <div className="suggestedHashtags">
+                {suggestedHashtags.map(hashtag => (
+                    <div key={hashtag} className="hashtag" onClick={() => switchToHashtag(hashtag)}>
+                        #{hashtag}
+                    </div>
+                ))}
             </div>
-        );
-    }
+            <div className="suggestedChannels">
+                {suggestedChannels.map(channel => (
+                    <div
+                        key={channel}
+                        className="channel-link"
+                        onClick={() => switchToChannel(channel)}
+                    >
+                        @{channel}
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
 }
 
 const mapStateToProps = (state: IJodelAppStore) => {

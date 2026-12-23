@@ -17,7 +17,6 @@ export const NotificationListItem = ({ notification, selectPost }: INotification
     return (
         <div
             className={classnames('notification-list-item', { unread: !notification.read })}
-            key={notification.notification_id}
             onClick={() => {
                 selectPost(notification.post_id);
             }}

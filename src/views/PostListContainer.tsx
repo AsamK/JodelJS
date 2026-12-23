@@ -1,5 +1,5 @@
-import type { MouseEvent, ReactElement } from 'react';
-import { PureComponent } from 'react';
+import type { MouseEvent } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { connect } from 'react-redux';
 
 import { PostListSortType } from '../enums/PostListSortType';
@@ -33,70 +33,61 @@ export interface IPostListContainerComponentProps extends IPostListContainerProp
     onRefresh: () => void; // TODO implement
 }
 
-class PostListContainerComponent extends PureComponent<IPostListContainerComponentProps> {
-    private static lastScrollPosition = 0;
-    private static lastScrollSection: string | undefined;
+let lastScrollPosition = 0;
+let lastScrollSection: string | undefined;
 
-    private scrollable: HTMLElement | undefined;
+function PostListContainerComponent({
+    posts,
+    section,
+    sortType,
+    lastUpdated,
+    locationKnown,
+    onPostClick,
+    onAddClick,
+    onLoadMore,
+}: IPostListContainerComponentProps) {
+    const scrollable = useRef<HTMLDivElement>(null);
+    const scrollSection = section + sortType;
 
-    public constructor(props: IPostListContainerComponentProps) {
-        super(props);
-    }
-
-    public componentWillUnmount(): void {
-        if (this.scrollable) {
-            PostListContainerComponent.lastScrollPosition = this.scrollable.scrollTop;
-            PostListContainerComponent.lastScrollSection = this.props.section + this.props.sortType;
+    // Keep the scroll position, when the user returns to the same list
+    useLayoutEffect(() => {
+        const element = scrollable.current;
+        if (!element) {
+            return undefined;
         }
-    }
+        element.scrollTop = lastScrollSection === scrollSection ? lastScrollPosition : 0;
+        return () => {
+            lastScrollPosition = element.scrollTop;
+            lastScrollSection = scrollSection;
+        };
+    }, [scrollSection]);
 
-    public render(): ReactElement | null {
-        const {
-            posts,
-            section,
-            sortType,
-            lastUpdated,
-            locationKnown,
-            onPostClick,
-            onAddClick,
-            onLoadMore,
-        } = this.props;
-        return (
-            <div className="postListContainer">
-                {section !== 'location' ? null : <StickyList />}
-                <PostList
-                    section={section}
-                    sortType={sortType}
-                    lastUpdated={lastUpdated}
-                    posts={posts}
-                    onPostClick={onPostClick}
-                    onLoadMore={onLoadMore}
-                    connectScrollTarget={this.connectScrollTarget}
-                />
-                {locationKnown ? <AddButton onClick={onAddClick} /> : ''}
-                <div className="sortTypes">
-                    <SortTypeLink sortType={PostListSortType.RECENT} />
-                    <SortTypeLink sortType={PostListSortType.DISCUSSED} />
-                    <SortTypeLink sortType={PostListSortType.POPULAR} />
-                </div>
+    // Scroll to the top, when the posts have been refreshed
+    const previousLastUpdated = useRef(lastUpdated);
+    useLayoutEffect(() => {
+        if (previousLastUpdated.current !== lastUpdated && scrollable.current) {
+            scrollable.current.scrollTop = 0;
+        }
+        previousLastUpdated.current = lastUpdated;
+    }, [lastUpdated]);
+
+    return (
+        <div className="postListContainer">
+            {section !== 'location' ? null : <StickyList />}
+            <PostList
+                posts={posts}
+                onPostClick={onPostClick}
+                onLoadMore={onLoadMore}
+                ref={scrollable}
+            />
+            {locationKnown ? <AddButton onClick={onAddClick} /> : ''}
+            <div className="sortTypes">
+                <SortTypeLink sortType={PostListSortType.RECENT} />
+                <SortTypeLink sortType={PostListSortType.DISCUSSED} />
+                <SortTypeLink sortType={PostListSortType.POPULAR} />
             </div>
-        );
-    }
-
-    private connectScrollTarget = (target: HTMLElement) => {
-        this.scrollable = target;
-        if (!target) {
-            return;
-        }
-        if (
-            PostListContainerComponent.lastScrollSection ===
-            this.props.section + this.props.sortType
-        ) {
-            target.scrollTop = PostListContainerComponent.lastScrollPosition;
-        } else {
-            PostListContainerComponent.lastScrollPosition = 0;
-        }
-    };
+        </div>
+    );
 }
 
 const mapStateToProps = (state: IJodelAppStore) => {

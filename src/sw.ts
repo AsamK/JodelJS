@@ -1,15 +1,22 @@
-/// <reference lib="es2015" />
 /// <reference lib="webworker" />
-declare var self: ServiceWorkerGlobalScope;
 
 import type { INotificationClickMessage } from './interfaces/INotificationClickMessage';
 
 type ManifestEntry = {
     url: string;
-    revision: string;
+    /** Null, if the url already contains a hash */
+    revision: string | null;
 };
 
-const INJECTED_MANIFEST: ManifestEntry[] = (self as any).__WB_MANIFEST;
+/** Map from url to revision */
+type Metadata = Map<string, string | null>;
+
+declare const self: ServiceWorkerGlobalScope & {
+    /** Replaced with the list of assets by the build */
+    readonly __WB_MANIFEST: ManifestEntry[];
+};
+
+const INJECTED_MANIFEST = self.__WB_MANIFEST;
 const CACHE_NAME = 'jodel-cache-v1';
 const META_ENTRY = '__meta-data__';
 const NAVIGATE_TARGET = '.';
@@ -75,12 +82,12 @@ async function openPost(postId: string): Promise<void> {
 async function precache(): Promise<void> {
     const cache = await caches.open(CACHE_NAME);
 
-    let oldMetadata;
+    let oldMetadata: Metadata;
     try {
         oldMetadata = manifestToMap(await getCurrentMetadata());
     } catch (e) {
         console.warn('[SW] Invalid cache metadata', e);
-        oldMetadata = new Map();
+        oldMetadata = new Map<string, string | null>();
     }
 
     const waitFor = [];
@@ -129,7 +136,7 @@ async function getCurrentMetadata(): Promise<ManifestEntry[]> {
         return [];
     }
 
-    return await response.json();
+    return (await response.json()) as ManifestEntry[];
 }
 
 async function storeCurrentMetadata(manifest: ManifestEntry[]): Promise<void> {
@@ -137,8 +144,8 @@ async function storeCurrentMetadata(manifest: ManifestEntry[]): Promise<void> {
     await cache.put(META_ENTRY, new Response(JSON.stringify(manifest)));
 }
 
-function manifestToMap(manifest: ManifestEntry[]): Map<string, string> {
-    const map = new Map();
+function manifestToMap(manifest: ManifestEntry[]): Metadata {
+    const map: Metadata = new Map();
     for (const entry of manifest) {
         map.set(entry.url, entry.revision);
     }

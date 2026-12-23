@@ -32,8 +32,12 @@ export default {
     distance: '{distance} km weg',
     email: 'E-Mail',
     'email.confirm': 'E-Mail bestätigen',
+    'email.confirm_failed':
+        'Die E-Mail-Adresse konnte nicht bestätigt werden. Prüfe den Link und versuche es erneut.',
     'email.link': 'Link aus der Bestätigungs-E-Mail',
     'email.request': 'Bestätigung anfordern',
+    'email.request_failed':
+        'Die Bestätigungs-E-Mail konnte nicht angefordert werden. Prüfe die Adresse und versuche es erneut.',
     'email.verified': 'E-Mail-Adresse für die Registrierung erfolgreich bestätigt.',
     'error.channel_not_followed': 'Zum Antworten musst du dem Kanal des Jodels folgen.',
     'error.channel_not_found': 'Kanal nicht gefunden: {channel}',

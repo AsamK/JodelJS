@@ -12,6 +12,10 @@ if (import.meta.env.PROD) {
                 .then(reg => {
                     serviceWorkerRegistered = true;
                     reg.addEventListener('updatefound', () => {
+                        if (!navigator.serviceWorker.controller) {
+                            // First install, the page already uses the latest version
+                            return;
+                        }
                         console.info('[SW] Update found');
                         const newSW = reg.installing;
                         newSW?.addEventListener('statechange', () => {

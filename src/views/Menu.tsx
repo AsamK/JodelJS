@@ -4,6 +4,7 @@ import { Component } from 'react';
 import { FormattedMessage, FormattedNumber } from 'react-intl';
 import { connect } from 'react-redux';
 
+import { requestNotificationPermission } from '../app/notifications';
 import type { JodelThunkDispatch } from '../interfaces/JodelThunkAction';
 import { showNotifications, showSearch, showSettings } from '../redux/actions';
 import type { IJodelAppStore } from '../redux/reducers';
@@ -103,7 +104,10 @@ const mapStateToProps = (state: IJodelAppStore) => {
 
 const mapDispatchToProps = (dispatch: JodelThunkDispatch) => {
     return {
-        showNotificationsCallback: () => dispatch(showNotifications(true)),
+        showNotificationsCallback: () => {
+            requestNotificationPermission();
+            dispatch(showNotifications(true));
+        },
         showSearchCallback: () => dispatch(showSearch(true)),
         showSettingsCallback: () => dispatch(showSettings(true)),
     };

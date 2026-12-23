@@ -1,7 +1,8 @@
 /// <reference lib="es2015" />
 /// <reference lib="webworker" />
 declare var self: ServiceWorkerGlobalScope;
-export {};
+
+import type { INotificationClickMessage } from './interfaces/INotificationClickMessage';
 
 type ManifestEntry = {
     url: string;
@@ -55,6 +56,21 @@ self.addEventListener('fetch', event => {
         event.respondWith(fromCacheFallbackNetwork(NAVIGATE_TARGET));
     }
 });
+
+self.addEventListener('notificationclick', event => {
+    event.notification.close();
+    const { postId } = event.notification.data as { postId: string };
+    event.waitUntil(openPost(postId));
+});
+
+async function openPost(postId: string): Promise<void> {
+    const [openClient] = await self.clients.matchAll({ type: 'window' });
+    const client = openClient
+        ? await openClient.focus()
+        : await self.clients.openWindow(NAVIGATE_TARGET);
+    const message: INotificationClickMessage = { type: 'notificationClick', postId };
+    client?.postMessage(message);
+}
 
 async function precache(): Promise<void> {
     const cache = await caches.open(CACHE_NAME);

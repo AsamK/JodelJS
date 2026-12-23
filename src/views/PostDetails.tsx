@@ -43,19 +43,6 @@ export class PostDetailsComponent extends Component<IPostDetailsPropsComponent> 
         }
     }
 
-    public componentDidMount(): void {
-        if (this.scrollable.current) {
-            this.scrollable.current.addEventListener('scroll', this.onScroll);
-        }
-        this.scrollAtBottom = false;
-    }
-
-    public componentWillUnmount(): void {
-        if (this.scrollable.current) {
-            this.scrollable.current.removeEventListener('scroll', this.onScroll);
-        }
-    }
-
     public render(): ReactElement | null {
         const { post, postChildren, locationKnown, onAddClick } = this.props;
         if (!post) {
@@ -64,7 +51,7 @@ export class PostDetailsComponent extends Component<IPostDetailsPropsComponent> 
         const childPosts = postChildren ? postChildren : [];
 
         return (
-            <div className="postDetails" ref={this.scrollable}>
+            <div className="postDetails" ref={this.scrollable} onScroll={this.onScroll}>
                 <Post post={post} onPostClick={this.onPostClick} />
                 <PostList parentPost={post} posts={childPosts} onPostClick={this.onPostClick} />
                 {locationKnown ? <AddButton onClick={onAddClick} /> : ''}

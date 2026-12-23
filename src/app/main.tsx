@@ -28,10 +28,10 @@ import { ACCOUNT_VERSION, migrateAccount } from '../redux/reducers/account';
 import type { ISettingsStore } from '../redux/reducers/settings';
 import { migrateSettings, SETTINGS_VERSION } from '../redux/reducers/settings';
 import type { IViewStateStore } from '../redux/reducers/viewState';
-import { getNotificationDescription } from '../utils/notification.utils';
 import { App } from '../views/App';
 
 import { JodelApi } from './api';
+import { listenForNotificationClicks, updateSystemNotifications } from './notifications';
 
 let persistedStateAccount: IAccountStore | undefined;
 const storedAccount = localStorage.getItem('account');
@@ -82,11 +82,15 @@ const store = createStore<IJodelAppStore, IJodelAction, { dispatch: JodelThunkDi
 const api = new JodelApi(store);
 extraThunkArgument.api = api;
 
+const onNotificationClick = (postId: string) => {
+    store.dispatch(selectPostFromNotification(postId));
+};
+listenForNotificationClicks(onNotificationClick);
+
 let userClickedBack = false;
 store.subscribe(
     (() => {
         let previousState = store.getState();
-        const shownNotifications: { [notificationId: string]: Notification | null } = {};
 
         return () => {
             const state = store.getState();
@@ -103,48 +107,10 @@ store.subscribe(
                     history.pushState(state.viewState, '');
                 }
             }
-            if (
-                previousState.entities.notifications !== state.entities.notifications &&
-                'Notification' in window
-            ) {
-                state.entities.notifications
-                    .filter(n => n.read)
-                    .forEach(n => {
-                        const notification = shownNotifications[n.notification_id];
-                        if (!notification) {
-                            return;
-                        }
-                        notification.close();
-                        shownNotifications[n.notification_id] = null;
-                    });
-
-                const newNotifications = state.entities.notifications
-                    .filter(n => !n.read)
-                    .filter(
-                        n => 10 * 60 * 1000 > Date.now() - new Date(n.last_interaction).getTime(),
-                    );
-                Notification.requestPermission(permission => {
-                    if (permission !== 'granted') {
-                        return;
-                    }
-                    newNotifications.forEach(n => {
-                        const oldNotification = shownNotifications[n.notification_id];
-                        if (oldNotification) {
-                            if (oldNotification.body === n.message) {
-                                return;
-                            }
-                            oldNotification.close();
-                        }
-                        const notification = new Notification(getNotificationDescription(n), {
-                            body: n.message,
-                            tag: n.notification_id,
-                        });
-                        notification.onclick = () => {
-                            store.dispatch(selectPostFromNotification(n.post_id));
-                        };
-                        shownNotifications[n.notification_id] = notification;
-                    });
-                });
+            if (previousState.entities.notifications !== state.entities.notifications) {
+                updateSystemNotifications(state.entities.notifications, onNotificationClick).catch(
+                    e => console.error('Failed to show notifications', e),
+                );
             }
 
             previousState = state;

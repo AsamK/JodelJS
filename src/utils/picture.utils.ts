@@ -50,7 +50,7 @@ function resizeImage(image: HTMLImageElement, newWidth: number, newHeight: numbe
                 resolve(im);
             },
             'image/jpeg',
-            9,
+            0.9,
         );
     });
 }

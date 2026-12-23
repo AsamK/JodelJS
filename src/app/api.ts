@@ -835,12 +835,6 @@ export class JodelApi {
         }));
     }
 
-    private parseUrl(url: string): HTMLAnchorElement {
-        const parser = document.createElement('a');
-        parser.href = url;
-        return parser;
-    }
-
     private computeSignature(
         auth: string | undefined,
         location: string,
@@ -850,17 +844,13 @@ export class JodelApi {
         query: { [key: string]: string | number | boolean | undefined },
         data: string,
     ): Promise<string> {
-        const u = this.parseUrl(url);
-        let path = u.pathname;
-        if (!path.startsWith('/')) {
-            path = '/' + path;
-        }
+        const { hostname, pathname } = new URL(url);
         const queryPart = Object.keys(query)
             .filter(key => query[key] !== undefined)
             .map(key => encodeURIComponent(key) + '%' + encodeURIComponent(query[key]!))
             .sort()
             .join('%');
-        const raw = `${method}%${u.hostname}%${443}%${path}%${
+        const raw = `${method}%${hostname}%${443}%${pathname}%${
             auth || ''
         }%${location}%${timestamp}%${queryPart}%${data}`;
 

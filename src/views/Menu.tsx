@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { FormattedMessage, FormattedNumber, useIntl } from 'react-intl';
 
 import { requestNotificationPermission } from '../app/notifications';
+import { SectionEnum } from '../enums/Section';
 import { openSearch } from '../redux/actions';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { unreadNotificationsCountSelector } from '../redux/selectors/notifications';
@@ -55,16 +56,16 @@ export function Menu() {
                 // oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- the entries are buttons
                 <ul className="menu_content" onClick={closeMenu}>
                     <li className="menu_entry">
-                        <SectionLink section="mine" />
+                        <SectionLink section={SectionEnum.MINE} />
                     </li>
                     <li className="menu_entry">
-                        <SectionLink section="mineReplies" />
+                        <SectionLink section={SectionEnum.MINE_REPLIES} />
                     </li>
                     <li className="menu_entry">
-                        <SectionLink section="mineVotes" />
+                        <SectionLink section={SectionEnum.MINE_VOTES} />
                     </li>
                     <li className="menu_entry">
-                        <SectionLink section="minePinned" />
+                        <SectionLink section={SectionEnum.MINE_PINNED} />
                     </li>
                     <li className="menu_entry">
                         <PlainButton

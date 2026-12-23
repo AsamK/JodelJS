@@ -17,6 +17,7 @@ import {
     channelListVisibleSelector,
     notificationsVisibleSelector,
     searchVisibleSelector,
+    selectedSectionSelector,
     settingsVisibleSelector,
 } from '../redux/selectors/view';
 
@@ -29,6 +30,7 @@ import { PostListContainer } from './PostListContainer';
 import { PostTopBar } from './PostTopBar';
 import { Progress } from './Progress';
 import { SearchTopBar } from './SearchTopBar';
+import { SectionName } from './SectionName';
 import { ShareLink } from './ShareLink';
 import { ToastContainer } from './ToastContainer';
 import { TopBar } from './TopBar';
@@ -50,6 +52,7 @@ export function Jodel() {
     const isRegistered = useAppSelector(isRegisteredSelector);
     const notificationsVisible = useAppSelector(notificationsVisibleSelector);
     const searchVisible = useAppSelector(searchVisibleSelector);
+    const section = useAppSelector(selectedSectionSelector);
     const selectedPicturePost = useAppSelector(selectedPicturePostSelector);
     const selectedPostId = useAppSelector(selectedPostIdSelector);
     const settingsVisible = useAppSelector(settingsVisibleSelector);
@@ -100,6 +103,11 @@ export function Jodel() {
     } else {
         content = (
             <main className="list">
+                {section.includes(':') ? null : (
+                    <h1 className="visually-hidden">
+                        <SectionName section={section} />
+                    </h1>
+                )}
                 <ChannelTopBar />
                 <HashtagTopBar />
                 <SearchTopBar />

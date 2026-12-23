@@ -41,7 +41,7 @@ export default function ChannelList() {
     }, []);
 
     const onChannelClick = useCallback(
-        (channel: string) => dispatch(switchPostSection('channel:' + channel)),
+        (channel: string) => dispatch(switchPostSection(`channel:${channel}`)),
         [dispatch],
     );
 

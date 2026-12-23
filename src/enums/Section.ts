@@ -1,6 +1,3 @@
-// TODO maybe add Channel to enum and add additional selectedChannel state
-export type Section = SectionEnum | string;
-
 export const enum SectionEnum {
     LOCATION = 'location',
     MINE = 'mine',
@@ -8,3 +5,5 @@ export const enum SectionEnum {
     MINE_VOTES = 'mineVotes',
     MINE_PINNED = 'minePinned',
 }
+
+export type Section = SectionEnum | `channel:${string}` | `hashtag:${string}` | `search:${string}`;

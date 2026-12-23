@@ -2,6 +2,7 @@ import { useCallback, useLayoutEffect, useRef } from 'react';
 import { useIntl } from 'react-intl';
 
 import { PostListSortType } from '../enums/PostListSortType';
+import { SectionEnum } from '../enums/Section';
 import type { IPost } from '../interfaces/IPost';
 import { fetchMorePosts, selectPost } from '../redux/actions';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
@@ -61,7 +62,7 @@ export function PostListContainer() {
 
     return (
         <div className="postListContainer">
-            {section !== 'location' ? null : <StickyList />}
+            {section !== SectionEnum.LOCATION ? null : <StickyList />}
             <PostList
                 posts={posts}
                 onPostClick={onPostClick}

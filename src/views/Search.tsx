@@ -20,7 +20,7 @@ export default function Search() {
                     e.preventDefault();
                     const message = searchText.trim();
                     if (message) {
-                        dispatch(switchPostSection('search:' + message));
+                        dispatch(switchPostSection(`search:${message}`));
                     }
                 }}
             >
@@ -42,7 +42,7 @@ export default function Search() {
                     <div key={hashtag}>
                         <PlainButton
                             className="hashtag"
-                            onClick={() => dispatch(switchPostSection('hashtag:' + hashtag))}
+                            onClick={() => dispatch(switchPostSection(`hashtag:${hashtag}`))}
                         >
                             #{hashtag}
                         </PlainButton>
@@ -54,7 +54,7 @@ export default function Search() {
                     <div key={channel}>
                         <PlainButton
                             className="channel-link"
-                            onClick={() => dispatch(switchPostSection('channel:' + channel))}
+                            onClick={() => dispatch(switchPostSection(`channel:${channel}`))}
                         >
                             @{channel}
                         </PlainButton>

@@ -605,7 +605,7 @@ export function addPost(
             dispatch(updatePost(ancestor, true));
             return null;
         }
-        const section = channel ? 'channel:' + channel : SectionEnum.LOCATION;
+        const section: Section = channel ? `channel:${channel}` : SectionEnum.LOCATION;
         dispatch(invalidatePosts({ section }));
         dispatch(fetchPostsIfNeeded(section));
         return section;

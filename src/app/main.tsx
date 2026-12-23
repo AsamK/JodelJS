@@ -1,5 +1,6 @@
 import { createRoot } from 'react-dom/client';
 
+import { SectionEnum } from '../enums/Section';
 import {
     fetchPostsIfNeeded,
     getConfig,
@@ -75,7 +76,7 @@ store.dispatch(updateLocation());
 
 if (history.state === null) {
     history.replaceState(store.getState().viewState, '');
-    store.dispatch(switchPostSection('location'));
+    store.dispatch(switchPostSection(SectionEnum.LOCATION));
 } else {
     restoreViewState(history.state as IViewStateStore);
 }

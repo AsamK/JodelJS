@@ -14,9 +14,9 @@ export interface IPostSection {
     readonly cursorBySortType: { readonly [sortType in PostListSortType]?: string };
 }
 
-export interface IPostsBySectionStore {
-    readonly [section: Section]: IPostSection;
-}
+export type IPostsBySectionStore = {
+    readonly [section in Section]?: IPostSection;
+};
 
 const initialState: IPostsBySectionStore = {};
 
@@ -48,11 +48,13 @@ const postsBySectionSlice = createSlice({
     extraReducers: builder => {
         builder.addCase(clearPosts, state => {
             for (const section of Object.values(state)) {
-                // Requests that are already waiting for the new token still load the posts
-                section.cursorBySortType = {};
-                section.didInvalidate = true;
-                section.lastUpdated = null;
-                section.postsBySortType = {};
+                if (section) {
+                    // Requests that are already waiting for the new token still load the posts
+                    section.cursorBySortType = {};
+                    section.didInvalidate = true;
+                    section.lastUpdated = null;
+                    section.postsBySortType = {};
+                }
             }
         });
         builder.addCase(receivePosts, (state, action) => {

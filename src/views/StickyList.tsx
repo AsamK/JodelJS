@@ -15,8 +15,8 @@ export function StickyList() {
                 onCloseClick={() => dispatch(closeSticky(sticky.stickypost_id))}
                 onButtonClick={index => dispatch(pressStickyButton(sticky.stickypost_id, index))}
                 onLinkClick={link => dispatch(selectPost(link))}
-                switchToHashtag={hashtag => dispatch(switchPostSection('hashtag:' + hashtag))}
-                switchToChannel={channel => dispatch(switchPostSection('channel:' + channel))}
+                switchToHashtag={hashtag => dispatch(switchPostSection(`hashtag:${hashtag}`))}
+                switchToChannel={channel => dispatch(switchPostSection(`channel:${channel}`))}
             />
         );
     });

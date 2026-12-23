@@ -39,8 +39,8 @@ export const Post = memo(function Post({ post, author, parentPostId, onPostClick
     const postId = post.post_id;
     const pressTimer = useRef<number>(undefined);
 
-    const switchToChannel = (channel: string) => dispatch(switchPostSection('channel:' + channel));
-    const switchToHashtag = (hashtag: string) => dispatch(switchPostSection('hashtag:' + hashtag));
+    const switchToChannel = (channel: string) => dispatch(switchPostSection(`channel:${channel}`));
+    const switchToHashtag = (hashtag: string) => dispatch(switchPostSection(`hashtag:${hashtag}`));
     const selectPicture = () => dispatch(setSelectedPicture(postId));
 
     const upvote = (e: MouseEvent<HTMLElement>) => {

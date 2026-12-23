@@ -1,5 +1,6 @@
 import { FormattedMessage, FormattedNumber } from 'react-intl';
 
+import { SectionEnum } from '../enums/Section';
 import { openChannelList } from '../redux/actions';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { karmaSelector } from '../redux/selectors/app';
@@ -16,7 +17,7 @@ export function TopBar() {
         <header className="topBar">
             <Menu />
             <div className="barEntries">
-                <SectionLink section="location" />
+                <SectionLink section={SectionEnum.LOCATION} />
                 <PlainButton
                     className="sectionLink channelListLink"
                     onClick={() => dispatch(openChannelList())}

@@ -48,7 +48,7 @@ export default function Map({ location, children }: IMapProps) {
 
     return (
         <div className="map-root" ref={mapElement}>
-            <LeafletMapContext.Provider value={leafletMap}>{children}</LeafletMapContext.Provider>
+            <LeafletMapContext value={leafletMap}>{children}</LeafletMapContext>
         </div>
     );
 }

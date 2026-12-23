@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { FormattedNumber } from 'react-intl';
 
 import './Time.scss';
 
@@ -11,22 +12,28 @@ const MINUTE = 60 * SECOND;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
-function getAge(diff: number): { age: string; updateInterval: number } {
+interface IAge {
+    value: number;
+    unit: 'day' | 'hour' | 'minute' | 'second';
+    updateInterval: number;
+}
+
+function getAge(diff: number): IAge {
     if (diff >= DAY) {
-        return { age: `${Math.trunc(diff / DAY)}d`, updateInterval: HOUR };
+        return { value: Math.trunc(diff / DAY), unit: 'day', updateInterval: HOUR };
     } else if (diff >= HOUR) {
-        return { age: `${Math.trunc(diff / HOUR)}h`, updateInterval: 15 * MINUTE };
+        return { value: Math.trunc(diff / HOUR), unit: 'hour', updateInterval: 15 * MINUTE };
     } else if (diff >= MINUTE) {
-        return { age: `${Math.trunc(diff / MINUTE)}min`, updateInterval: 15 * SECOND };
+        return { value: Math.trunc(diff / MINUTE), unit: 'minute', updateInterval: 15 * SECOND };
     } else {
-        return { age: `${Math.trunc(diff / SECOND)}s`, updateInterval: SECOND };
+        return { value: Math.trunc(diff / SECOND), unit: 'second', updateInterval: SECOND };
     }
 }
 
 export function Time({ time }: ITimeProps) {
     const [now, setNow] = useState(() => Date.now());
     // Future date shouldn't happen
-    const { age, updateInterval } = getAge(Math.max(0, now - new Date(time).getTime()));
+    const { value, unit, updateInterval } = getAge(Math.max(0, now - new Date(time).getTime()));
 
     useEffect(() => {
         const timer = setInterval(() => setNow(Date.now()), updateInterval);
@@ -35,7 +42,7 @@ export function Time({ time }: ITimeProps) {
 
     return (
         <time className="post-time" dateTime={time} title={time}>
-            {age}
+            <FormattedNumber value={value} style="unit" unit={unit} unitDisplay="narrow" />
         </time>
     );
 }

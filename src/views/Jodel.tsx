@@ -24,6 +24,7 @@ import {
 
 import BigPicture from './BigPicture';
 import { ChannelTopBar } from './ChannelTopBar';
+import { ErrorBoundary } from './ErrorBoundary';
 import FirstStart from './FirstStart';
 import { HashtagTopBar } from './HashtagTopBar';
 import PostDetails from './PostDetails';
@@ -57,6 +58,7 @@ export function Jodel() {
     const selectedPicturePost = useAppSelector(selectedPicturePostSelector);
     const selectedPostId = useAppSelector(selectedPostIdSelector);
     const settingsVisible = useAppSelector(settingsVisibleSelector);
+    const viewState = useAppSelector(state => state.viewState);
 
     useEffect(() => {
         if (!isRegistered) {
@@ -128,7 +130,9 @@ export function Jodel() {
         <div className="jodel">
             <TopBar />
             <ToastContainer />
-            <Suspense fallback={<div>...</div>}>{content}</Suspense>
+            <ErrorBoundary resetKey={viewState}>
+                <Suspense fallback={<div>...</div>}>{content}</Suspense>
+            </ErrorBoundary>
             {overlay}
             <ShareLink />
             <Progress />

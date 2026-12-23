@@ -4,6 +4,7 @@ import { Provider } from 'react-redux';
 
 import type { JodelStore } from '../redux/store';
 
+import { ErrorBoundary } from './ErrorBoundary';
 import { Jodel } from './Jodel';
 
 interface IAppProps {
@@ -14,7 +15,9 @@ interface IAppProps {
 export const App = ({ intl, store }: IAppProps) => (
     <RawIntlProvider value={intl}>
         <Provider store={store}>
-            <Jodel />
+            <ErrorBoundary>
+                <Jodel />
+            </ErrorBoundary>
         </Provider>
     </RawIntlProvider>
 );

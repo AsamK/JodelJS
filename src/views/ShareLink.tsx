@@ -1,11 +1,10 @@
-import { useRef } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
 import { useAppSelector } from '../redux/hooks';
 import { shareLinkSelector } from '../redux/selectors/view';
 
 import './ShareLink.scss';
-import { useDialogFocus } from './useDialogFocus';
+import { useModalDialog } from './useModalDialog';
 
 function shareLink(link: string): void {
     navigator.share({
@@ -13,24 +12,14 @@ function shareLink(link: string): void {
     });
 }
 
-function onClose(): void {
-    window.history.back();
-}
-
 function ShareLinkDialog({ link }: { link: string }) {
     const intl = useIntl();
-    const inputRef = useRef<HTMLInputElement>(null);
-    useDialogFocus(inputRef);
+    const dialogRef = useModalDialog();
     return (
-        <div
+        <dialog
             className="shareLink"
-            role="dialog"
             aria-label={intl.formatMessage({ defaultMessage: 'Share', id: 'share' })}
-            onKeyDown={event => {
-                if (event.key === 'Escape') {
-                    onClose();
-                }
-            }}
+            ref={dialogRef}
         >
             <div className="link">
                 <input
@@ -40,7 +29,6 @@ function ShareLinkDialog({ link }: { link: string }) {
                         id: 'share.link',
                     })}
                     readOnly
-                    ref={inputRef}
                     value={link}
                 />
                 {!('share' in navigator) ? null : (
@@ -49,10 +37,10 @@ function ShareLinkDialog({ link }: { link: string }) {
                     </button>
                 )}
             </div>
-            <button onClick={onClose}>
+            <button onClick={() => dialogRef.current?.close()}>
                 <FormattedMessage id="close" defaultMessage="Close" />
             </button>
-        </div>
+        </dialog>
     );
 }
 

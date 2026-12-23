@@ -1,5 +1,5 @@
 import classnames from 'classnames';
-import { useRef, useState } from 'react';
+import { useId } from 'react';
 import { FormattedMessage, FormattedNumber, useIntl } from 'react-intl';
 
 import { requestNotificationPermission } from '../app/notifications';
@@ -17,28 +17,14 @@ export function Menu() {
     const dispatch = useAppDispatch();
     const unreadNotifications = useAppSelector(unreadNotificationsCountSelector);
     const intl = useIntl();
-    const [menuOpen, setMenuOpen] = useState(false);
-    const menuButton = useRef<HTMLButtonElement>(null);
-
-    const closeMenu = () => {
-        setMenuOpen(false);
-        menuButton.current?.focus();
-    };
+    const menuId = useId();
 
     return (
-        <div
-            className="menu"
-            onKeyDown={e => {
-                if (menuOpen && e.key === 'Escape') {
-                    closeMenu();
-                }
-            }}
-        >
+        <div className="menu">
             <PlainButton
                 className={classnames('menu_button', {
                     'menu_new-notifications': unreadNotifications > 0,
                 })}
-                aria-expanded={menuOpen}
                 aria-label={intl.formatMessage(
                     {
                         defaultMessage:
@@ -47,56 +33,56 @@ export function Menu() {
                     },
                     { unread: unreadNotifications },
                 )}
-                onClick={() => setMenuOpen(!menuOpen)}
-                ref={menuButton}
+                popoverTarget={menuId}
             />
-            {!menuOpen ? (
-                ''
-            ) : (
-                // oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- the entries are buttons
-                <ul className="menu_content" onClick={closeMenu}>
-                    <li className="menu_entry">
-                        <SectionLink section={SectionEnum.MINE} />
-                    </li>
-                    <li className="menu_entry">
-                        <SectionLink section={SectionEnum.MINE_REPLIES} />
-                    </li>
-                    <li className="menu_entry">
-                        <SectionLink section={SectionEnum.MINE_VOTES} />
-                    </li>
-                    <li className="menu_entry">
-                        <SectionLink section={SectionEnum.MINE_PINNED} />
-                    </li>
-                    <li className="menu_entry">
-                        <PlainButton
-                            onClick={() => {
-                                requestNotificationPermission();
-                                dispatch(setNotificationsVisible(true));
-                            }}
-                        >
-                            <FormattedMessage id="notifications" defaultMessage="Notifications" />
-                            {unreadNotifications === 0 ? (
-                                ''
-                            ) : (
-                                <>
-                                    &nbsp;(
-                                    <FormattedNumber value={unreadNotifications} />)
-                                </>
-                            )}
-                        </PlainButton>
-                    </li>
-                    <li className="menu_entry">
-                        <PlainButton onClick={() => dispatch(openSearch())}>
-                            <FormattedMessage id="search" defaultMessage="Search" />
-                        </PlainButton>
-                    </li>
-                    <li className="menu_entry">
-                        <PlainButton onClick={() => dispatch(setSettingsVisible(true))}>
-                            <FormattedMessage id="settings" defaultMessage="Settings" />
-                        </PlainButton>
-                    </li>
-                </ul>
-            )}
+            {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- the entries are buttons */}
+            <ul
+                className="menu_content"
+                id={menuId}
+                popover="auto"
+                onClick={e => e.currentTarget.hidePopover()}
+            >
+                <li className="menu_entry">
+                    <SectionLink section={SectionEnum.MINE} />
+                </li>
+                <li className="menu_entry">
+                    <SectionLink section={SectionEnum.MINE_REPLIES} />
+                </li>
+                <li className="menu_entry">
+                    <SectionLink section={SectionEnum.MINE_VOTES} />
+                </li>
+                <li className="menu_entry">
+                    <SectionLink section={SectionEnum.MINE_PINNED} />
+                </li>
+                <li className="menu_entry">
+                    <PlainButton
+                        onClick={() => {
+                            requestNotificationPermission();
+                            dispatch(setNotificationsVisible(true));
+                        }}
+                    >
+                        <FormattedMessage id="notifications" defaultMessage="Notifications" />
+                        {unreadNotifications === 0 ? (
+                            ''
+                        ) : (
+                            <>
+                                &nbsp;(
+                                <FormattedNumber value={unreadNotifications} />)
+                            </>
+                        )}
+                    </PlainButton>
+                </li>
+                <li className="menu_entry">
+                    <PlainButton onClick={() => dispatch(openSearch())}>
+                        <FormattedMessage id="search" defaultMessage="Search" />
+                    </PlainButton>
+                </li>
+                <li className="menu_entry">
+                    <PlainButton onClick={() => dispatch(setSettingsVisible(true))}>
+                        <FormattedMessage id="settings" defaultMessage="Settings" />
+                    </PlainButton>
+                </li>
+            </ul>
         </div>
     );
 }

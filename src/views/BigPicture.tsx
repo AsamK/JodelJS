@@ -5,7 +5,7 @@ import { useIntl } from 'react-intl';
 import type { IPost } from '../interfaces/IPost';
 
 import './BigPicture.scss';
-import { useDialogFocus } from './useDialogFocus';
+import { useModalDialog } from './useModalDialog';
 
 export interface IBigPictureProps {
     post: IPost;
@@ -13,38 +13,38 @@ export interface IBigPictureProps {
 
 const BigPicture = ({ post }: IBigPictureProps) => {
     const intl = useIntl();
-    const imgRef = useRef<HTMLDivElement>(null);
-    useDialogFocus(imgRef);
+    const dialogRef = useModalDialog();
+    // Dialogs themselves can't be shown in fullscreen
+    const contentRef = useRef<HTMLDivElement>(null);
     useEffect(() => {
-        imgRef.current?.requestFullscreen?.();
+        contentRef.current?.requestFullscreen?.();
     }, []);
 
     const onKeyDown = (event: KeyboardEvent) => {
         // The key that opened the picture may still be pressed
-        if (!event.repeat && ['Enter', 'Escape', ' '].includes(event.key)) {
+        if (!event.repeat && ['Enter', ' '].includes(event.key)) {
             event.preventDefault();
-            window.history.back();
+            dialogRef.current?.close();
         }
     };
 
     return (
-        <div
+        <dialog
             className="big-picture"
-            role="dialog"
-            aria-modal="true"
             aria-label={intl.formatMessage({ defaultMessage: 'Picture', id: 'picture' })}
-            tabIndex={-1}
             onKeyDown={onKeyDown}
-            onMouseUp={() => window.history.back()}
-            ref={imgRef}
+            onMouseUp={() => dialogRef.current?.close()}
+            ref={dialogRef}
         >
-            {'video_url' in post && post.video_url ? (
-                <video src={'https:' + post.video_url} autoPlay></video>
-            ) : post.image_url ? (
-                <img alt={post.message} src={'https:' + post.image_url} />
-            ) : null}
-            <img alt={post.message} src={'https:' + post.thumbnail_url!} />
-        </div>
+            <div className="big-picture_content" ref={contentRef}>
+                {'video_url' in post && post.video_url ? (
+                    <video src={'https:' + post.video_url} autoPlay></video>
+                ) : post.image_url ? (
+                    <img alt={post.message} src={'https:' + post.image_url} />
+                ) : null}
+                <img alt={post.message} src={'https:' + post.thumbnail_url!} />
+            </div>
+        </dialog>
     );
 };
 

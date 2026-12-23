@@ -1,13 +1,12 @@
-@use '../../style/settings' as *;
-
 .big-picture {
     background-color: black;
-    bottom: 0;
-    left: 0;
-    position: fixed;
-    right: 0;
-    top: 0;
-    z-index: $z-index-overlay;
+    border: 0;
+    height: 100%;
+    max-height: none;
+    max-width: none;
+    overflow: hidden;
+    padding: 0;
+    width: 100%;
 
     img {
         height: 100%;
@@ -19,4 +18,9 @@
         height: 100%;
         width: 100%;
     }
+}
+
+.big-picture_content {
+    height: 100%;
+    overflow: hidden;
 }

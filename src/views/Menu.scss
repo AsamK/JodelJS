@@ -32,13 +32,13 @@
 
 .menu_content {
     background-color: #eee;
+    border: 0;
     box-shadow: $menu-shadow;
-    left: 0;
+    inset: $top-bar-height auto auto 0;
     list-style-type: none;
-    margin-top: 0;
+    margin: 0;
+    max-height: calc(100% - #{$top-bar-height});
     padding: 0;
-    position: absolute;
-    z-index: $z-index-menu-layer;
 }
 
 .menu_entry {

@@ -1,5 +1,4 @@
-// noinspection TsLint
-import 'normalize.css';
+import '../style/reset.scss';
 import '../style/main.scss';
 import './app/main';
 

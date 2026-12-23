@@ -1,0 +1,24 @@
+@use '../../style/settings' as *;
+
+@keyframes progress {
+    from {
+        transform: translateX(-100%);
+    }
+
+    to {
+        transform: translateX(100%);
+    }
+}
+
+.progress {
+    // Short requests are finished before the delay
+    animation: progress 1.2s 150ms infinite ease-in-out backwards;
+    background-color: #29d;
+    height: 2px;
+    left: 0;
+    pointer-events: none;
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: $z-index-overlay;
+}

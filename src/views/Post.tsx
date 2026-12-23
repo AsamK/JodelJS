@@ -112,9 +112,11 @@ export const Post = memo(function Post({ post, author, parentPostId, onPostClick
                         pressTimer.current = window.setTimeout(selectPicture, 300);
                     }}
                 >
-                    <span
+                    <img
                         className="postPicture_image"
-                        style={{ backgroundImage: 'url(https:' + post.thumbnail_url + ')' }}
+                        alt=""
+                        loading="lazy"
+                        src={'https:' + post.thumbnail_url}
                     />
                 </PlainButton>
             ) : (

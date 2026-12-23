@@ -194,10 +194,15 @@ body,
     }
 
     .postPicture_image {
-        background-size: cover;
         display: block;
         filter: blur(5px);
         height: 100%;
+        object-fit: cover;
+        object-position: left top;
+
+        // The button handles long presses, don't drag the image or show its menu instead
+        pointer-events: none;
+        width: 100%;
     }
 
     .postMessage {

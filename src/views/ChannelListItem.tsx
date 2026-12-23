@@ -24,9 +24,11 @@ export const ChannelListItem = memo(function ChannelListItem({
             onClick={() => onChannelClick(channel.channel)}
         >
             {showImage && channel.image_url ? (
-                <span
+                <img
                     className="channel-list-item_picture"
-                    style={{ backgroundImage: 'url(https:' + channel.image_url + ')' }}
+                    alt=""
+                    loading="lazy"
+                    src={'https:' + channel.image_url}
                 />
             ) : undefined}
             <span className="channel-list-item_title">@{channel.channel}</span>

@@ -15,10 +15,11 @@
 }
 
 .channel-list-item_picture {
-    background-size: cover;
     flex: none;
     height: 2em;
     margin-right: 1em;
+    object-fit: cover;
+    object-position: left top;
     width: 2em;
 }
 

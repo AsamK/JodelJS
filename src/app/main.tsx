@@ -94,11 +94,14 @@ store.subscribe(
 
         return () => {
             const state = store.getState();
-            localStorage.setItem('account', JSON.stringify(state.account));
-            localStorage.setItem('accountVersion', ACCOUNT_VERSION.toString());
-
-            localStorage.setItem('settings', JSON.stringify(state.settings));
-            localStorage.setItem('settingsVersion', SETTINGS_VERSION.toString());
+            if (previousState.account !== state.account) {
+                localStorage.setItem('account', JSON.stringify(state.account));
+                localStorage.setItem('accountVersion', ACCOUNT_VERSION.toString());
+            }
+            if (previousState.settings !== state.settings) {
+                localStorage.setItem('settings', JSON.stringify(state.settings));
+                localStorage.setItem('settingsVersion', SETTINGS_VERSION.toString());
+            }
 
             if (previousState.viewState !== state.viewState) {
                 if (userClickedBack) {

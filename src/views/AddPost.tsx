@@ -1,7 +1,7 @@
 import classnames from 'classnames';
 import type { ChangeEvent, FormEvent } from 'react';
 import { useId, useState } from 'react';
-import { FormattedMessage } from 'react-intl';
+import { FormattedMessage, useIntl } from 'react-intl';
 
 import type { Color } from '../enums/Color';
 import { addPost, switchPostSection } from '../redux/actions';
@@ -19,6 +19,7 @@ const MAX_POST_CHARS = 230;
 
 export default function AddPost() {
     const dispatch = useAppDispatch();
+    const intl = useIntl();
     const messageId = useId();
     const ancestor = useAppSelector(selectedPostIdSelector) ?? undefined;
     const channel = useAppSelector(addPostChannelSelector);
@@ -26,6 +27,9 @@ export default function AddPost() {
     const [message, setMessage] = useState(() => sessionStorage.getItem('messageDraft') ?? '');
     const [image, setImage] = useState<{ file: File; url: string }>();
     const [color, setColor] = useState<Color>();
+
+    const guidelinesLanguage = intl.locale.startsWith('de') ? 'de' : 'en';
+    const guidelinesUrl = `https://support.jodel.com/${guidelinesLanguage}/articles/83058`;
 
     const handleChangeImage = (event: ChangeEvent<HTMLInputElement>) => {
         if (image) {
@@ -103,6 +107,19 @@ export default function AddPost() {
                     {image ? <img src={image.url} alt={image.file.name} /> : ''}
                 </div>
                 {ancestor === undefined ? <ColorPicker color={color} onChange={setColor} /> : ''}
+                <p>
+                    <FormattedMessage
+                        id="add_post.guidelines"
+                        defaultMessage="Please follow the <link>community guidelines</link> of Jodel."
+                        values={{
+                            link: text => (
+                                <a href={guidelinesUrl} target="_blank" rel="noreferrer">
+                                    {text}
+                                </a>
+                            ),
+                        }}
+                    />
+                </p>
                 <button type="submit">
                     <FormattedMessage id="send" defaultMessage="Send" />
                 </button>

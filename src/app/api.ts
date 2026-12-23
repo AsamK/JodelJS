@@ -486,7 +486,6 @@ export class JodelApi {
         return (await res.json()) as IApiSearchSuggestions;
     }
 
-    // TODO https://jodel-app.com/legal/eula-pop/en/
     public async apiAddPost(
         channelId: string | undefined,
         ancestorPostId: string | undefined,

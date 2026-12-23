@@ -4,6 +4,7 @@ export default {
     'account.pending_deletion': 'ACHTUNG: Konto ist zum Löschen vorgemerkt',
     'account.verified': 'Konto ist verifiziert',
     'add_post.comment': 'Jodel Kommentar schreiben',
+    'add_post.guidelines': 'Bitte beachte die <link>Community-Richtlinien</link> von Jodel.',
     'add_post.image': 'Bild Jodeln',
     'add_post.new': 'Neuen Jodel schreiben',
     'add_post.new_in_channel': 'Neuen Jodel schreiben (Kanal: {channel})',

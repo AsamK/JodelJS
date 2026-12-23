@@ -9,6 +9,7 @@ export default {
     'add_post.new': 'Neuen Jodel schreiben',
     'add_post.new_in_channel': 'Neuen Jodel schreiben (Kanal: {channel})',
     'add_post.remaining': 'Noch {count} Zeichen',
+    'add_post.remove_image': 'Bild entfernen',
     back: 'Zurück',
     cancel: 'Abbrechen',
     'channel.country_followers': '{count, number} landesweit',

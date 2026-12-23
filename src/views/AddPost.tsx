@@ -1,6 +1,6 @@
 import classnames from 'classnames';
-import type { ChangeEvent, FormEvent } from 'react';
-import { useId, useState } from 'react';
+import type { FormEvent } from 'react';
+import { useId, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
 import type { Color } from '../enums/Color';
@@ -15,9 +15,20 @@ import { resizePicture, toBase64 } from '../utils/picture.utils';
 
 import './AddPost.scss';
 import ColorPicker from './ColorPicker';
+import { PicturePreview } from './PicturePreview';
 
 const MAX_PICTURE_WIDTH = 640;
 const MAX_POST_CHARS = 230;
+
+/** Like the draft of the message, but too large for the session storage */
+let pictureDraft: File | undefined;
+
+/** Does nothing, if the user already selected another picture */
+function clearPictureDraft(picture: File | undefined): void {
+    if (pictureDraft === picture) {
+        pictureDraft = undefined;
+    }
+}
 
 export default function AddPost() {
     const dispatch = useAppDispatch();
@@ -27,34 +38,40 @@ export default function AddPost() {
     const channel = useAppSelector(addPostChannelSelector);
     const visible = useAppSelector(addPostVisibleSelector);
     const [message, setMessage] = useState(() => sessionStorage.getItem('messageDraft') ?? '');
-    const [image, setImage] = useState<{ file: File; url: string }>();
+    const [picture, setPicture] = useState(pictureDraft);
+    const pictureInput = useRef<HTMLInputElement>(null);
     const [color, setColor] = useState<Color>();
 
     const guidelinesLanguage = intl.locale.startsWith('de') ? 'de' : 'en';
     const guidelinesUrl = `https://support.jodel.com/${guidelinesLanguage}/articles/83058`;
 
-    const handleChangeImage = (event: ChangeEvent<HTMLInputElement>) => {
-        if (image) {
-            window.URL.revokeObjectURL(image.url);
+    const changePicture = (newPicture: File | undefined) => {
+        setPicture(newPicture);
+        pictureDraft = newPicture;
+    };
+
+    const removePicture = () => {
+        changePicture(undefined);
+        if (pictureInput.current) {
+            pictureInput.current.value = '';
         }
-        const file = event.target.files?.[0];
-        setImage(file && { file, url: window.URL.createObjectURL(file) });
     };
 
     const resetForm = (form: HTMLFormElement) => {
         setMessage('');
-        setImage(undefined);
+        changePicture(undefined);
         form.reset();
         sessionStorage.removeItem('messageDraft');
     };
 
     const sendPost = async () => {
         let encodedImage: string | undefined;
-        if (image) {
+        if (picture) {
             try {
-                encodedImage = await toBase64(await resizePicture(image.file, MAX_PICTURE_WIDTH));
+                encodedImage = await toBase64(await resizePicture(picture, MAX_PICTURE_WIDTH));
             } catch (e) {
                 console.error('Failed to read the picture', e);
+                clearPictureDraft(picture);
                 dispatch(
                     showToast(
                         {
@@ -70,14 +87,17 @@ export default function AddPost() {
         }
         const isSent = await dispatch(addPost(message, encodedImage, channel, ancestor, color));
         // Keep the draft, if sending failed or the user already started to write another post
-        if (isSent && sessionStorage.getItem('messageDraft') === message) {
-            sessionStorage.removeItem('messageDraft');
+        if (isSent) {
+            if (sessionStorage.getItem('messageDraft') === message) {
+                sessionStorage.removeItem('messageDraft');
+            }
+            clearPictureDraft(picture);
         }
     };
 
     const handleAddPost = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        if (message.trim() === '' && !image) {
+        if (message.trim() === '' && !picture) {
             return;
         }
         void sendPost();
@@ -120,9 +140,24 @@ export default function AddPost() {
                 <div className="image">
                     <label>
                         <FormattedMessage id="add_post.image" defaultMessage="Post a picture" />:
-                        <input type="file" accept="image/*" onChange={handleChangeImage} />
+                        <input
+                            type="file"
+                            accept="image/*"
+                            onChange={event => changePicture(event.target.files?.[0])}
+                            ref={pictureInput}
+                        />
                     </label>
-                    {image ? <img src={image.url} alt={image.file.name} /> : ''}
+                    {picture ? (
+                        <>
+                            <PicturePreview picture={picture} />
+                            <button type="button" onClick={removePicture}>
+                                <FormattedMessage
+                                    id="add_post.remove_image"
+                                    defaultMessage="Remove picture"
+                                />
+                            </button>
+                        </>
+                    ) : null}
                 </div>
                 {ancestor === undefined ? <ColorPicker color={color} onChange={setColor} /> : ''}
                 <p>

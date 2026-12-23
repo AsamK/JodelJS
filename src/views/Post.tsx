@@ -70,7 +70,7 @@ export const Post = memo(function Post({ post, author, parentPostId, onPostClick
             onClick={onPostClick}
         >
             {post.channel ? (
-                <div>
+                <div className="postChannel">
                     <PlainButton
                         className="channel-link"
                         onClick={e => {
@@ -160,6 +160,7 @@ export const Post = memo(function Post({ post, author, parentPostId, onPostClick
             </div>
             {post.post_own === PostOwn.OWN ? (
                 <PlainButton
+                    className="deleteButton"
                     onClick={e => {
                         e.stopPropagation();
                         dispatch(deletePost(postId));
@@ -172,7 +173,7 @@ export const Post = memo(function Post({ post, author, parentPostId, onPostClick
             )}
             {!post.poll_options?.length ? null : (
                 // oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- only keeps the post closed
-                <div style={{ clear: 'both' }} onClick={e => e.stopPropagation()}>
+                <div className="poll" onClick={e => e.stopPropagation()}>
                     {post.poll_options.map((option, i) => (
                         <label key={i}>
                             <input

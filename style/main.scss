@@ -188,11 +188,8 @@ body,
     position: relative;
 
     .postPicture {
-        clear: both;
-        float: left;
         height: 100px;
         margin: 0.2em;
-        width: 85%;
     }
 
     .postPicture_image {
@@ -208,18 +205,15 @@ body,
     }
 
     .postMessage {
-        clear: both;
-        float: left;
         margin: 0.2em;
+        overflow-wrap: anywhere;
         white-space: pre-wrap;
-        width: 85%;
     }
 
     .childInfo {
-        float: left;
+        align-self: start;
         font-size: 0.8em;
         text-align: center;
-        width: 30%;
 
         // Without comments only visible to those, who need the button to open the post
         &.empty:not(:focus-visible) {
@@ -228,19 +222,7 @@ body,
     }
 
     .location {
-        float: left;
         font-size: 0.8em;
-        width: 30%;
-
-        .distance {
-            float: left;
-            width: 40%;
-        }
-
-        .locationName {
-            float: left;
-            width: 60%;
-        }
 
         .fromHome::after {
             content: '🏠';
@@ -249,9 +231,7 @@ body,
     }
 
     .author {
-        float: left;
         font-size: 0.8em;
-        width: 10%;
 
         .OJ::after {
             content: '👑';
@@ -280,6 +260,47 @@ body,
 
     &.collapse:not(:hover, :focus-within) {
         opacity: 0.3;
+    }
+}
+
+.post {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(3em, 10%);
+
+    .postChannel,
+    .deleteButton,
+    .poll {
+        grid-column: 1 / -1;
+        justify-self: start;
+    }
+
+    // Next to the votes
+    .postPicture,
+    .postMessage {
+        grid-column: span 3;
+    }
+
+    .location {
+        display: grid;
+        grid-template-columns: 2fr 3fr;
+    }
+}
+
+.sticky {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    justify-items: start;
+
+    > * {
+        grid-column: 1 / -1;
+    }
+
+    .postMessage {
+        grid-area: 1 / 1;
+    }
+
+    .stickyClose {
+        grid-area: 1 / 2;
     }
 }
 

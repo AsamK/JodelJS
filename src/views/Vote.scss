@@ -1,7 +1,7 @@
 .post-vote {
-    float: left;
-    text-align: center;
-    width: 10%;
+    align-items: center;
+    display: flex;
+    flex-direction: column;
 
     &_up-vote {
         cursor: pointer;
@@ -26,10 +26,6 @@
             cursor: inherit;
             opacity: 0.5;
         }
-    }
-
-    &_count {
-        width: 3em;
     }
 
     &_down-vote {

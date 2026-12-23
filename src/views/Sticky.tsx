@@ -32,6 +32,7 @@ export function Sticky({
         <div className="sticky" style={{ backgroundColor: getReadableBackground(color) }}>
             <button
                 type="button"
+                className="stickyClose"
                 aria-label={intl.formatMessage({
                     defaultMessage: 'Close',
                     id: 'close',

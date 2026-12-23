@@ -8,10 +8,10 @@ import { selectedPostChildrenSelector, selectedPostSelector } from '../redux/sel
 import { setAddPostVisible } from '../redux/slices/viewState';
 
 import AddButton from './AddButton';
+import { LoadMoreTrigger } from './LoadMoreTrigger';
 import { Post } from './Post';
 import PostList from './PostList';
 import ScrollToBottomButton from './ScrollToBottomButton';
-import { useLoadMoreOnScroll } from './useLoadMoreOnScroll';
 
 export default function PostDetails() {
     const dispatch = useAppDispatch();
@@ -20,7 +20,6 @@ export default function PostDetails() {
     const postChildren = useAppSelector(selectedPostChildrenSelector);
     const locationKnown = useAppSelector(isLocationKnownSelector);
     const scrollable = useRef<HTMLDivElement>(null);
-    const onScroll = useLoadMoreOnScroll(() => dispatch(fetchMoreComments()), post);
     const postId = post?.post_id;
 
     useLayoutEffect(() => {
@@ -41,7 +40,7 @@ export default function PostDetails() {
     const childPosts = postChildren ? postChildren : [];
 
     return (
-        <div className="postDetails" ref={scrollable} onScroll={onScroll}>
+        <div className="postDetails" ref={scrollable}>
             <Post post={post} />
             <PostList parentPost={post} posts={childPosts} />
             {locationKnown ? (
@@ -56,6 +55,10 @@ export default function PostDetails() {
                 ''
             )}
             <ScrollToBottomButton onClick={scrollToBottom} />
+            <LoadMoreTrigger
+                lastItemId={childPosts.at(-1)?.post_id ?? post.post_id}
+                onLoadMore={() => dispatch(fetchMoreComments())}
+            />
         </div>
     );
 }

@@ -2,8 +2,8 @@ import type { Ref } from 'react';
 
 import type { IPost } from '../interfaces/IPost';
 
+import { LoadMoreTrigger } from './LoadMoreTrigger';
 import { PostListItem } from './PostListItem';
-import { useLoadMoreOnScroll } from './useLoadMoreOnScroll';
 
 export interface IPostListProps {
     posts: IPost[];
@@ -20,9 +20,9 @@ export default function PostList({
     onLoadMore,
     ref,
 }: IPostListProps) {
-    const onScroll = useLoadMoreOnScroll(onLoadMore);
+    const lastPost = posts.at(-1);
     return (
-        <div className="postList" ref={ref} onScroll={onScroll}>
+        <div className="postList" ref={ref}>
             {posts.map(post => (
                 <PostListItem
                     key={post.post_id}
@@ -31,6 +31,9 @@ export default function PostList({
                     post={post}
                 />
             ))}
+            {onLoadMore && lastPost ? (
+                <LoadMoreTrigger lastItemId={lastPost.post_id} onLoadMore={onLoadMore} />
+            ) : null}
         </div>
     );
 }

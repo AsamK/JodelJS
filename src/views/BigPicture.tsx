@@ -5,6 +5,7 @@ import { useIntl } from 'react-intl';
 import type { IPost } from '../interfaces/IPost';
 
 import './BigPicture.scss';
+import { useDialogFocus } from './useDialogFocus';
 
 export interface IBigPictureProps {
     post: IPost;
@@ -13,15 +14,9 @@ export interface IBigPictureProps {
 const BigPicture = ({ post }: IBigPictureProps) => {
     const intl = useIntl();
     const imgRef = useRef<HTMLDivElement>(null);
+    useDialogFocus(imgRef);
     useEffect(() => {
-        const previousFocus = document.activeElement;
-        imgRef.current?.focus();
         imgRef.current?.requestFullscreen?.();
-        return () => {
-            if (previousFocus instanceof HTMLElement) {
-                previousFocus.focus();
-            }
-        };
     }, []);
 
     const onKeyDown = (event: KeyboardEvent) => {

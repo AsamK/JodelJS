@@ -1,4 +1,5 @@
 import { Suspense, lazy, useEffect } from 'react';
+import { FormattedMessage } from 'react-intl';
 
 import {
     fetchPostsIfNeeded,
@@ -96,6 +97,9 @@ export function Jodel() {
     } else if (selectedPostId != null) {
         content = (
             <main className="detail">
+                <h1 className="visually-hidden">
+                    <FormattedMessage id="post" defaultMessage="Jodel" />
+                </h1>
                 <PostTopBar />
                 <PostDetails />
             </main>

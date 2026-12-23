@@ -13,9 +13,11 @@
 
 .channel-list_header {
     background-color: orange;
-    color: white;
+    color: #333;
+    font-size: 1em;
+    font-weight: normal;
     letter-spacing: 0.25em;
-    margin-bottom: 1px;
+    margin: 0 0 1px;
     padding: 1em;
     text-transform: uppercase;
 }
@@ -25,6 +27,12 @@
     flex-direction: column;
 }
 
+.channel-list_section {
+    font-size: 1em;
+    font-weight: normal;
+    margin: 0;
+}
+
 .channel-list_recommended,
 .channel-list_local,
 .channel-list_country {
@@ -32,9 +40,11 @@
     background: #ddd;
     color: #555;
     display: flex;
+    font-size: 1em;
+    font-weight: normal;
     justify-content: space-between;
     letter-spacing: 0.25em;
-    margin-bottom: 1px;
+    margin: 0 0 1px;
     padding: 1em;
     text-transform: uppercase;
 }

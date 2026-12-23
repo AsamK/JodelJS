@@ -70,20 +70,22 @@ export default function AddPost() {
 
     return (
         <main className={classnames('add-post', { visible })}>
-            <label htmlFor={messageId}>
-                {ancestor !== undefined ? (
-                    <FormattedMessage id="add_post.comment" defaultMessage="Write a comment" />
-                ) : channel != null ? (
-                    <FormattedMessage
-                        id="add_post.new_in_channel"
-                        defaultMessage="Write a new Jodel (channel: {channel})"
-                        values={{ channel }}
-                    />
-                ) : (
-                    <FormattedMessage id="add_post.new" defaultMessage="Write a new Jodel" />
-                )}
-                :
-            </label>
+            <h1>
+                <label htmlFor={messageId}>
+                    {ancestor !== undefined ? (
+                        <FormattedMessage id="add_post.comment" defaultMessage="Write a comment" />
+                    ) : channel != null ? (
+                        <FormattedMessage
+                            id="add_post.new_in_channel"
+                            defaultMessage="Write a new Jodel (channel: {channel})"
+                            values={{ channel }}
+                        />
+                    ) : (
+                        <FormattedMessage id="add_post.new" defaultMessage="Write a new Jodel" />
+                    )}
+                    :
+                </label>
+            </h1>
             <form onSubmit={handleAddPost}>
                 <textarea
                     id={messageId}

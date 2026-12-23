@@ -8,7 +8,7 @@ export const HashtagTopBar = () => {
     return !hashtag ? null : (
         <div className="hashtagTopBar">
             <BackButton onClick={() => window.history.back()} />
-            <div className="title">#{hashtag}</div>
+            <h1 className="title">#{hashtag}</h1>
         </div>
     );
 };

@@ -12,6 +12,9 @@ export default function NotificationList() {
     const notifications = useAppSelector(notificationsSelector);
     return (
         <main className="notification-list">
+            <h1 className="visually-hidden">
+                <FormattedMessage id="notifications" defaultMessage="Notifications" />
+            </h1>
             {notifications.length === 0 ? (
                 <FormattedMessage id="notifications.empty" defaultMessage="No notifications yet" />
             ) : (

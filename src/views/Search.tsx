@@ -14,6 +14,9 @@ export default function Search() {
     const [searchText, setSearchText] = useState('');
     return (
         <main className="searchContainer">
+            <h1 className="visually-hidden">
+                <FormattedMessage id="search" defaultMessage="Search" />
+            </h1>
             <form
                 className="searchBox"
                 onSubmit={e => {

@@ -25,6 +25,17 @@ input[type='number'] {
     margin-left: 4px;
 }
 
+// Only for screen readers
+.visually-hidden {
+    clip-path: inset(50%);
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+}
+
 // Layout
 
 /* stylelint-disable selector-max-specificity, selector-max-id */
@@ -87,7 +98,9 @@ body,
 
     .title {
         flex: auto;
+        font-size: 1em;
         font-weight: bold;
+        margin: 0;
         overflow: hidden;
         padding-bottom: 1em;
         padding-left: 1em;
@@ -196,7 +209,6 @@ body,
     }
 
     .childInfo {
-        color: rgb(255 255 255 / 50%);
         float: left;
         font-size: 0.8em;
         text-align: center;
@@ -209,7 +221,6 @@ body,
     }
 
     .location {
-        color: rgb(255 255 255 / 50%);
         float: left;
         font-size: 0.8em;
         width: 30%;
@@ -231,7 +242,6 @@ body,
     }
 
     .author {
-        color: rgb(255 255 255 / 50%);
         float: left;
         font-size: 0.8em;
         width: 10%;
@@ -261,7 +271,7 @@ body,
         }
     }
 
-    &.collapse {
+    &.collapse:not(:hover, :focus-within) {
         opacity: 0.3;
     }
 }
@@ -280,7 +290,7 @@ body,
         border-radius: 4em;
         bottom: 1em;
         box-shadow: $button-shadow;
-        color: #888;
+        color: #555;
         cursor: pointer;
         height: 2em;
         position: fixed;
@@ -363,6 +373,11 @@ body,
 .firstStart {
     margin: 1em;
 
+    h2 {
+        font-size: 1.17em;
+        margin: 1em 0;
+    }
+
     .block {
         margin-bottom: 2em;
         margin-left: 2em;
@@ -402,12 +417,9 @@ body,
         color: white;
     }
 
-    &:hover {
-        color: rgb(0 16 20 / 33%);
-    }
-
+    &:hover,
     &:active {
-        color: rgb(0 16 20 / 33%);
+        text-decoration: underline;
     }
 }
 
@@ -421,6 +433,21 @@ body,
     right: 0;
     top: $top-bar-height;
     z-index: $z-index-sub-layer;
+
+    h1 {
+        font-size: 1.5em;
+        margin: 0.83em 0;
+    }
+
+    h2 {
+        font-size: 1.17em;
+        margin: 1em 0;
+    }
+
+    h3 {
+        font-size: 1em;
+        margin: 1.33em 0;
+    }
 
     .block {
         margin-bottom: 2em;

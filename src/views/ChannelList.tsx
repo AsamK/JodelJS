@@ -59,9 +59,9 @@ export default function ChannelList() {
 
     return (
         <main className="channel-list" ref={scrollable}>
-            <div className="channel-list_header">
+            <h1 className="channel-list_header">
                 <FormattedMessage id="channels" defaultMessage="Channels" />
-            </div>
+            </h1>
             <div className="channel-list_filter">
                 <ChannelFilter value={channelFilter} onChange={setChannelFilter} />
                 {!channelFilter ? null : (
@@ -75,32 +75,36 @@ export default function ChannelList() {
             </div>
             {renderChannels(channels, true)}
             {recommendedChannels.length === 0 ? null : (
-                <div className="channel-list_recommended">
+                <h2 className="channel-list_recommended">
                     <FormattedMessage id="channels.recommended" defaultMessage="Recommended" />
-                    <div className="channel-count">{recommendedChannels.length}</div>
-                </div>
+                    <span className="channel-count">{recommendedChannels.length}</span>
+                </h2>
             )}
             {renderChannels(recommendedChannels, true)}
             {localChannels.length === 0 ? null : (
-                <PlainButton
-                    className="channel-list_local"
-                    aria-expanded={showLocalChannels}
-                    onClick={() => setShowLocalChannels(!showLocalChannels)}
-                >
-                    <FormattedMessage id="channels.local" defaultMessage="Local" />
-                    <span className="channel-count">{localChannels.length}</span>
-                </PlainButton>
+                <h2 className="channel-list_section">
+                    <PlainButton
+                        className="channel-list_local"
+                        aria-expanded={showLocalChannels}
+                        onClick={() => setShowLocalChannels(!showLocalChannels)}
+                    >
+                        <FormattedMessage id="channels.local" defaultMessage="Local" />
+                        <span className="channel-count">{localChannels.length}</span>
+                    </PlainButton>
+                </h2>
             )}
             {showLocalChannels ? renderChannels(localChannels, false) : null}
             {countryChannels.length === 0 ? null : (
-                <PlainButton
-                    className="channel-list_country"
-                    aria-expanded={showCountryChannels}
-                    onClick={() => setShowCountryChannels(!showCountryChannels)}
-                >
-                    <FormattedMessage id="channels.country" defaultMessage="Countrywide" />
-                    <span className="channel-count">{countryChannels.length}</span>
-                </PlainButton>
+                <h2 className="channel-list_section">
+                    <PlainButton
+                        className="channel-list_country"
+                        aria-expanded={showCountryChannels}
+                        onClick={() => setShowCountryChannels(!showCountryChannels)}
+                    >
+                        <FormattedMessage id="channels.country" defaultMessage="Countrywide" />
+                        <span className="channel-count">{countryChannels.length}</span>
+                    </PlainButton>
+                </h2>
             )}
             {showCountryChannels ? renderChannels(countryChannels, false) : null}
         </main>

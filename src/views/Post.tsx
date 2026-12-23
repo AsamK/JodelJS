@@ -16,6 +16,7 @@ import {
 } from '../redux/actions';
 import { useAppDispatch } from '../redux/hooks';
 import { setSelectedPicture } from '../redux/slices/viewState';
+import { getReadableBackground } from '../utils/color.utils';
 import { isOjReply } from '../utils/post.utils';
 
 import ChildInfo from './ChildInfo';
@@ -65,7 +66,7 @@ export const Post = memo(function Post({ post, author, parentPostId, onPostClick
                 collapse: post.collapse,
                 'post-oj': !!parentPostId && isOjReply(post),
             })}
-            style={{ backgroundColor: '#' + post.color }}
+            style={{ backgroundColor: getReadableBackground(post.color) }}
             onClick={onPostClick}
         >
             {post.channel ? (

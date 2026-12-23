@@ -8,7 +8,7 @@ export const SearchTopBar = () => {
     return !searchText ? null : (
         <div className="searchTopBar">
             <BackButton onClick={() => window.history.back()} />
-            <div className="title">{searchText}</div>
+            <h1 className="title">{searchText}</h1>
         </div>
     );
 };

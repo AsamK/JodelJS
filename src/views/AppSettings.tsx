@@ -82,16 +82,18 @@ export default function AppSettings() {
 
     return (
         <main className="appSettings">
-            <h2>
+            <h1>
                 <FormattedMessage id="settings" defaultMessage="Settings" />
+            </h1>
+            <h2>
+                <FormattedMessage id="device_uid" defaultMessage="Device UID" />:
             </h2>
-            <h3>Device UID:</h3>
             <div className="block">
                 <div className="deviceUid">{deviceUid}</div>
             </div>
-            <h3>
+            <h2>
                 <FormattedMessage id="location" defaultMessage="Location" />:
-            </h3>
+            </h2>
             <div className="block">
                 <SelectLocation
                     useBrowserLocation={useBrowserLocation}
@@ -99,9 +101,9 @@ export default function AppSettings() {
                     onChange={locationChange}
                     onLocationRequested={() => dispatch(updateLocation())}
                 />
-                <h4>
+                <h3>
                     <FormattedMessage id="home" defaultMessage="Hometown" />
-                </h4>
+                </h3>
                 <div>
                     {config?.home_set ? (
                         <div>
@@ -145,20 +147,20 @@ export default function AppSettings() {
             </div>
             {availableFeedLanguages.length === 0 ? null : (
                 <>
-                    <h4>
+                    <h3>
                         <FormattedMessage
                             id="feed_languages"
                             defaultMessage="Languages of the posts in the feed"
                         />
-                    </h4>
+                    </h3>
                     <div className="block">
                         {availableFeedLanguages.map(language => renderFeedLanguage(language))}
                     </div>
                 </>
             )}
-            <h3>
+            <h2>
                 <FormattedMessage id="account" defaultMessage="Account" />
-            </h3>
+            </h2>
             <div className="block">
                 <div className="accountVerification">
                     {config?.verified ? (
@@ -174,7 +176,8 @@ export default function AppSettings() {
                     )}
                 </div>
                 <div className="features">
-                    Features: {config?.experiments.flatMap(e => e.features).join(', ')}
+                    <FormattedMessage id="features" defaultMessage="Features" />:{' '}
+                    {config?.experiments.flatMap(e => e.features).join(', ')}
                 </div>
                 <div className="userType">
                     <label>

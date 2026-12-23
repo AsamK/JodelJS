@@ -62,15 +62,15 @@ export default function FirstStart() {
                     }
                 }}
             >
-                <h3>
+                <h2>
                     <FormattedMessage id="account" defaultMessage="Account" />
-                </h3>
+                </h2>
                 <div className="block">
                     <SelectDeviceUid deviceUid={deviceUid} setDeviceUid={setInputDeviceUid} />
                 </div>
-                <h3>
+                <h2>
                     <FormattedMessage id="location" defaultMessage="Location" />
-                </h3>
+                </h2>
                 <div className="block">
                     <SelectLocation
                         useBrowserLocation={useBrowserLocation}

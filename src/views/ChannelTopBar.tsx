@@ -19,7 +19,7 @@ export const ChannelTopBar = () => {
     return !channel ? null : (
         <div className="channelTopBar">
             <BackButton onClick={() => window.history.back()} />
-            <div className="title">@{channel}</div>
+            <h1 className="title">@{channel}</h1>
             <div className="follow">
                 {followerCount > 0 ? followerCount : null}
                 <PlainButton

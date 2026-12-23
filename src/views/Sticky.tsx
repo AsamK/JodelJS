@@ -2,6 +2,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 
 import Settings from '../app/settings';
 import type { IApiSticky } from '../interfaces/IApiSticky';
+import { getReadableBackground } from '../utils/color.utils';
 
 import Message from './Message';
 import { PlainButton } from './PlainButton';
@@ -28,7 +29,7 @@ export function Sticky({
     const stickyButtons = sticky.buttons;
     const color = sticky.linked_post_color?.replace(/^#/, '') || Settings.POST_COLORS[0];
     return (
-        <div className="sticky" style={{ backgroundColor: '#' + color }}>
+        <div className="sticky" style={{ backgroundColor: getReadableBackground(color) }}>
             <button
                 type="button"
                 aria-label={intl.formatMessage({

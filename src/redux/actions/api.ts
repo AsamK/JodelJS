@@ -1,4 +1,5 @@
 import type { IChannelRef, JodelApi } from '../../app/api';
+import { ApiError } from '../../app/ApiError';
 import Settings from '../../app/settings';
 import type { Color } from '../../enums/Color';
 import { PostListSortType } from '../../enums/PostListSortType';
@@ -47,16 +48,10 @@ import {
     updatePollVote,
     updateVote,
 } from '../slices/entities';
-import { invalidatePosts, setIsFetching } from '../slices/postsBySection';
+import { setIsFetching } from '../slices/postsBySection';
 import { storeLocation } from '../slices/settings';
 import { showToast } from '../slices/toasts';
 import { setSettingsVisible, setShareLink } from '../slices/viewState';
-
-interface IResponseError {
-    description?: string;
-    message: string;
-    status: number;
-}
 
 class ChannelNotFoundError extends Error {
     public constructor(public readonly channel: string) {
@@ -80,7 +75,7 @@ function handleNetworkError(error: unknown): JodelThunkAction {
             );
             return;
         }
-        if (!error || typeof error !== 'object' || !('status' in error)) {
+        if (!(error instanceof ApiError)) {
             dispatch(
                 showToast(
                     { defaultMessage: 'No internet access or server down.', id: 'error.offline' },
@@ -90,8 +85,7 @@ function handleNetworkError(error: unknown): JodelThunkAction {
             console.error('No internet access or server down…,', error);
             return;
         }
-        const err = error as IResponseError;
-        if (err.status === 401) {
+        if (error.status === 401) {
             dispatch(
                 showToast(
                     {
@@ -103,7 +97,7 @@ function handleNetworkError(error: unknown): JodelThunkAction {
             );
             console.error('Permission denied');
             dispatch(denyPermission());
-        } else if (err.status === 403 && err.description === 'parent_post_disabled_replies') {
+        } else if (error.status === 403 && error.description === 'parent_post_disabled_replies') {
             dispatch(
                 showToast(
                     {
@@ -113,7 +107,10 @@ function handleNetworkError(error: unknown): JodelThunkAction {
                     ToastType.ERROR,
                 ),
             );
-        } else if (err.status === 403 && err.description === 'parent_post_channel_not_followed') {
+        } else if (
+            error.status === 403 &&
+            error.description === 'parent_post_channel_not_followed'
+        ) {
             dispatch(
                 showToast(
                     {
@@ -123,37 +120,37 @@ function handleNetworkError(error: unknown): JodelThunkAction {
                     ToastType.ERROR,
                 ),
             );
-        } else if (err.status === 477) {
+        } else if (error.status === 477) {
             dispatch(
                 showToast(
                     {
                         defaultMessage: 'Access denied, Jodel secret is outdated: {description}',
                         id: 'error.secret_outdated',
-                        values: { description: err.description ?? 'unknown error' },
+                        values: { description: error.description ?? 'unknown error' },
                     },
                     ToastType.ERROR,
                 ),
             );
             console.error(
-                `Request error: Secret is probably outdated ${err.status} ${err.message}: ${
-                    err.description ?? 'unknown error'
+                `Request error: Secret is probably outdated ${error.status} ${error.message}: ${
+                    error.description ?? 'unknown error'
                 }`,
             );
-        } else if (err.status === 478) {
+        } else if (error.status === 478) {
             dispatch(verify());
             dispatch(
                 showToast(
                     {
                         defaultMessage: 'Access denied, account not verified: {description}',
                         id: 'error.not_verified',
-                        values: { description: err.description ?? 'unknown error' },
+                        values: { description: error.description ?? 'unknown error' },
                     },
                     ToastType.ERROR,
                 ),
             );
             console.error(
-                `Request error: Account probably not verified ${err.status} ${err.message}: ${
-                    err.description ?? 'unknown error'
+                `Request error: Account probably not verified ${error.status} ${error.message}: ${
+                    error.description ?? 'unknown error'
                 }`,
             );
             dispatch(setSettingsVisible(true));
@@ -164,23 +161,23 @@ function handleNetworkError(error: unknown): JodelThunkAction {
                         defaultMessage: 'Error: {status} {message} {description}.',
                         id: 'error.request',
                         values: {
-                            description: err.description ?? 'unknown error',
-                            message: err.message,
-                            status: err.status,
+                            description: error.description ?? 'unknown error',
+                            message: error.message,
+                            status: error.status,
                         },
                     },
                     ToastType.ERROR,
                 ),
             );
             console.error(
-                `Request error: ${err.status} ${err.message}: ${err.description ?? 'unknown error'}`,
+                `Request error: ${error.status} ${error.message}: ${error.description ?? 'unknown error'}`,
             );
         }
     };
 }
 
 function getErrorStatus(error: unknown): number | undefined {
-    return (error as { status?: number } | undefined)?.status;
+    return error instanceof ApiError ? error.status : undefined;
 }
 
 /** Whether the same request may work later, e.g. because the device was offline */
@@ -567,14 +564,14 @@ export function getConfig(): JodelThunkAction {
     });
 }
 
-/** Returns the section of the new post or null, if it is a comment or couldn't be sent */
+/** Resolves to whether the post was sent, otherwise the error has already been shown */
 export function addPost(
     text: string,
     image?: string,
     channel?: string,
     ancestor?: string,
     color: Color = Settings.POST_COLORS[0],
-): JodelThunkAction<Promise<Section | null>> {
+): JodelThunkAction<Promise<boolean>> {
     return async (dispatch, getState, { api }) => {
         const loc = locationSelector(getState());
         if (!loc) {
@@ -599,16 +596,14 @@ export function addPost(
             );
         } catch (err) {
             dispatch(handleNetworkError(err));
-            return null;
+            return false;
         }
         if (ancestor) {
             dispatch(updatePost(ancestor, true));
-            return null;
+        } else {
+            dispatch(switchPostSection(channel ? `channel:${channel}` : SectionEnum.LOCATION));
         }
-        const section: Section = channel ? `channel:${channel}` : SectionEnum.LOCATION;
-        dispatch(invalidatePosts({ section }));
-        dispatch(fetchPostsIfNeeded(section));
-        return section;
+        return true;
     };
 }
 

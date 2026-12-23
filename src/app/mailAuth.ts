@@ -1,3 +1,4 @@
+import { ApiError } from './ApiError';
 import Settings from './settings';
 
 const headers = new Headers([['Content-Type', 'application/json']]);
@@ -15,7 +16,7 @@ export async function requestEmailVerification(email: string) {
     });
 
     if (!res.ok) {
-        throw res;
+        throw await ApiError.fromResponse(res);
     }
 }
 
@@ -44,5 +45,5 @@ export async function generateFirebaseToken(
         return (await res.json()) as FirebaseTokenResponse;
     }
 
-    throw res;
+    throw await ApiError.fromResponse(res);
 }

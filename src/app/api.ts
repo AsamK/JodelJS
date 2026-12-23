@@ -38,6 +38,7 @@ import {
 import { toHex } from '../utils/bytes.utils';
 import { toFormUrlencoded } from '../utils/utils';
 
+import { ApiError } from './ApiError';
 import Settings from './settings';
 
 const API_PATH_V2 = '/v2';
@@ -67,17 +68,6 @@ async function parseOptionalJson<T>(res: Response): Promise<T | undefined> {
 }
 
 type HttpMethods = 'GET' | 'HEAD' | 'POST' | 'DELETE' | 'PUT';
-
-/** The error response is either json with an error property or plain text */
-async function getErrorDescription(res: Response): Promise<string | undefined> {
-    // The body can only be read once
-    const body = await res.text().catch(() => '');
-    try {
-        return (JSON.parse(body) as { error?: string } | null)?.error;
-    } catch (e) {
-        return body || undefined;
-    }
-}
 
 export class JodelApi {
     private nextAccessToken: Promise<string> | undefined;
@@ -976,11 +966,6 @@ export class JodelApi {
             return res;
         }
 
-        // oxlint-disable-next-line no-throw-literal
-        throw {
-            description: await getErrorDescription(res),
-            message: res.statusText,
-            status: res.status,
-        };
+        throw await ApiError.fromResponse(res);
     }
 }
